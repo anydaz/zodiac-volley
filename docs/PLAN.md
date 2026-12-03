@@ -71,7 +71,7 @@ from the prototype; switch to importing from `sim` once P1 lands.
   - `export.sh`: Aseprite CLI (`--batch`, `--ignore-layer guide`) exports every `.aseprite` to PNG + JSON (hash format, frame tags, no trim) into `apps/client/src/assets/sprites/`.
 - [x] **A3 (M)** Placeholder characters end to end: Ox and Snake drawn by `tools/aseprite/draw-placeholder.sh`, exported with A2, shown at game scale with hitboxes in a temporary showcase scene (`render/sprite-showcase.ts`, replaced by P2.3 / A5).
 - [x] **A4 (M)** Client asset loading: `assets/manifest.ts` (typed character ids), validated Aseprite JSON parser, tag → Pixi `AnimatedSprite` loader, animation list kept in sync with `spec.json` by a test. Dev server re-exports a character when its `.aseprite` is saved (and stale exports on startup), then reloads.
-- [ ] **A5 (M)** Storybook asset inspector (Svelte 5 renderer):
+- [x] **A5 (M)** Storybook asset inspector (Svelte 5 renderer):
   - "Sprite Lab" story per character, loaded through `assets/manifest.ts` and the A4 loader. Controls: animation tag, playback speed, pause / frame step, zoom (1×/2×/4×, nearest-neighbour), background (court / dark / light / checkerboard), flip side.
   - **Hitbox overlay**: draw player and ball hitboxes over each frame to check sprite ↔ collision alignment, including the dive hitbox (centre drops to `r × 0.5`).
   - MDX docs pages: art spec (A1), animation checklist per character, palette.

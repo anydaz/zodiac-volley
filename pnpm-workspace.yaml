@@ -1,7 +1,14 @@
 packages:
   - apps/*
   - packages/*
+allowBuilds:
+  esbuild: true
 minimumReleaseAgeExclude:
   - '@sveltejs/vite-plugin-svelte@7.3.3'
   - prettier@3.10.2
   - svelte@5.60.0
+  - '@storybook/addon-docs@11.0.2'
+  - '@storybook/builder-vite@11.0.2'
+  - '@storybook/svelte-vite@11.0.2'
+  - '@storybook/svelte@11.0.2'
+  - storybook@11.0.2

@@ -39,8 +39,14 @@ export const eslintConfig = tseslint.config(
     },
   },
   {
-    // Tool config files must default-export.
-    files: ['**/*.config.{js,ts}', '**/svelte.config.js'],
+    // Tool config files, Storybook stories and module declarations must default-export.
+    files: [
+      '**/*.config.{js,ts}',
+      '**/svelte.config.js',
+      '**/.storybook/**/*.ts',
+      '**/*.stories.ts',
+      '**/*.d.ts',
+    ],
     rules: { 'no-restricted-syntax': 'off' },
   },
   ...svelte.configs['flat/prettier'],

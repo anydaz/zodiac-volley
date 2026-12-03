@@ -16,7 +16,9 @@ tools/aseprite/export.sh                # all characters → apps/client/src/ass
 tools/aseprite/export.sh ox snake       # only these
 ```
 
-- While `pnpm dev` runs, saving a `.aseprite` file re-exports it and reloads the game, so `export.sh` is only needed
+- Inspect sprites in the **Sprite Lab**: `pnpm storybook`, then Sprites → Sprite Lab. It uses the game's own loader,
+  with controls for animation, playback/frame step, zoom, background, facing and the hitbox overlay.
+- While `pnpm dev` (or `pnpm storybook`) runs, saving a `.aseprite` file re-exports it and reloads the game, so `export.sh` is only needed
   without the dev server. Stale exports are refreshed when the dev server starts.
 - `.aseprite` sources live in `art/characters/` and are committed. Exports are committed too
   (CI has no Aseprite).
@@ -119,4 +121,4 @@ AI tools are fine for rough poses and in-betweens. Before committing:
 - [ ] Only palette colours; nothing drawn on `guide`.
 - [ ] Feet on the anchor line in grounded frames.
 - [ ] `tools/aseprite/export.sh <id>` run and exports committed with the source.
-- [ ] Viewed in the Sprite Lab once it exists (PLAN A5).
+- [ ] Checked in the Sprite Lab (`pnpm storybook` → Sprites / Sprite Lab): every tag, hitbox overlay on, both facings.

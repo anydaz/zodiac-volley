@@ -1,0 +1,64 @@
+import type { Meta, StoryObj } from '@storybook/svelte-vite';
+
+import { ANIMATION_NAMES } from '../../assets/animations';
+import { CHARACTER_IDS } from '../../assets/manifest';
+import SpriteLab from './SpriteLab.svelte';
+
+const meta = {
+  title: 'Sprites/Sprite Lab',
+  component: SpriteLab,
+  args: {
+    character: 'ox',
+    animation: 'idle',
+    zoom: 2,
+    facing: 1,
+    background: 'court',
+    showHitbox: true,
+    playing: true,
+    speed: 1,
+    frame: 0,
+    loopAll: true,
+  },
+  argTypes: {
+    character: { control: 'select', options: CHARACTER_IDS },
+    animation: { control: 'select', options: ['all', ...ANIMATION_NAMES] },
+    zoom: {
+      control: 'inline-radio',
+      options: [1, 2, 4],
+      description: 'Multiplier on game scale (1 = as in a match)',
+    },
+    facing: {
+      control: 'inline-radio',
+      options: [1, -1],
+      description: '1 = left-hand player (faces right), -1 = right-hand player',
+    },
+    background: { control: 'inline-radio', options: ['court', 'dark', 'light', 'checker'] },
+    showHitbox: { description: 'Sim hitbox (dive hitbox on dive tags), ground line, anchor' },
+    playing: { description: 'Pause to step through frames with the frame control' },
+    speed: { control: { type: 'range', min: 0.1, max: 2, step: 0.1 } },
+    frame: {
+      control: { type: 'number', min: 0, max: 5, step: 1 },
+      description: 'Shown while paused',
+    },
+    loopAll: {
+      description: 'Replay one-shot animations (spike, dive…) instead of holding the last frame',
+    },
+  },
+} satisfies Meta<typeof SpriteLab>;
+
+export default meta;
+type Story = StoryObj<typeof meta>;
+
+export const Ox: Story = { args: { character: 'ox' } };
+
+export const Snake: Story = { args: { character: 'snake' } };
+
+export const OxAllAnimations: Story = {
+  name: 'Ox · all animations',
+  args: { character: 'ox', animation: 'all', zoom: 1 },
+};
+
+export const SnakeAllAnimations: Story = {
+  name: 'Snake · all animations',
+  args: { character: 'snake', animation: 'all', zoom: 1 },
+};
