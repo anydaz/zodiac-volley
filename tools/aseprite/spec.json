@@ -1,0 +1,170 @@
+{
+  "$comment": "Shared art spec. Read by tools/aseprite/*.lua and (later) the asset lint and client loader. Human docs: docs/guidelines/art.md.",
+  "scale": 2,
+  "frame": {
+    "width": 64,
+    "height": 64
+  },
+  "anchor": {
+    "x": 32,
+    "y": 60
+  },
+  "hitbox": {
+    "$comment": "World px, from the prototype: radius = base + perSize * size. Centre is radius above the feet; while diving it is radius * diveCentreFactor above the feet.",
+    "base": 28,
+    "perSize": 4,
+    "diveCentreFactor": 0.5
+  },
+  "layers": [
+    "body",
+    "details",
+    "fx",
+    "guide"
+  ],
+  "guideLayer": "guide",
+  "tags": [
+    {
+      "name": "idle",
+      "frames": [
+        2,
+        4
+      ],
+      "default": 2,
+      "durationMs": 250,
+      "loop": true
+    },
+    {
+      "name": "run",
+      "frames": [
+        4,
+        6
+      ],
+      "default": 4,
+      "durationMs": 100,
+      "loop": true
+    },
+    {
+      "name": "jump",
+      "frames": [
+        3,
+        3
+      ],
+      "default": 3,
+      "durationMs": 100,
+      "loop": false,
+      "note": "rise, apex, fall: the renderer picks the frame from vertical velocity"
+    },
+    {
+      "name": "spike",
+      "frames": [
+        3,
+        4
+      ],
+      "default": 3,
+      "durationMs": 70,
+      "loop": false
+    },
+    {
+      "name": "dive-forward",
+      "frames": [
+        2,
+        3
+      ],
+      "default": 2,
+      "durationMs": 100,
+      "loop": false,
+      "hitbox": "dive",
+      "note": "dive toward the net (the way the character faces)"
+    },
+    {
+      "name": "dive-back",
+      "frames": [
+        2,
+        3
+      ],
+      "default": 2,
+      "durationMs": 100,
+      "loop": false,
+      "hitbox": "dive",
+      "note": "dive away from the net; the character still faces the net"
+    },
+    {
+      "name": "skill",
+      "frames": [
+        2,
+        4
+      ],
+      "default": 3,
+      "durationMs": 100,
+      "loop": false,
+      "note": "wind-up / cast pose, ~0.3 s total"
+    },
+    {
+      "name": "win",
+      "frames": [
+        2,
+        4
+      ],
+      "default": 2,
+      "durationMs": 200,
+      "loop": true
+    },
+    {
+      "name": "lose",
+      "frames": [
+        2,
+        4
+      ],
+      "default": 2,
+      "durationMs": 250,
+      "loop": true
+    }
+  ],
+  "paletteSlots": [
+    "body",
+    "belly",
+    "dark",
+    "accent",
+    "cheek",
+    "extra"
+  ],
+  "sharedColors": {
+    "outline": "#221c2b",
+    "white": "#ffffff",
+    "glow": "#ffe680",
+    "dust": "#d9c7a3"
+  },
+  "guideColor": "#ff00ff",
+  "stonePalette": {
+    "body": [
+      "#bebab0",
+      "#9b9b9b",
+      "#736e7a"
+    ],
+    "belly": [
+      "#dad6cc",
+      "#c6c6c6",
+      "#8f8a96"
+    ],
+    "dark": [
+      "#868278",
+      "#454545",
+      "#3c3642"
+    ],
+    "accent": [
+      "#cecac0",
+      "#b4b4b4",
+      "#847e8a"
+    ],
+    "cheek": [
+      "#c7c3b9",
+      "#a9a9a9",
+      "#7d7783"
+    ],
+    "extra": [
+      "#b6b2a8",
+      "#8f8f8f",
+      "#6c6672"
+    ]
+  }
+}

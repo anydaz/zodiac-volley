@@ -1,0 +1,119 @@
+# Art Guidelines (`art/`, `tools/aseprite/`)
+
+Pixel art is drawn in Aseprite. The machine-readable spec is
+[`tools/aseprite/spec.json`](../../tools/aseprite/spec.json) (frame size, anchor, tags, palette rules) and
+[`tools/aseprite/characters.json`](../../tools/aseprite/characters.json) (per-character size and palette).
+Scripts and the asset lint read those files. This page explains them. If the two disagree, the JSON wins:
+fix this page.
+
+## Workflow
+
+```sh
+tools/aseprite/new-character.sh ox      # creates art/characters/ox.aseprite from the spec
+tools/aseprite/draw-placeholder.sh ox   # optional: script-drawn placeholder poses to paint over (ox, snake so far)
+# draw in Aseprite: body / details / fx layers, inside the hitbox guide
+tools/aseprite/export.sh                # all characters → apps/client/src/assets/sprites/<id>.{png,json}
+tools/aseprite/export.sh ox snake       # only these
+```
+
+- `.aseprite` sources live in `art/characters/` and are committed. Exports are committed too
+  (CI has no Aseprite).
+- To add an animal: add an entry to `characters.json` first (id, name, size, palette), then run `new-character.sh`.
+- `new-character.sh` refuses to overwrite an existing file. `--force` replaces it **and throws away the drawing**.
+- Set `ASEPRITE=/path/to/aseprite` if Aseprite isn't in `/Applications`.
+
+## Scale and frame
+
+| Rule | Value |
+|---|---|
+| Art scale | **2×**: 1 art px = 2×2 world px (world is 800×500) |
+| Frame size | **64×64** art px = 128×128 world px. Every frame, every animation, no trimming |
+| Anchor (feet) | **(32, 60)**: centre-bottom, 4 px of room below for dust. Pixi anchor `(0.5, 0.9375)` |
+| Facing | Draw facing **right** (toward the net for the left-hand player). The renderer mirrors for the right-hand player. Characters always face the net, so direction-dependent animations are named relative to facing (`forward` = toward the net, `back` = away), never left/right |
+| Ball (later) | 24×24 frame, 20 px diameter, anchor at centre |
+
+Never draw sub-pixel detail or scale art inside Aseprite. The 2× happens in the renderer with nearest-neighbour
+sampling.
+
+## Hitbox guide
+
+The `guide` layer (magenta, locked, half-transparent) shows the **sim's real collision circle** for this
+character. It is never exported.
+
+- Radius in world px = `28 + 4 × size` (from the prototype). In art px: `14 + 2 × size`.
+
+  | Size | Radius (art px) | Diameter (art px) | Animals |
+  |---|---|---|---|
+  | 1 | 16 | 32 | |
+  | 2 | 18 | 36 | Rabbit |
+  | 3 | 20 | 40 | Snake, Dragon |
+  | 4 | 22 | 44 | |
+  | 5 | 24 | 48 | Ox |
+
+- Standing: circle centre is one radius above the feet. **Dive** frames: centre drops to half a radius above the
+  feet, so the guide sits lower.
+- The **body** should fill the circle. Ears, horns, tails, arms in a spike and effects may stick out, but the
+  readable mass must match the circle. Otherwise players see a hit that the sim calls a miss (or the other way round).
+- Bigger size stat = visibly bigger animal. Don't let a size-2 character fill a size-5 circle's worth of pixels.
+- If a character's size stat changes, regenerate the guide (new file + copy cels over) and check the art still fits.
+
+## Layers
+
+Bottom to top: `body` (silhouette and main colours), `details` (face, markings, outline touches),
+`fx` (dust, sweat, wind-up glow), `guide`. Extra layers are fine. Only `guide` is skipped on export.
+
+## Animations (tags)
+
+Tag names are the animation names the client uses. Lowercase, exactly as below. Frame ranges are min–max.
+The script creates the default count with default durations. Add frames within the range and adjust timing freely.
+
+| Tag | Frames | Default ms/frame | Plays | Notes |
+|---|---|---|---|---|
+| `idle` | 2–4 | 250 | loop | breathing, a blink |
+| `run` | 4–6 | 100 | loop | |
+| `jump` | 3 | 100 | once | rise, apex, fall: the renderer picks the frame from vertical speed |
+| `spike` | 3–4 | 70 | once | big, fast, clearly readable swing |
+| `dive-forward` | 2–3 | 100 | once | dive toward the net. Body low and long. Uses the dive hitbox |
+| `dive-back` | 2–3 | 100 | once | dive away from the net, still facing it (backward lunge). Uses the dive hitbox |
+| `skill` | 2–4 | 100 | once | ~0.3 s wind-up / cast. **Must be readable** so the opponent can react |
+| `win` | 2–4 | 200 | loop | |
+| `lose` | 2–4 | 250 | loop | |
+
+No frames are drawn for **Stone Gaze**. The renderer palette-swaps the character to `stonePalette`.
+
+## Palette
+
+The file is in **indexed colour mode**, so you can only paint with palette colours. That keeps characters consistent
+and makes palette swaps possible.
+
+- Index 0: transparent.
+- Shared: `outline` `#221c2b`, `white`, `glow` (wind-up / skill fx), `dust` (sand). Plus the magenta guide colour,
+  which must never appear on any other layer.
+- Character slots, in fixed order: `body`, `belly`, `dark`, `accent`, `cheek`, optional `extra`.
+  Each slot is a 3-colour ramp **[light, base, shade]**. Base colours come from the prototype.
+- Changing colours: edit `characters.json` (the source of truth), not only the file's palette. The lint compares
+  exports to `characters.json`.
+- Every slot needs a matching ramp in `stonePalette` (`spec.json`) so Stone Gaze works.
+
+## Style
+
+- 1 px dark outline (`outline` or the character's `dark` shade). No anti-aliasing against transparency.
+- Light from the top-left. Shade with the ramp, not by adding new colours.
+- Silhouettes first: each animal must be recognisable as a solid black shape at 1×.
+- Exaggerate key poses (spike, dive, skill). At 64 px, subtle motion disappears.
+
+## AI-assisted frames
+
+AI tools are fine for rough poses and in-betweens. Before committing:
+- Repaint onto the palette (indexed mode will force colours, but check what got remapped).
+- Check the silhouette against the hitbox guide.
+- Clean stray pixels, doubled outlines and inconsistent proportions between frames.
+
+## Checklist before committing art
+
+- [ ] Every required tag exists, frame counts within range.
+- [ ] Body fills the hitbox guide on every frame (dive frames: the dive guide).
+- [ ] Only palette colours; nothing drawn on `guide`.
+- [ ] Feet on the anchor line in grounded frames.
+- [ ] `tools/aseprite/export.sh <id>` run and exports committed with the source.
+- [ ] Viewed in the Sprite Lab once it exists (PLAN A5).

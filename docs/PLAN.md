@@ -1,0 +1,229 @@
+# Zodiac Volley — Production Plan
+
+Turns the single-file prototype (`prototype/zodiac-volley.html`) into a production web game with
+online 1v1 matchmaking. Game design lives in [`idea.md`](../idea.md); coding rules live in
+[`docs/guidelines/`](guidelines/).
+
+Task IDs (`P1.3`) are stable — reference them in branches, commits and PRs.
+Size: **S** ≤ ½ day · **M** 1–2 days · **L** 3–5 days.
+
+---
+
+## 0. Decisions
+
+| Area | Decision |
+|---|---|
+| Language | TypeScript (strict) everywhere |
+| Repo | pnpm workspaces monorepo |
+| Client | Vite + PixiJS v8 (game) + Svelte 5 (menus, lobby, account screens) |
+| Simulation | Pure TS package, deterministic, fixed 60 Hz, shared by client and server |
+| Netcode | Rollback, inputs-only. WebSocket relay first, WebRTC later |
+| Game server | Node (current LTS) + Colyseus — rooms, matchmaking, input relay, result validation |
+| Data / auth | Supabase (Postgres + Auth) |
+| Hosting | Fly.io, Singapore region (`sin`) to start. Client on Cloudflare Pages |
+| Tests | Vitest (unit, determinism), Playwright (e2e) |
+| Lint / format | ESLint (typescript-eslint) + Prettier |
+| Observability | Sentry (client + server), pino structured logs |
+
+Change a decision only by editing this table in a PR that says why.
+
+## 1. Target repo layout
+
+```
+zodiac-volley/
+├─ apps/
+│  ├─ client/            Vite app: Pixi renderer, Svelte UI, input, audio, net client
+│  └─ server/            Colyseus server: matchmaking, rooms, relay, validation, persistence
+├─ packages/
+│  ├─ sim/               Deterministic game simulation + character/skill data (no DOM, no Node APIs)
+│  ├─ netcode/           Rollback engine (input buffers, prediction, resim, time sync) — pure TS
+│  ├─ protocol/          Network message schemas (zod) + binary input encoding, shared by client/server
+│  └─ config/            Shared tsconfig, eslint, prettier presets
+├─ supabase/             SQL migrations, seed, RLS policies
+├─ prototype/            The original HTML prototypes (reference only, not built)
+├─ docs/                 PLAN.md, guidelines/, ADRs
+└─ .github/workflows/    CI
+```
+
+Dependency direction (enforced by lint): `client → netcode → sim`, `client → protocol`,
+`server → sim`, `server → protocol`. **`sim` depends on nothing.**
+
+---
+
+## Phase A — Art pipeline and launch art (start first, runs alongside Phases 0–2)
+
+Goal: a repeatable Aseprite → game pipeline, an inspector to check sprites against hitboxes,
+and final art for Ox, Snake, Rabbit, Dragon.
+
+Dependencies: A1–A3 need no code. A4–A7 need P0.1–P0.4 (repo + `client` package).
+Until `packages/sim` exists (Phase 1), hitbox sizes come from a temporary constants file copied
+from the prototype; switch to importing from `sim` once P1 lands.
+
+- [x] **A1 (S)** Art spec, written to `docs/guidelines/art.md` (machine-readable: `tools/aseprite/spec.json`, `characters.json`):
+  - Frame 64×64 art px, rendered at **2×** (1 art px = 2 world px → 128 world px per frame).
+  - Hitbox fit: radius `28 + size × 4` world px → diameter 64 (size 1) to 96 (size 5) world px = 32–48 art px. Ox (size 5) is the largest.
+  - Anchor point (feet, centre-bottom), facing direction (draw facing right, flip for left side).
+  - Shared base palette + per-character palette slots (body, belly, dark, accent, cheek — same as prototype `pal`).
+  - Required tags and frame counts: `idle` (2–4), `run` (4–6), `jump` (3), `spike` (3–4), `dive-forward` (2–3), `dive-back` (2–3), `win` (2–4), `lose` (2–4), `skill` (~0.3 s wind-up at 60 fps).
+  - Naming: `<character>.aseprite`, tags lowercase, layers `body`, `details`, `fx`.
+- [x] **A2 (S)** Aseprite scripts in `tools/aseprite/`:
+  - `new-character.sh` + `new-character.lua`: create `art/characters/<id>.aseprite` from the spec (indexed palette, layers, tags with default frames/durations, locked hitbox guide layer that's skipped on export).
+  - `export.sh`: Aseprite CLI (`--batch`, `--ignore-layer guide`) exports every `.aseprite` to PNG + JSON (hash format, frame tags, no trim) into `apps/client/src/assets/sprites/`.
+- [ ] **A3 (M)** Placeholder character end to end: rough frames for every required tag on one animal (Ox — largest hitbox). Placeholder poses drawn by `tools/aseprite/draw-placeholder.sh`; remaining: export once `apps/client` exists (P0.4) and view in game. Proves the spec before final art.
+- [ ] **A4 (M)** Client asset loading: `assets/manifest.ts` entries for sprite sheets (typed character ids + tag names), Pixi `AnimatedSprite` loader, hot reload in dev when exports change.
+- [ ] **A5 (M)** Storybook asset inspector (Svelte 5 renderer):
+  - "Sprite Lab" story per character, loaded through `assets/manifest.ts` and the A4 loader. Controls: animation tag, playback speed, pause / frame step, zoom (1×/2×/4×, nearest-neighbour), background (court / dark / light / checkerboard), flip side.
+  - **Hitbox overlay**: draw player and ball hitboxes over each frame to check sprite ↔ collision alignment, including the dive hitbox (centre drops to `r × 0.5`).
+  - MDX docs pages: art spec (A1), animation checklist per character, palette.
+  - Destroy the Pixi app on story unmount (no leaked WebGL contexts). Build as a static site for sharing.
+  - Svelte UI component stories are added here later as P2.6 builds them.
+- [ ] **A6 (S)** Asset lint script (Node, runs in CI): parse each Aseprite JSON export and fail on missing required tags, frame size ≠ 64×64, or colours outside the palette.
+- [ ] **A7 (S)** Visual regression: Playwright screenshot per character × animation tag from the Sprite Lab; fail CI on unexpected diffs.
+- [ ] **A8 (L)** Final art for **Ox and Snake first**, checked in the Sprite Lab and passing A6/A7. Rabbit and Dragon follow (placeholder template, then final art) once these two are done.
+
+**Done when:** Ox and Snake pass the asset lint, look right over their hitboxes in the Sprite Lab, and a new character can be started with one script.
+
+## Phase 0 — Foundation
+
+Goal: an empty but fully-wired monorepo where CI is green.
+
+- [x] **P0.1 (S)** `git init`, `.gitignore`, `.editorconfig`, `.nvmrc`, move both HTML files into `prototype/`. Push to a private GitHub repo.
+- [ ] **P0.2 (S)** pnpm workspace (`pnpm-workspace.yaml`), root `package.json` scripts: `dev`, `build`, `test`, `lint`, `typecheck`, `format`.
+- [ ] **P0.3 (S)** `packages/config`: base `tsconfig` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), ESLint + Prettier presets.
+- [ ] **P0.4 (S)** Scaffold empty `sim`, `netcode`, `protocol`, `client`, `server` packages, each with one passing test.
+- [ ] **P0.5 (S)** ESLint boundary rules: `sim` may not import anything; banned globals in `sim`/`netcode` (`Math.random`, `Date`, `performance`, `Math.sin/cos/tan/hypot/pow/exp/log`, `window`, `document`).
+- [ ] **P0.6 (S)** GitHub Actions: install → lint → typecheck → test → build, on every PR. Branch protection on `main`.
+- [ ] **P0.7 (S)** `README.md` with one-command setup (`pnpm i && pnpm dev`), and `CLAUDE.md`/`AGENTS.md` pointing to the guidelines.
+
+**Done when:** a fresh clone runs `pnpm i && pnpm test && pnpm build` green locally and in CI.
+
+## Phase 1 — Deterministic simulation (`packages/sim`)
+
+Goal: all game rules from the prototype run as a pure function with byte-identical replays.
+
+- [ ] **P1.1 (M)** Define types: `SimState`, `PlayerState`, `BallState`, `NetState`, `InputFrame` (bitfield: left, right, up, down, hit, skill), `MatchConfig` (seed, characters, win score).
+- [ ] **P1.2 (S)** Seeded PRNG (mulberry32 or sfc32) stored *in* `SimState`, so rollback restores it.
+- [ ] **P1.3 (S)** Deterministic math helpers: `len(dx,dy)` via `Math.sqrt`, clamp, sign. No trig in the sim.
+- [ ] **P1.4 (M)** Port physics: player movement, jump, dive, spike, ball, walls, net (incl. moving net), scoring, serve/point/over phases — all counted in frames.
+- [ ] **P1.5 (S)** Edge-triggered inputs: derive "pressed" from `prevInput` stored in state, never from the client.
+- [ ] **P1.6 (M)** Character data table (`characters.ts`) and skill registry: each skill is a module with `activate`, `tick`, and optional hooks (`onBallStep`, `onPlayerStep`). Port Ox, Snake, Rabbit, Dragon.
+- [ ] **P1.7 (S)** Sim emits `SimEvent[]` per step (`hit`, `spike`, `skillCast`, `point`, `matchOver`…) for audio/VFX. No side effects.
+- [ ] **P1.8 (S)** `cloneState`, `hashState` (FNV-1a over a canonical number walk).
+- [ ] **P1.9 (M)** Tests: unit tests per mechanic; **replay test** (recorded input log → expected final hash), run 1,000 random-input matches twice and assert equal hashes.
+- [ ] **P1.10 (M)** Port the CPU as `packages/sim/ai` — a pure function `(state, side, rng) → InputFrame`, using its own RNG stream so it doesn't disturb match RNG.
+- [ ] **P1.11 (S)** Fix prototype bug: wind prediction used `CHARS[3].skill.accel`; use the active wind's own value.
+
+**Done when:** a headless script plays a full CPU-vs-CPU match in Node and in the browser with the same final hash.
+
+## Phase 2 — Offline client (parity with the prototype)
+
+Goal: the new client plays exactly like the prototype, locally (1P vs CPU, 2P one keyboard).
+
+- [ ] **P2.1 (S)** Vite + Pixi app shell; fixed-timestep loop (accumulator, 60 Hz) separate from `requestAnimationFrame` rendering.
+- [ ] **P2.2 (M)** Input module: keyboard → `InputFrame` per local player, remappable bindings, gamepad support (Gamepad API).
+- [ ] **P2.3 (L)** Renderer: background, net, ball, players (placeholder vector art ported to Pixi `Graphics`), HUD with cooldown rings, popups, particles, shake. Renderer reads `SimState` and is read-only.
+- [ ] **P2.4 (S)** Event-driven presentation: audio + VFX triggered from `SimEvent`s, de-duplicated by `(frame, type, id)` so rollback replays don't replay sounds.
+- [ ] **P2.5 (S)** Audio module (Howler or Web Audio wrapper), mute + volume settings persisted in `localStorage`.
+- [ ] **P2.6 (M)** Svelte UI layer: title, mode select, character select, pause, results, settings. Screen state machine in one store.
+- [ ] **P2.7 (S)** Responsive scaling (letterboxed 800×500 logical), devicePixelRatio, visibility pause.
+- [ ] **P2.8 (S)** Playwright smoke test: boot → select → play 5s vs CPU → no console errors.
+- [ ] **P2.9 (S)** Deploy preview to Cloudflare Pages on every PR.
+- [ ] **P2.10 (S)** Swap placeholder `Graphics` players for Phase A sprites (when ready). Pick `dive-forward` when `diveDir` matches facing (toward the net), else `dive-back` (the prototype draws every dive as forward). In-game debug toggle (dev builds only): the Sprite Lab hitbox overlay during real matches.
+
+**Done when:** side-by-side with the prototype, a playtester can't tell the gameplay apart.
+
+## Phase 3 — Rollback netcode, offline (`packages/netcode`)
+
+Goal: tune rollback without a server, using a simulated network.
+
+- [ ] **P3.1 (M)** Input buffer per player; local input delay (default 2 frames, configurable).
+- [ ] **P3.2 (M)** Prediction (repeat last confirmed input) + rollback: on late/corrected remote input, restore snapshot at that frame and re-simulate to present. Snapshot ring buffer (e.g. 16 frames).
+- [ ] **P3.3 (S)** Max rollback window (8 frames); if exceeded, stall instead of rolling further.
+- [ ] **P3.4 (M)** Time sync: exchange frame advantage; the client that is ahead slows down slightly (skip a frame every N) to keep both within ±1 frame.
+- [ ] **P3.5 (S)** Desync detection: exchange `hashState` every 30 confirmed frames; on mismatch log both snapshots + input log and end the match gracefully.
+- [ ] **P3.6 (M)** `FakeTransport`: two clients in one tab, configurable latency / jitter / loss / duplication.
+- [ ] **P3.7 (S)** Debug overlay: ping, rollback frames per second, max rollback depth, stalls, frame advantage.
+- [ ] **P3.8 (M)** Tests: run both peers headless through FakeTransport at 0/50/150/250 ms + 5% loss; final hashes must match.
+
+**Done when:** at 150 ms RTT with 5% loss, play feels responsive and never desyncs over 100 simulated matches.
+
+## Phase 4 — Online server (`apps/server`)
+
+Goal: two strangers on different machines can play.
+
+- [ ] **P4.1 (S)** `packages/protocol`: zod schemas for every message, protocol version constant, compact binary input packet (`frame:uint32`, `count:uint8`, `inputs:uint8[]`, `ackFrame:uint32`).
+- [ ] **P4.2 (S)** Colyseus server skeleton: env config validated with zod, pino logging, `/healthz`, graceful shutdown.
+- [ ] **P4.3 (M)** `MatchRoom`: 2 seats, lobby → character select → countdown → playing → finished. Server picks the seed and start frame.
+- [ ] **P4.4 (M)** Input relay: forward input packets to the opponent, keep the full authoritative input log per match. Clients send the last ~5 frames per packet (redundancy).
+- [ ] **P4.5 (M)** Quick match queue (FIFO, then region/rating later) and private rooms via 6-character codes.
+- [ ] **P4.6 (M)** Reconnect: 10 s grace period; on rejoin, server sends input log so the client re-simulates to present. Else forfeit.
+- [ ] **P4.7 (S)** Server-side validation: when the match ends, re-run `sim` on the input log, compare to client-reported hash, server's result is final.
+- [ ] **P4.8 (S)** Abuse limits: per-connection message rate limit, max packet size, reject inputs too far in the future/past.
+- [ ] **P4.9 (M)** Client net layer: `ColyseusTransport` implementing the same interface as `FakeTransport`; online UI (searching, opponent found, disconnected, rematch).
+- [ ] **P4.10 (S)** Deploy to Fly.io `sin`, staging + production apps, deploy from CI on tag.
+
+**Done when:** two players on separate networks finish 10 matches in a row with no desync, and a pulled cable during a match reconnects or forfeits cleanly.
+
+## Phase 5 — Accounts, ranked, history
+
+- [ ] **P5.1 (M)** Supabase project, migrations in `supabase/`: `profiles`, `matches`, `match_players`, `ratings`. RLS on every table.
+- [ ] **P5.2 (M)** Auth in client: guest (anonymous sign-in), then Google/Discord. Guest can upgrade without losing data.
+- [ ] **P5.3 (S)** Server verifies Supabase JWT on room join; never trusts a client-sent user id.
+- [ ] **P5.4 (M)** Persist results from the server only (service role key server-side). Store input log (compressed) for replays and dispute checks.
+- [ ] **P5.5 (M)** Glicko-2 rating; ranked queue matches by rating window that widens over wait time.
+- [ ] **P5.6 (M)** Profile page: rating, win/loss, per-animal stats, recent matches. Replay viewer from stored input logs.
+
+## Phase 6 — Production hardening
+
+- [ ] **P6.1 (S)** Sentry on client and server with release tags + source maps.
+- [ ] **P6.2 (S)** Metrics: active rooms, queue time, desync rate, average rollback depth, disconnect rate.
+- [ ] **P6.3 (M)** Load test: bot clients (headless sim + AI) running 500 concurrent matches against staging.
+- [ ] **P6.4 (S)** Security pass: secrets only in Fly/Cloudflare env, dependency audit in CI, CORS + origin checks.
+- [ ] **P6.5 (S)** Privacy policy, terms, account deletion flow.
+
+## Phase 7 — Content and art
+
+Art for the first four animals and the asset pipeline live in **Phase A**; this phase is the rest of the roster and content.
+
+- [ ] **P7.1 (L, per wave)** Remaining 8 animals in waves of 2–4: skill module + data + art (using the Phase A pipeline) + AI skill heuristic + tests. Order suggestion: Tiger, Horse (simple) → Goat, Dog → Rooster, Monkey, Rat → Pig (depends on all others).
+- [ ] **P7.2 (M)** Great Race arcade mode, Jade Emperor boss.
+- [ ] **P7.3 (S)** Balance tooling: AI-vs-AI batch runner reporting win rates per matchup.
+
+## Phase 8 — Beta and launch
+
+- [ ] **P8.1** Closed beta (friends, Discord), collect desync reports and feel feedback.
+- [ ] **P8.2** Tune input delay / rollback window per measured RTT.
+- [ ] **P8.3** Public launch. Afterwards: mobile (Capacitor, touch controls), desktop (Tauri), more regions.
+
+---
+
+## Milestones
+
+| Milestone | Phases | Outcome |
+|---|---|---|
+| MA — Art pipeline | A | 4 launch animals in final art, checked against hitboxes |
+| M1 — Clean core | 0–1 | Deterministic sim with replay tests |
+| M2 — Local parity | 2 | New client matches prototype |
+| M3 — Netcode proven | 3 | Rollback feels good on a fake bad network |
+| M4 — Playable online | 4 | Strangers can play |
+| M5 — Ranked | 5–6 | Accounts, ratings, monitoring |
+| M6 — Full roster | 7 | 12 animals, arcade mode |
+
+## Risks
+
+| Risk | Mitigation |
+|---|---|
+| Desyncs from floating-point or hidden state | Banned-API lint, all state in `SimState`, hash checks in CI and live |
+| Rollback feels bad at high ping | Adaptive input delay, region expansion, test at 250 ms early |
+| Skills that teleport/freeze cause jarring rollbacks | Wind-ups (already in design) give prediction time; tune per skill |
+| Scope creep (12 animals × art) | Ship online with 4 animals first; add animals in waves |
+| Art doesn't match hitboxes or is redrawn when stats change | Hitbox guide layer in the template, Sprite Lab overlay, size stat fixed before final art (A1) |
+| Cheating | Server re-simulates every ranked match; client hashes are advisory |
+
+## Definition of done (every task)
+
+- Code follows [`docs/guidelines/`](guidelines/).
+- Tests added/updated; CI green.
+- No new lint warnings or `any`.
+- Docs updated if behavior, protocol or data schema changed.
+- Reviewed in a PR (squash merge, conventional commit title).
