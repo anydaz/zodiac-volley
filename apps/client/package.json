@@ -10,13 +10,16 @@
     "test": "vitest run",
     "typecheck": "svelte-check --tsconfig ./tsconfig.json --fail-on-warnings && tsc -p tsconfig.node.json",
     "storybook": "storybook dev -p 6006 --no-open",
-    "build-storybook": "storybook build"
+    "build-storybook": "storybook build",
+    "test:visual": "playwright test",
+    "test:visual:update": "playwright test --update-snapshots"
   },
   "dependencies": {
     "pixi.js": "^8.23.0",
     "svelte": "^5.60.0"
   },
   "devDependencies": {
+    "@playwright/test": "^1.65.2",
     "@storybook/addon-docs": "^11.0.2",
     "@storybook/svelte-vite": "^11.0.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",

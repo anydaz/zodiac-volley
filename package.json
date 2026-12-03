@@ -15,7 +15,9 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "storybook": "pnpm --filter @zodiac/client storybook",
-    "lint:assets": "pnpm --filter @zodiac/asset-lint lint:assets"
+    "lint:assets": "pnpm --filter @zodiac/asset-lint lint:assets",
+    "test:visual": "pnpm --filter @zodiac/client test:visual",
+    "test:visual:update": "pnpm --filter @zodiac/client test:visual:update"
   },
   "devDependencies": {
     "@zodiac/config": "workspace:*",

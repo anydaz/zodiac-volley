@@ -78,7 +78,7 @@ from the prototype; switch to importing from `sim` once P1 lands.
   - Destroy the Pixi app on story unmount (no leaked WebGL contexts). Build as a static site for sharing.
   - Svelte UI component stories are added here later as P2.6 builds them.
 - [x] **A6 (S)** Asset lint (`tools/asset-lint`, `pnpm lint:assets`, part of `pnpm lint`): every export checked for required tags and frame counts, unknown tags, 64×64 untrimmed frames, durations, colours outside the character palette, semi-transparent pixels, guide colour, and sources without exports (or the reverse). Runs in CI once P0.6 exists.
-- [ ] **A7 (S)** Visual regression: Playwright screenshot per character × animation tag from the Sprite Lab; fail CI on unexpected diffs.
+- [x] **A7 (S)** Visual regression (`pnpm test:visual`): Playwright opens the built Sprite Lab and screenshots every character × animation × frame (paused, hitbox on), zero pixel tolerance. Baselines per OS in `apps/client/e2e/__screenshots__/<platform>/`; macOS baselines committed, Linux baselines to be generated in CI (P0.6).
 - [ ] **A8 (L)** Final art for **Ox and Snake first**, checked in the Sprite Lab and passing A6/A7. Rabbit and Dragon follow (placeholder template, then final art) once these two are done.
 
 **Done when:** Ox and Snake pass the asset lint, look right over their hitboxes in the Sprite Lab, and a new character can be started with one script.
