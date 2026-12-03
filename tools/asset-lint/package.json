@@ -1,0 +1,22 @@
+{
+  "name": "@zodiac/asset-lint",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Checks Aseprite sprite exports against tools/aseprite/spec.json and characters.json.",
+  "scripts": {
+    "lint:assets": "node src/cli.ts",
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "pngjs": "^7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/pngjs": "^6.0.5",
+    "@zodiac/config": "workspace:*",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

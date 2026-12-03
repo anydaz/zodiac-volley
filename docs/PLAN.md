@@ -77,7 +77,7 @@ from the prototype; switch to importing from `sim` once P1 lands.
   - MDX docs pages: art spec (A1), animation checklist per character, palette.
   - Destroy the Pixi app on story unmount (no leaked WebGL contexts). Build as a static site for sharing.
   - Svelte UI component stories are added here later as P2.6 builds them.
-- [ ] **A6 (S)** Asset lint script (Node, runs in CI): parse each Aseprite JSON export and fail on missing required tags, frame size ≠ 64×64, or colours outside the palette.
+- [x] **A6 (S)** Asset lint (`tools/asset-lint`, `pnpm lint:assets`, part of `pnpm lint`): every export checked for required tags and frame counts, unknown tags, 64×64 untrimmed frames, durations, colours outside the character palette, semi-transparent pixels, guide colour, and sources without exports (or the reverse). Runs in CI once P0.6 exists.
 - [ ] **A7 (S)** Visual regression: Playwright screenshot per character × animation tag from the Sprite Lab; fail CI on unexpected diffs.
 - [ ] **A8 (L)** Final art for **Ox and Snake first**, checked in the Sprite Lab and passing A6/A7. Rabbit and Dragon follow (placeholder template, then final art) once these two are done.
 

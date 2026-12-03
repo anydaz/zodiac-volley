@@ -121,4 +121,5 @@ AI tools are fine for rough poses and in-betweens. Before committing:
 - [ ] Only palette colours; nothing drawn on `guide`.
 - [ ] Feet on the anchor line in grounded frames.
 - [ ] `tools/aseprite/export.sh <id>` run and exports committed with the source.
+- [ ] `pnpm lint:assets` passes (tags, frame counts and sizes, palette, no guide pixels).
 - [ ] Checked in the Sprite Lab (`pnpm storybook` → Sprites / Sprite Lab): every tag, hitbox overlay on, both facings.

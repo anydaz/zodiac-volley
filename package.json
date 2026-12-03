@@ -10,11 +10,12 @@
     "dev": "pnpm --filter @zodiac/client dev",
     "build": "pnpm -r build",
     "test": "pnpm -r test",
-    "lint": "eslint . --max-warnings 0",
+    "lint": "eslint . --max-warnings 0 && pnpm lint:assets",
     "typecheck": "pnpm -r typecheck",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "storybook": "pnpm --filter @zodiac/client storybook"
+    "storybook": "pnpm --filter @zodiac/client storybook",
+    "lint:assets": "pnpm --filter @zodiac/asset-lint lint:assets"
   },
   "devDependencies": {
     "@zodiac/config": "workspace:*",
