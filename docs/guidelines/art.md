@@ -16,6 +16,8 @@ tools/aseprite/export.sh                # all characters → apps/client/src/ass
 tools/aseprite/export.sh ox snake       # only these
 ```
 
+- While `pnpm dev` runs, saving a `.aseprite` file re-exports it and reloads the game, so `export.sh` is only needed
+  without the dev server. Stale exports are refreshed when the dev server starts.
 - `.aseprite` sources live in `art/characters/` and are committed. Exports are committed too
   (CI has no Aseprite).
 - To add an animal: add an entry to `characters.json` first (id, name, size, palette), then run `new-character.sh`.
