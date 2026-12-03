@@ -1,4 +1,4 @@
-import { Application, Graphics, Text, TextureStyle } from 'pixi.js';
+import { Application, Graphics, TextureStyle } from 'pixi.js';
 
 import { fitLetterbox, LOGICAL_HEIGHT_PX, LOGICAL_WIDTH_PX } from '../lib/letterbox';
 
@@ -25,17 +25,11 @@ export async function createRenderer(host: HTMLElement): Promise<Renderer> {
   });
   host.appendChild(app.canvas);
 
-  // Placeholder scene until the real renderer (P2.3).
+  // Placeholder court until the real renderer (P2.3).
   const sand = new Graphics()
     .rect(0, GROUND_Y_PX, LOGICAL_WIDTH_PX, LOGICAL_HEIGHT_PX - GROUND_Y_PX)
     .fill('#e8cf8f');
-  const label = new Text({
-    text: 'Zodiac Volley · scaffold',
-    style: { fill: '#ffffff', fontFamily: 'system-ui, sans-serif', fontSize: 28 },
-  });
-  label.anchor.set(0.5);
-  label.position.set(LOGICAL_WIDTH_PX / 2, LOGICAL_HEIGHT_PX / 2 - 40);
-  app.stage.addChild(sand, label);
+  app.stage.addChild(sand);
 
   const fit = (): void => {
     const box = fitLetterbox(window.innerWidth, window.innerHeight);

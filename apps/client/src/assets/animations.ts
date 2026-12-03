@@ -1,0 +1,30 @@
+/**
+ * Animation names = Aseprite tag names (docs/guidelines/art.md). Mirrors `tags` in
+ * tools/aseprite/spec.json; animations.test.ts fails if the two drift apart.
+ */
+export const ANIMATIONS = [
+  { name: 'idle', loop: true },
+  { name: 'run', loop: true },
+  { name: 'jump', loop: false },
+  { name: 'spike', loop: false },
+  { name: 'dive-forward', loop: false },
+  { name: 'dive-back', loop: false },
+  { name: 'skill', loop: false },
+  { name: 'win', loop: true },
+  { name: 'lose', loop: true },
+] as const;
+
+export type AnimationName = (typeof ANIMATIONS)[number]['name'];
+
+export const ANIMATION_NAMES: readonly AnimationName[] = ANIMATIONS.map((a) => a.name);
+
+/** Whether an animation repeats (idle) or plays once and holds its last frame (spike). */
+export function isLooping(name: AnimationName): boolean {
+  return ANIMATIONS.some((a) => a.name === name && a.loop);
+}
+
+/** Sprite frame layout shared by every character (spec.json `frame`, `anchor`, `scale`). */
+export const SPRITE_FRAME_PX = 64;
+export const SPRITE_ANCHOR = { x: 32 / 64, y: 60 / 64 } as const;
+/** World px per art px: sprites are drawn at 2× (art.md → Scale and frame). */
+export const SPRITE_SCALE = 2;
