@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+dist/
+storybook-static/
+coverage/
+prototype/
+art/
+# Aseprite exports are generated
+apps/client/src/assets/sprites/

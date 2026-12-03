@@ -21,14 +21,14 @@ apps/client/src/
 
 Allowed imports:
 
-| Layer | May import |
-|---|---|
+| Layer    | May import                                       |
+| -------- | ------------------------------------------------ |
 | `render` | `sim` (types + read-only state), `assets`, `lib` |
-| `audio` | `sim` (event types), `assets`, `lib` |
-| `input` | `sim` (InputFrame), `state` (bindings), `lib` |
-| `net` | `netcode`, `protocol`, `lib` |
-| `ui` | `state`, `net` (via stores/actions), `lib` |
-| `loop` | `sim`, `netcode`, `input`, `render`, `audio` |
+| `audio`  | `sim` (event types), `assets`, `lib`             |
+| `input`  | `sim` (InputFrame), `state` (bindings), `lib`    |
+| `net`    | `netcode`, `protocol`, `lib`                     |
+| `ui`     | `state`, `net` (via stores/actions), `lib`       |
+| `loop`   | `sim`, `netcode`, `input`, `render`, `audio`     |
 
 `render` and `ui` never import each other. `ui` never touches Pixi; `render` never touches the DOM outside its canvas.
 
@@ -99,12 +99,12 @@ Allowed imports:
 
 ## Performance budgets
 
-| Metric | Budget |
-|---|---|
-| Initial JS (gzip) | < 300 KB |
-| Time to title screen on 4G | < 3 s |
-| Frame time (incl. rollback) | < 8 ms on a mid-range laptop |
-| Memory growth over 10 matches | ~0 (no leaks) |
+| Metric                        | Budget                       |
+| ----------------------------- | ---------------------------- |
+| Initial JS (gzip)             | < 300 KB                     |
+| Time to title screen on 4G    | < 3 s                        |
+| Frame time (incl. rollback)   | < 8 ms on a mid-range laptop |
+| Memory growth over 10 matches | ~0 (no leaks)                |
 
 ## Testing
 

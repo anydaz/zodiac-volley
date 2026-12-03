@@ -24,13 +24,13 @@ tools/aseprite/export.sh ox snake       # only these
 
 ## Scale and frame
 
-| Rule | Value |
-|---|---|
-| Art scale | **2×**: 1 art px = 2×2 world px (world is 800×500) |
-| Frame size | **64×64** art px = 128×128 world px. Every frame, every animation, no trimming |
-| Anchor (feet) | **(32, 60)**: centre-bottom, 4 px of room below for dust. Pixi anchor `(0.5, 0.9375)` |
-| Facing | Draw facing **right** (toward the net for the left-hand player). The renderer mirrors for the right-hand player. Characters always face the net, so direction-dependent animations are named relative to facing (`forward` = toward the net, `back` = away), never left/right |
-| Ball (later) | 24×24 frame, 20 px diameter, anchor at centre |
+| Rule          | Value                                                                                                                                                                                                                                                                         |
+| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Art scale     | **2×**: 1 art px = 2×2 world px (world is 800×500)                                                                                                                                                                                                                            |
+| Frame size    | **64×64** art px = 128×128 world px. Every frame, every animation, no trimming                                                                                                                                                                                                |
+| Anchor (feet) | **(32, 60)**: centre-bottom, 4 px of room below for dust. Pixi anchor `(0.5, 0.9375)`                                                                                                                                                                                         |
+| Facing        | Draw facing **right** (toward the net for the left-hand player). The renderer mirrors for the right-hand player. Characters always face the net, so direction-dependent animations are named relative to facing (`forward` = toward the net, `back` = away), never left/right |
+| Ball (later)  | 24×24 frame, 20 px diameter, anchor at centre                                                                                                                                                                                                                                 |
 
 Never draw sub-pixel detail or scale art inside Aseprite. The 2× happens in the renderer with nearest-neighbour
 sampling.
@@ -42,13 +42,13 @@ character. It is never exported.
 
 - Radius in world px = `28 + 4 × size` (from the prototype). In art px: `14 + 2 × size`.
 
-  | Size | Radius (art px) | Diameter (art px) | Animals |
-  |---|---|---|---|
-  | 1 | 16 | 32 | |
-  | 2 | 18 | 36 | Rabbit |
-  | 3 | 20 | 40 | Snake, Dragon |
-  | 4 | 22 | 44 | |
-  | 5 | 24 | 48 | Ox |
+  | Size | Radius (art px) | Diameter (art px) | Animals       |
+  | ---- | --------------- | ----------------- | ------------- |
+  | 1    | 16              | 32                |               |
+  | 2    | 18              | 36                | Rabbit        |
+  | 3    | 20              | 40                | Snake, Dragon |
+  | 4    | 22              | 44                |               |
+  | 5    | 24              | 48                | Ox            |
 
 - Standing: circle centre is one radius above the feet. **Dive** frames: centre drops to half a radius above the
   feet, so the guide sits lower.
@@ -67,17 +67,17 @@ Bottom to top: `body` (silhouette and main colours), `details` (face, markings, 
 Tag names are the animation names the client uses. Lowercase, exactly as below. Frame ranges are min–max.
 The script creates the default count with default durations. Add frames within the range and adjust timing freely.
 
-| Tag | Frames | Default ms/frame | Plays | Notes |
-|---|---|---|---|---|
-| `idle` | 2–4 | 250 | loop | breathing, a blink |
-| `run` | 4–6 | 100 | loop | |
-| `jump` | 3 | 100 | once | rise, apex, fall: the renderer picks the frame from vertical speed |
-| `spike` | 3–4 | 70 | once | big, fast, clearly readable swing |
-| `dive-forward` | 2–3 | 100 | once | dive toward the net. Body low and long. Uses the dive hitbox |
-| `dive-back` | 2–3 | 100 | once | dive away from the net, still facing it (backward lunge). Uses the dive hitbox |
-| `skill` | 2–4 | 100 | once | ~0.3 s wind-up / cast. **Must be readable** so the opponent can react |
-| `win` | 2–4 | 200 | loop | |
-| `lose` | 2–4 | 250 | loop | |
+| Tag            | Frames | Default ms/frame | Plays | Notes                                                                          |
+| -------------- | ------ | ---------------- | ----- | ------------------------------------------------------------------------------ |
+| `idle`         | 2–4    | 250              | loop  | breathing, a blink                                                             |
+| `run`          | 4–6    | 100              | loop  |                                                                                |
+| `jump`         | 3      | 100              | once  | rise, apex, fall: the renderer picks the frame from vertical speed             |
+| `spike`        | 3–4    | 70               | once  | big, fast, clearly readable swing                                              |
+| `dive-forward` | 2–3    | 100              | once  | dive toward the net. Body low and long. Uses the dive hitbox                   |
+| `dive-back`    | 2–3    | 100              | once  | dive away from the net, still facing it (backward lunge). Uses the dive hitbox |
+| `skill`        | 2–4    | 100              | once  | ~0.3 s wind-up / cast. **Must be readable** so the opponent can react          |
+| `win`          | 2–4    | 200              | loop  |                                                                                |
+| `lose`         | 2–4    | 250              | loop  |                                                                                |
 
 No frames are drawn for **Stone Gaze**. The renderer palette-swaps the character to `stonePalette`.
 
@@ -105,6 +105,7 @@ and makes palette swaps possible.
 ## AI-assisted frames
 
 AI tools are fine for rough poses and in-betweens. Before committing:
+
 - Repaint onto the palette (indexed mode will force colours, but check what got remapped).
 - Check the silhouette against the hitbox guide.
 - Clean stray pixels, doubled outlines and inconsistent proportions between frames.

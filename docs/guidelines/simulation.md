@@ -12,7 +12,7 @@ step(state: SimState, inputs: readonly [InputFrame, InputFrame]): StepResult
 ```
 
 - **Pure**: same `state` + same `inputs` → same result, on every browser and on Node.
-- **Complete**: `SimState` contains *everything* that affects the future — positions, timers,
+- **Complete**: `SimState` contains _everything_ that affects the future — positions, timers,
   cooldowns, RNG state, previous inputs, phase, score. Nothing lives in module-level variables.
 - **Serializable**: plain objects, arrays and numbers only. No classes, `Map`, `Set`, functions, `Date`.
 - **Cheap to clone**: rollback clones state every frame. Keep it small and flat.
@@ -22,15 +22,15 @@ input argument the caller still holds.
 
 ## Determinism rules (lint-enforced)
 
-| Forbidden | Use instead |
-|---|---|
-| `Math.random()` | `rng.next(state)` — seeded PRNG stored in `state.rng` |
-| `Date`, `performance.now()`, timers | `state.frame` (integer frame counter) |
-| `Math.sin/cos/tan/atan2/exp/log/pow/hypot` | `Math.sqrt`, `+ - * /`, lookup tables in `math.ts` |
-| Iterating object keys for logic | Arrays with fixed order |
-| `Array.prototype.sort` without a total comparator | Explicit comparator that never returns 0 for different items |
-| Reading input devices, DOM, `window`, Node APIs | Data passed in through `InputFrame` and `MatchConfig` |
-| Seconds or milliseconds | Frames (60 per second). Convert in data tables: `secToFrames(4)` |
+| Forbidden                                         | Use instead                                                      |
+| ------------------------------------------------- | ---------------------------------------------------------------- |
+| `Math.random()`                                   | `rng.next(state)` — seeded PRNG stored in `state.rng`            |
+| `Date`, `performance.now()`, timers               | `state.frame` (integer frame counter)                            |
+| `Math.sin/cos/tan/atan2/exp/log/pow/hypot`        | `Math.sqrt`, `+ - * /`, lookup tables in `math.ts`               |
+| Iterating object keys for logic                   | Arrays with fixed order                                          |
+| `Array.prototype.sort` without a total comparator | Explicit comparator that never returns 0 for different items     |
+| Reading input devices, DOM, `window`, Node APIs   | Data passed in through `InputFrame` and `MatchConfig`            |
+| Seconds or milliseconds                           | Frames (60 per second). Convert in data tables: `secToFrames(4)` |
 
 `+ - * /` and `Math.sqrt` are IEEE-754 exact and identical everywhere; transcendental functions
 are not guaranteed to be. Visual-only code (particles, shake, bobbing) is **not** in the sim and
@@ -75,10 +75,10 @@ Each skill is a module implementing one interface; adding an animal never edits 
 ```ts
 export type SkillModule<P> = {
   id: SkillId;
-  activate(ctx: SkillCtx, params: P): void;          // after wind-up completes
-  tick?(ctx: SkillCtx, params: P): void;             // every frame while active
-  onBallStep?(ctx: SkillCtx, params: P): void;       // modify ball after physics
-  canActivate?(ctx: SkillCtx, params: P): boolean;   // e.g. Moon Leap needs ground
+  activate(ctx: SkillCtx, params: P): void; // after wind-up completes
+  tick?(ctx: SkillCtx, params: P): void; // every frame while active
+  onBallStep?(ctx: SkillCtx, params: P): void; // modify ball after physics
+  canActivate?(ctx: SkillCtx, params: P): boolean; // e.g. Moon Leap needs ground
 };
 ```
 

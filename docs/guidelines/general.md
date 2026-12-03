@@ -27,15 +27,15 @@ Read this first, then the guide for the area you're touching:
 
 ## Naming
 
-| Thing | Style | Example |
-|---|---|---|
-| Files | `kebab-case.ts` | `skill-registry.ts` |
-| Types | `PascalCase` | `PlayerState` |
-| Functions, vars | `camelCase` | `stepBall` |
-| Constants | `SCREAMING_SNAKE` for true constants | `BALL_RADIUS` |
-| Booleans | `is/has/can` prefix | `isAirborne` |
-| Frame counts | suffix `Frames` | `cooldownFrames` |
-| Pixel values | suffix `Px` when ambiguous | `radiusPx` |
+| Thing           | Style                                | Example             |
+| --------------- | ------------------------------------ | ------------------- |
+| Files           | `kebab-case.ts`                      | `skill-registry.ts` |
+| Types           | `PascalCase`                         | `PlayerState`       |
+| Functions, vars | `camelCase`                          | `stepBall`          |
+| Constants       | `SCREAMING_SNAKE` for true constants | `BALL_RADIUS`       |
+| Booleans        | `is/has/can` prefix                  | `isAirborne`        |
+| Frame counts    | suffix `Frames`                      | `cooldownFrames`    |
+| Pixel values    | suffix `Px` when ambiguous           | `radiusPx`          |
 
 Units go in names, never in comments only: `durationFrames`, not `duration // in frames`.
 

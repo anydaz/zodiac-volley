@@ -11,19 +11,19 @@ Size: **S** ≤ ½ day · **M** 1–2 days · **L** 3–5 days.
 
 ## 0. Decisions
 
-| Area | Decision |
-|---|---|
-| Language | TypeScript (strict) everywhere |
-| Repo | pnpm workspaces monorepo |
-| Client | Vite + PixiJS v8 (game) + Svelte 5 (menus, lobby, account screens) |
-| Simulation | Pure TS package, deterministic, fixed 60 Hz, shared by client and server |
-| Netcode | Rollback, inputs-only. WebSocket relay first, WebRTC later |
-| Game server | Node (current LTS) + Colyseus — rooms, matchmaking, input relay, result validation |
-| Data / auth | Supabase (Postgres + Auth) |
-| Hosting | Fly.io, Singapore region (`sin`) to start. Client on Cloudflare Pages |
-| Tests | Vitest (unit, determinism), Playwright (e2e) |
-| Lint / format | ESLint (typescript-eslint) + Prettier |
-| Observability | Sentry (client + server), pino structured logs |
+| Area          | Decision                                                                           |
+| ------------- | ---------------------------------------------------------------------------------- |
+| Language      | TypeScript (strict) everywhere                                                     |
+| Repo          | pnpm workspaces monorepo                                                           |
+| Client        | Vite + PixiJS v8 (game) + Svelte 5 (menus, lobby, account screens)                 |
+| Simulation    | Pure TS package, deterministic, fixed 60 Hz, shared by client and server           |
+| Netcode       | Rollback, inputs-only. WebSocket relay first, WebRTC later                         |
+| Game server   | Node (current LTS) + Colyseus — rooms, matchmaking, input relay, result validation |
+| Data / auth   | Supabase (Postgres + Auth)                                                         |
+| Hosting       | Fly.io, Singapore region (`sin`) to start. Client on Cloudflare Pages              |
+| Tests         | Vitest (unit, determinism), Playwright (e2e)                                       |
+| Lint / format | ESLint (typescript-eslint) + Prettier                                              |
+| Observability | Sentry (client + server), pino structured logs                                     |
 
 Change a decision only by editing this table in a PR that says why.
 
@@ -88,9 +88,9 @@ from the prototype; switch to importing from `sim` once P1 lands.
 Goal: an empty but fully-wired monorepo where CI is green.
 
 - [x] **P0.1 (S)** `git init`, `.gitignore`, `.editorconfig`, `.nvmrc`, move both HTML files into `prototype/`. Push to a private GitHub repo.
-- [ ] **P0.2 (S)** pnpm workspace (`pnpm-workspace.yaml`), root `package.json` scripts: `dev`, `build`, `test`, `lint`, `typecheck`, `format`.
-- [ ] **P0.3 (S)** `packages/config`: base `tsconfig` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), ESLint + Prettier presets.
-- [ ] **P0.4 (S)** Scaffold empty `sim`, `netcode`, `protocol`, `client`, `server` packages, each with one passing test.
+- [x] **P0.2 (S)** pnpm workspace (`pnpm-workspace.yaml`), root `package.json` scripts: `dev`, `build`, `test`, `lint`, `typecheck`, `format`.
+- [x] **P0.3 (S)** `packages/config`: base `tsconfig` (strict, `noUncheckedIndexedAccess`, `exactOptionalPropertyTypes`), ESLint + Prettier presets.
+- [ ] **P0.4 (S)** Scaffold empty `sim`, `netcode`, `protocol`, `client`, `server` packages, each with one passing test. _`client` done (Vite + Svelte 5 + Pixi v8, letterbox test); the others when their phase starts._
 - [ ] **P0.5 (S)** ESLint boundary rules: `sim` may not import anything; banned globals in `sim`/`netcode` (`Math.random`, `Date`, `performance`, `Math.sin/cos/tan/hypot/pow/exp/log`, `window`, `document`).
 - [ ] **P0.6 (S)** GitHub Actions: install → lint → typecheck → test → build, on every PR. Branch protection on `main`.
 - [ ] **P0.7 (S)** `README.md` with one-command setup (`pnpm i && pnpm dev`), and `CLAUDE.md`/`AGENTS.md` pointing to the guidelines.
@@ -102,7 +102,7 @@ Goal: an empty but fully-wired monorepo where CI is green.
 Goal: all game rules from the prototype run as a pure function with byte-identical replays.
 
 - [ ] **P1.1 (M)** Define types: `SimState`, `PlayerState`, `BallState`, `NetState`, `InputFrame` (bitfield: left, right, up, down, hit, skill), `MatchConfig` (seed, characters, win score).
-- [ ] **P1.2 (S)** Seeded PRNG (mulberry32 or sfc32) stored *in* `SimState`, so rollback restores it.
+- [ ] **P1.2 (S)** Seeded PRNG (mulberry32 or sfc32) stored _in_ `SimState`, so rollback restores it.
 - [ ] **P1.3 (S)** Deterministic math helpers: `len(dx,dy)` via `Math.sqrt`, clamp, sign. No trig in the sim.
 - [ ] **P1.4 (M)** Port physics: player movement, jump, dive, spike, ball, walls, net (incl. moving net), scoring, serve/point/over phases — all counted in frames.
 - [ ] **P1.5 (S)** Edge-triggered inputs: derive "pressed" from `prevInput` stored in state, never from the client.
@@ -199,26 +199,26 @@ Art for the first four animals and the asset pipeline live in **Phase A**; this 
 
 ## Milestones
 
-| Milestone | Phases | Outcome |
-|---|---|---|
-| MA — Art pipeline | A | 4 launch animals in final art, checked against hitboxes |
-| M1 — Clean core | 0–1 | Deterministic sim with replay tests |
-| M2 — Local parity | 2 | New client matches prototype |
-| M3 — Netcode proven | 3 | Rollback feels good on a fake bad network |
-| M4 — Playable online | 4 | Strangers can play |
-| M5 — Ranked | 5–6 | Accounts, ratings, monitoring |
-| M6 — Full roster | 7 | 12 animals, arcade mode |
+| Milestone            | Phases | Outcome                                                 |
+| -------------------- | ------ | ------------------------------------------------------- |
+| MA — Art pipeline    | A      | 4 launch animals in final art, checked against hitboxes |
+| M1 — Clean core      | 0–1    | Deterministic sim with replay tests                     |
+| M2 — Local parity    | 2      | New client matches prototype                            |
+| M3 — Netcode proven  | 3      | Rollback feels good on a fake bad network               |
+| M4 — Playable online | 4      | Strangers can play                                      |
+| M5 — Ranked          | 5–6    | Accounts, ratings, monitoring                           |
+| M6 — Full roster     | 7      | 12 animals, arcade mode                                 |
 
 ## Risks
 
-| Risk | Mitigation |
-|---|---|
-| Desyncs from floating-point or hidden state | Banned-API lint, all state in `SimState`, hash checks in CI and live |
-| Rollback feels bad at high ping | Adaptive input delay, region expansion, test at 250 ms early |
-| Skills that teleport/freeze cause jarring rollbacks | Wind-ups (already in design) give prediction time; tune per skill |
-| Scope creep (12 animals × art) | Ship online with 4 animals first; add animals in waves |
+| Risk                                                       | Mitigation                                                                                    |
+| ---------------------------------------------------------- | --------------------------------------------------------------------------------------------- |
+| Desyncs from floating-point or hidden state                | Banned-API lint, all state in `SimState`, hash checks in CI and live                          |
+| Rollback feels bad at high ping                            | Adaptive input delay, region expansion, test at 250 ms early                                  |
+| Skills that teleport/freeze cause jarring rollbacks        | Wind-ups (already in design) give prediction time; tune per skill                             |
+| Scope creep (12 animals × art)                             | Ship online with 4 animals first; add animals in waves                                        |
 | Art doesn't match hitboxes or is redrawn when stats change | Hitbox guide layer in the template, Sprite Lab overlay, size stat fixed before final art (A1) |
-| Cheating | Server re-simulates every ranked match; client hashes are advisory |
+| Cheating                                                   | Server re-simulates every ranked match; client hashes are advisory                            |
 
 ## Definition of done (every task)
 

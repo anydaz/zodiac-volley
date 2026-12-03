@@ -1,0 +1,48 @@
+import js from '@eslint/js';
+import prettier from 'eslint-config-prettier';
+import svelte from 'eslint-plugin-svelte';
+import globals from 'globals';
+import tseslint from 'typescript-eslint';
+
+/** Shared flat config for the whole monorepo (docs/guidelines/general.md). */
+export const eslintConfig = tseslint.config(
+  {
+    ignores: ['**/dist/**', '**/storybook-static/**', '**/coverage/**', 'prototype/**', 'art/**'],
+  },
+  js.configs.recommended,
+  ...tseslint.configs.strict,
+  ...tseslint.configs.stylistic,
+  ...svelte.configs['flat/recommended'],
+  {
+    languageOptions: {
+      globals: { ...globals.browser, ...globals.node },
+    },
+    rules: {
+      // Named exports only, so renames are tracked.
+      'no-restricted-syntax': [
+        'error',
+        { selector: 'ExportDefaultDeclaration', message: 'Use a named export.' },
+      ],
+      // `type` for data shapes, `interface` for things meant to be implemented: not lint-enforceable.
+      '@typescript-eslint/consistent-type-definitions': 'off',
+      '@typescript-eslint/consistent-type-imports': 'error',
+      '@typescript-eslint/no-unused-vars': [
+        'error',
+        { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
+      ],
+    },
+  },
+  {
+    files: ['**/*.svelte', '**/*.svelte.ts'],
+    languageOptions: {
+      parserOptions: { parser: tseslint.parser, extraFileExtensions: ['.svelte'] },
+    },
+  },
+  {
+    // Tool config files must default-export.
+    files: ['**/*.config.{js,ts}', '**/svelte.config.js'],
+    rules: { 'no-restricted-syntax': 'off' },
+  },
+  ...svelte.configs['flat/prettier'],
+  prettier,
+);
