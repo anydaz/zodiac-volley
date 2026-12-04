@@ -1,4 +1,13 @@
-export { Button, BUTTONS, inputOf, isHeld, NO_INPUT, type InputFrame } from './input.ts';
+export {
+  Button,
+  BUTTONS,
+  horizontalOf,
+  inputOf,
+  isHeld,
+  justPressed,
+  NO_INPUT,
+  type InputFrame,
+} from './input.ts';
 export { clamp, len, moveToward, sign, type Sign } from './math.ts';
 export {
   nextChance,

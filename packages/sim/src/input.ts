@@ -40,3 +40,18 @@ export function inputOf(...buttons: readonly Button[]): InputFrame {
 export function isHeld(input: InputFrame, button: Button): boolean {
   return (input & button) !== 0;
 }
+
+/**
+ * True on the first frame `button` is held. Derived from the previous frame's input stored in
+ * state, never sent by clients, so predicted and replayed inputs give the same presses.
+ */
+export function justPressed(input: InputFrame, prevInput: InputFrame, button: Button): boolean {
+  return isHeld(input, button) && !isHeld(prevInput, button);
+}
+
+/** Horizontal intent: -1 left, 1 right, 0 for neither or both. */
+export function horizontalOf(input: InputFrame): -1 | 0 | 1 {
+  const right = isHeld(input, Button.Right) ? 1 : 0;
+  const left = isHeld(input, Button.Left) ? 1 : 0;
+  return (right - left) as -1 | 0 | 1;
+}
