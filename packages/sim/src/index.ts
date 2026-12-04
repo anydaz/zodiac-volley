@@ -1,4 +1,12 @@
 export {
+  cpuInput,
+  createCpuBrain,
+  predictLandingX,
+  type CpuBrain,
+  type SpikeAim,
+} from './ai/cpu.ts';
+export { playCpuMatch, type CpuMatchResult } from './ai/cpu-match.ts';
+export {
   CHARACTER_IDS,
   CHARACTERS,
   isCharacterId,

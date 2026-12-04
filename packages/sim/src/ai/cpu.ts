@@ -1,0 +1,280 @@
+import { CHARACTERS } from '../characters/roster.ts';
+import { physicsOf } from '../characters/stats.ts';
+import {
+  BALL_GRAVITY,
+  BALL_RADIUS,
+  GROUND_Y,
+  HIT_COOLDOWN_FRAMES,
+  NET_HALF_WIDTH,
+  NET_TOP_Y,
+  PLAYER_EDGE_MARGIN,
+  PLAYER_GRAVITY,
+  SERVE_FRAMES,
+  WORLD_WIDTH,
+} from '../constants.ts';
+import { Button, isHeld, NO_INPUT, type InputFrame } from '../input.ts';
+import { clamp, len, sign } from '../math.ts';
+import { nextChance, nextInt, nextRange, seedRng } from '../rng.ts';
+import { ballAccelXOf } from '../systems/effects.ts';
+import { spikeVelocity, towardNetOf } from '../systems/ball.ts';
+import type { PlayerState, RngState, Side, SimState } from '../types.ts';
+
+/** Which way to aim a spike: the held direction and up/down at the moment of the hit. */
+export type SpikeAim = { readonly x: -1 | 0 | 1; readonly up: boolean; readonly down: boolean };
+
+/**
+ * The CPU's own memory. It has its own RNG stream, so CPU decisions never change the match's
+ * random numbers (a CPU match and a human match with the same seed stay comparable).
+ * Plain data: snapshot it alongside `SimState` if the CPU ever runs under rollback.
+ */
+export type CpuBrain = {
+  rng: RngState;
+  /** Random offset on where to send the ball, re-rolled after every touch. */
+  aimOffsetX: number;
+  /** Whether to jump for a spike this time, re-rolled after every touch. */
+  goesForSpike: boolean;
+  /** Spike aim chosen when it pressed hit, held while the spike window lasts. */
+  spikeAim: SpikeAim | null;
+};
+
+// Behaviour tuning (prototype). Higher = more aggressive.
+const SPIKE_CHANCE = 0.55;
+const AIM_OFFSET_RANGE = 20;
+const SPIKE_MAX_DISTANCE_FROM_NET = 280;
+const SPIKE_REACH = 60;
+const SKILL_CHANCE_PER_FRAME = { plow: 0.012, stoneGaze: 0.03, moonLeap: 0.5, stormWind: 0.12 };
+const STORM_WIND_RANGE = 170;
+const MOVE_DEADZONE = 4;
+
+/** A CPU brain for `side`, seeded from the match seed on a separate stream. */
+export function createCpuBrain(matchSeed: number, side: Side): CpuBrain {
+  // Murmur3 finaliser: a well-mixed, different uint32 per side.
+  let h = (matchSeed ^ Math.imul(side + 1, 0x9e3779b9)) >>> 0;
+  h = Math.imul(h ^ (h >>> 16), 0x85ebca6b);
+  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
+  return {
+    rng: seedRng((h ^ (h >>> 16)) >>> 0),
+    aimOffsetX: 0,
+    goesForSpike: true,
+    spikeAim: null,
+  };
+}
+
+const onSide = (state: SimState, side: Side, x: number): boolean =>
+  side === 0 ? x < state.net.x : x > state.net.x;
+
+const reroll = (brain: CpuBrain): void => {
+  brain.aimOffsetX = nextRange(brain, -AIM_OFFSET_RANGE, AIM_OFFSET_RANGE);
+  brain.goesForSpike = nextChance(brain, SPIKE_CHANCE);
+};
+
+/** Where the ball will cross height `levelY` on its way down (walls bounce, the net is ignored). */
+export function predictLandingX(state: SimState, levelY: number): number {
+  let { x, y, vx, vy } = state.ball;
+  const windAccel = ballAccelXOf(state) ?? 0;
+  for (let i = 0; i < 400; i++) {
+    if (vy > 0 && y >= levelY) break;
+    vy += BALL_GRAVITY;
+    x += vx;
+    y += vy;
+    vx += windAccel;
+    if (x < BALL_RADIUS) {
+      x = BALL_RADIUS;
+      vx = -vx;
+    }
+    if (x > WORLD_WIDTH - BALL_RADIUS) {
+      x = WORLD_WIDTH - BALL_RADIUS;
+      vx = -vx;
+    }
+  }
+  return x;
+}
+
+/** Would a jump now (optionally scaled, like Moon Leap) meet the ball near the top of the arc? */
+function jumpWouldMeet(state: SimState, p: PlayerState, jumpScale = 1, gravityScale = 1): boolean {
+  const { radius, jumpVelocity } = physicsOf(p.character);
+  const bvx = state.ball.vx;
+  let { x: bx, y: by, vy: bvy } = state.ball;
+  let py = p.y;
+  let pvy = jumpVelocity * jumpScale;
+  for (let k = 0; k < 30; k++) {
+    bvy += BALL_GRAVITY;
+    bx += bvx;
+    by += bvy;
+    pvy += PLAYER_GRAVITY * gravityScale;
+    py += pvy;
+    if (py > GROUND_Y) return false;
+    if (k > 6 && len(bx - p.x, by - (py - radius)) < radius + 18) return true;
+  }
+  return false;
+}
+
+/** Would a spike with `aim` clear the net and land in the opponent's court? */
+function spikeLandsIn(state: SimState, p: PlayerState, aim: SpikeAim): boolean {
+  const v = spikeVelocity(p, aim);
+  const windAccel = ballAccelXOf(state) ?? 0;
+  const netX = state.net.x;
+  let { x, y } = state.ball;
+  let { vx, vy } = v;
+  for (let i = 0; i < 300; i++) {
+    const px = x;
+    vy += BALL_GRAVITY;
+    vx += windAccel;
+    x += vx;
+    y += vy;
+    if (x < BALL_RADIUS) {
+      x = BALL_RADIUS;
+      vx = -vx;
+    }
+    if (x > WORLD_WIDTH - BALL_RADIUS) {
+      x = WORLD_WIDTH - BALL_RADIUS;
+      vx = -vx;
+    }
+    if ((px - netX) * (x - netX) <= 0 && y + BALL_RADIUS > NET_TOP_Y - 4) return false;
+    if (y + BALL_RADIUS >= GROUND_Y) return !onSide(state, p.side, x);
+  }
+  return false;
+}
+
+function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
+  if (p.skillCooldownFrames > 0 || p.castFrames > 0 || p.stoneFrames > 0) return false;
+  if (state.phase.kind !== 'play') return false;
+  const opponent = state.players[p.side === 0 ? 1 : 0];
+  const ball = state.ball;
+  const ballOnMySide = onSide(state, p.side, ball.x);
+  const skill = CHARACTERS[p.character].skill;
+  switch (skill.id) {
+    case 'plow':
+      return (
+        !state.effects.some((e) => e.kind === 'plow') &&
+        nextChance(brain, SKILL_CHANCE_PER_FRAME.plow)
+      );
+    case 'stoneGaze':
+      return (
+        opponent.stoneFrames === 0 &&
+        ballOnMySide &&
+        nextChance(brain, SKILL_CHANCE_PER_FRAME.stoneGaze)
+      );
+    case 'moonLeap':
+      return (
+        !p.isAirborne &&
+        ballOnMySide &&
+        ball.vy > -2 &&
+        jumpWouldMeet(state, p, skill.jumpScale, skill.gravityScale) &&
+        nextChance(brain, SKILL_CHANCE_PER_FRAME.moonLeap)
+      );
+    case 'stormWind': {
+      const { radius } = physicsOf(p.character);
+      return (
+        !state.effects.some((e) => e.kind === 'stormWind') &&
+        ballOnMySide &&
+        len(ball.x - p.x, ball.y - (p.y - radius)) < STORM_WIND_RANGE &&
+        nextChance(brain, SKILL_CHANCE_PER_FRAME.stormWind)
+      );
+    }
+  }
+}
+
+/**
+ * The CPU's buttons for `side` this frame (port of the prototype CPU). Deterministic: depends
+ * only on `state` and `brain`, and advances only the brain's own RNG.
+ */
+export function cpuInput(state: SimState, side: Side, brain: CpuBrain): InputFrame {
+  const p = state.players[side];
+  const ball = state.ball;
+  const phase = state.phase;
+  const { radius, power } = physicsOf(p.character);
+
+  // The prototype re-rolls after every touch and at every new round.
+  const touchedLastFrame = state.players.some((q) => q.hitCooldownFrames === HIT_COOLDOWN_FRAMES);
+  const roundJustStarted = phase.kind === 'serve' && phase.framesLeft === SERVE_FRAMES;
+  if (touchedLastFrame || roundJustStarted) reroll(brain);
+
+  const dir = towardNetOf(p);
+  const opponent = state.players[side === 0 ? 1 : 0];
+  const netX = state.net.x;
+  const courtMin = side === 1 ? netX + NET_HALF_WIDTH : 0;
+  const courtMax = side === 1 ? WORLD_WIDTH : netX - NET_HALF_WIDTH;
+
+  let moveX: -1 | 0 | 1 = 0;
+  let up = false;
+  let down = false;
+  let hitPressed = false;
+
+  // Stand where the bump will send the ball away from the opponent.
+  let targetX = (courtMin + courtMax) / 2 + dir * -20;
+  if (phase.kind === 'play' || phase.kind === 'serve') {
+    const landingX = predictLandingX(state, GROUND_Y - 2 * radius - 10);
+    if (onSide(state, side, landingX)) {
+      const oppMin = side === 1 ? 0 : netX;
+      const oppMax = side === 1 ? netX : WORLD_WIDTH;
+      const opponentAt = (opponent.x - oppMin) / (oppMax - oppMin);
+      const sendTo =
+        oppMin + (oppMax - oppMin) * (opponentAt < 0.5 ? 0.8 : 0.18) + brain.aimOffsetX;
+      let dx = (((sendTo - landingX) / 62) * radius) / (16 * power);
+      dx = sign(dx || dir) * Math.max(4, Math.min(0.7 * radius, Math.abs(dx)));
+      targetX = landingX - dx;
+    }
+  }
+  const edge = radius * PLAYER_EDGE_MARGIN;
+  targetX = clamp(targetX, courtMin + edge, courtMax - edge);
+  if (Math.abs(targetX - p.x) > MOVE_DEADZONE) moveX = sign(targetX - p.x);
+
+  let skillPressed = false;
+  if (phase.kind === 'play') {
+    const ballOnMySide = onSide(state, side, ball.x);
+    if (
+      !p.isAirborne &&
+      brain.goesForSpike &&
+      ballOnMySide &&
+      Math.abs(p.x - netX) < SPIKE_MAX_DISTANCE_FROM_NET &&
+      ball.vy > -2 &&
+      jumpWouldMeet(state, p)
+    ) {
+      up = true;
+    }
+    const near = len(ball.x - p.x, ball.y - (p.y - radius)) < radius + SPIKE_REACH;
+    if (p.isAirborne && p.spikeFrames === 0 && ballOnMySide && near) {
+      // Only spike if some aim actually clears the net and lands in.
+      const candidates: SpikeAim[] = [
+        { x: dir, down: false, up: false },
+        { x: 0, down: false, up: false },
+        { x: dir, down: true, up: false },
+        { x: 0, down: true, up: false },
+        { x: 0, down: false, up: true },
+      ];
+      const aims = candidates.filter((aim) => spikeLandsIn(state, p, aim));
+      const chosen = aims.length > 0 ? aims[nextInt(brain, aims.length)] : undefined;
+      if (chosen) {
+        hitPressed = true;
+        brain.spikeAim = chosen;
+      }
+    }
+    if (p.isAirborne && p.spikeFrames > 0 && brain.spikeAim) {
+      moveX = brain.spikeAim.x;
+      down = brain.spikeAim.down;
+      up = brain.spikeAim.up;
+    }
+    skillPressed = wantsSkill(state, p, brain);
+  }
+
+  return toInputFrame(p, { moveX, up, down, hitPressed, skillPressed });
+}
+
+/**
+ * Turns decisions into held buttons. A press needs the button released the frame before,
+ * because the sim derives presses from `prevInput`.
+ */
+function toInputFrame(
+  p: PlayerState,
+  d: { moveX: -1 | 0 | 1; up: boolean; down: boolean; hitPressed: boolean; skillPressed: boolean },
+): InputFrame {
+  let input = NO_INPUT;
+  if (d.moveX < 0) input |= Button.Left;
+  if (d.moveX > 0) input |= Button.Right;
+  if (d.up) input |= Button.Up;
+  if (d.down) input |= Button.Down;
+  if (d.hitPressed && !isHeld(p.prevInput, Button.Hit)) input |= Button.Hit;
+  if (d.skillPressed && !isHeld(p.prevInput, Button.Skill)) input |= Button.Skill;
+  return input;
+}
