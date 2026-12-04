@@ -158,7 +158,7 @@ Goal: tune rollback without a server, using a simulated network.
 
 Goal: two strangers on different machines can play.
 
-- [ ] **P4.1 (S)** `packages/protocol`: zod schemas for every message, protocol version constant, compact binary input packet (`frame:uint32`, `count:uint8`, `inputs:uint8[]`, `ackFrame:uint32`).
+- [x] **P4.1 (S)** `packages/protocol`: zod schemas for every message, protocol version constant, compact binary input packet (`frame:uint32`, `count:uint8`, `inputs:uint8[]`, `ackFrame:uint32`). _`messages.ts`: `Msg` names, a zod schema and type per message, `clientMessageSchemas`/`serverMessageSchemas`, and `parseClientMessage`/`parseServerMessage`/`parseJoinOptions` returning `Result`s. Room phases, error codes and the roster are listed there too; protocol may only import zod, so a server test checks its roster matches sim's. `input-codec.ts`: the packet also carries what netcode's `InputMessage` needs for time sync and desync checks (sender frame, float32 advantage, tick echo, optional checkpoint). Byte layout is documented in the file: 29 bytes empty, 101 bytes at most (64 inputs, the same limit as netcode). Decoding never throws and rejects wrong lengths, tags, flags and input bits._
 - [ ] **P4.2 (S)** Colyseus server skeleton: env config validated with zod, pino logging, `/healthz`, graceful shutdown.
 - [ ] **P4.3 (M)** `MatchRoom`: 2 seats, lobby → character select → countdown → playing → finished. Server picks the seed and start frame.
 - [ ] **P4.4 (M)** Input relay: forward input packets to the opponent, keep the full authoritative input log per match. Clients send the last ~5 frames per packet (redundancy).

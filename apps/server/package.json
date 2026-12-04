@@ -9,7 +9,8 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
-    "@zodiac/protocol": "workspace:*"
+    "@zodiac/protocol": "workspace:*",
+    "@zodiac/sim": "workspace:*"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
