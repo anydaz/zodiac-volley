@@ -7,3 +7,5 @@ export {
   type LocalInputBuffer,
 } from './input-buffer.ts';
 export { DEFAULT_NET_CONFIG, type NetConfig } from './net-config.ts';
+export { createRollbackSim, type AdvanceResult, type RollbackSim } from './rollback.ts';
+export { createSnapshotRing, type SnapshotRing } from './snapshot-ring.ts';
