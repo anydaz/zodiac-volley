@@ -2,6 +2,8 @@ import { constants, NO_INPUT, type CharacterId, type InputFrame, type SimEvent }
 import { mount } from 'svelte';
 import { writable } from 'svelte/store';
 
+import { MATCH_READY_SPRITES } from './assets/manifest';
+import { loadSpriteLibrary, type SpriteLibrary } from './assets/sprite-library';
 import { createAudio } from './audio/audio';
 import { ACTION_BUTTON, boundCodes } from './input/bindings';
 import { createKeyboard } from './input/keyboard';
@@ -10,6 +12,8 @@ import { exposeDebugHandle } from './lib/debug-handle';
 import { createGameSession } from './loop/game-session';
 import { startGameLoop } from './loop/game-loop';
 import { createRenderer } from './render/create-renderer';
+import { createDebugOverlay, type DebugOverlay } from './render/debug-overlay';
+import type { SpriteChoice } from './render/player-view';
 import { renderPortraits } from './render/portraits';
 import { createScene } from './render/scene';
 import { createTitleView, type TitleView } from './render/title-view';
@@ -62,7 +66,20 @@ const onSimEvent = (event: SimEvent): void => {
   if (!info || !state) return;
   go({ name: 'results', ...info, winner: event.winner, score: [state.score[0], state.score[1]] });
 };
-const session = createGameSession(scene, input, [audio.playEvent, onSimEvent]);
+
+// Sprite sheets replace the vector animals for characters whose art is final (P2.10). Dev
+// builds can preview every sheet with F3; F2 shows hitboxes.
+let sprites: SpriteLibrary = new Map();
+if (MATCH_READY_SPRITES.length > 0 || import.meta.env.DEV) {
+  void loadSpriteLibrary().then((library) => (sprites = library));
+}
+let isSpritePreview = false;
+const matchReady: readonly CharacterId[] = MATCH_READY_SPRITES;
+const spriteFor: SpriteChoice = (id) =>
+  isSpritePreview || matchReady.includes(id) ? sprites.get(id) : undefined;
+let debugOverlay: DebugOverlay | null = null;
+
+const session = createGameSession(scene, input, [audio.playEvent, onSimEvent], spriteFor);
 
 let titleView: TitleView | null = createTitleView(scene);
 /** Cursor positions from the last select screen, so "pick again" starts where you were. */
@@ -189,6 +206,16 @@ window.addEventListener('keydown', (e) => {
     else if (name === 'paused') actions.resume();
     else if (e.code === 'Escape') actions.back();
   } else if (e.code === 'KeyQ' && name === 'paused') actions.quitToMenu();
+  else if (import.meta.env.DEV && e.code === 'F2') {
+    e.preventDefault();
+    if (debugOverlay) {
+      debugOverlay.destroy();
+      debugOverlay = null;
+    } else debugOverlay = createDebugOverlay(scene.layers.debug);
+  } else if (import.meta.env.DEV && e.code === 'F3') {
+    e.preventDefault();
+    isSpritePreview = !isSpritePreview;
+  }
 });
 
 mount(App, {
@@ -250,6 +277,7 @@ const loop = startGameLoop({
   render: () => {
     titleView?.draw();
     session.draw();
+    debugOverlay?.draw(session.state);
     renderer.render();
   },
 });

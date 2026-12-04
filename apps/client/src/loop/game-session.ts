@@ -3,6 +3,7 @@ import type { MatchConfig, SimState } from '@zodiac/sim';
 import type { LocalInput } from '../input/local-input';
 import type { MatchText } from '../render/match-text';
 import { createMatchView, type MatchView } from '../render/match-view';
+import type { SpriteChoice } from '../render/player-view';
 import type { Scene } from '../render/scene';
 import { cpuInputSource, createOfflineMatch, type OfflineMatch } from './offline-match';
 import { createPresenter, type EventSink, type Presenter } from './presenter';
@@ -39,6 +40,7 @@ export function createGameSession(
   scene: Scene,
   input: LocalInput,
   sinks: readonly EventSink[],
+  spriteFor: SpriteChoice = () => undefined,
 ): GameSession {
   let running: Running | null = null;
   let isPaused = false;
@@ -58,7 +60,7 @@ export function createGameSession(
           ? [() => input.read(0, 'solo'), cpuInputSource(config.seed, 1)]
           : [() => input.read(0, 'versus'), () => input.read(1, 'versus')],
       );
-      const view = createMatchView(scene, match.state, text);
+      const view = createMatchView(scene, match.state, text, spriteFor);
       running = { match, view, presenter: createPresenter([view.showEvent, ...sinks]) };
     },
     stop,

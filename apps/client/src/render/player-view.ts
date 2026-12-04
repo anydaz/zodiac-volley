@@ -2,39 +2,29 @@ import {
   constants,
   FRAMES_PER_SECOND,
   hitboxRadius,
-  horizontalOf,
+  type CharacterId,
   type PlayerState,
   type Side,
   type SimState,
 } from '@zodiac/sim';
 import { Container, Graphics } from 'pixi.js';
 
+import type { CharacterAnimations } from '../assets/load-character';
 import type { AnimalArt } from './animal-art';
-import { createAnimalView } from './animal-view';
 import { createLabel, setLabel } from './label';
 import type { MatchText } from './match-text';
+import { createSpriteBody, createVectorBody, type PlayerBody } from './player-body';
 import { createShadow, placeShadow } from './shadow';
 
 const { GROUND_Y } = constants;
+
+/** Which sprite sheet draws a character in matches, or `undefined` for the vector animal. */
+export type SpriteChoice = (id: CharacterId) => CharacterAnimations | undefined;
 
 export type PlayerView = {
   draw: (state: SimState, tick: number) => void;
   destroy: () => void;
 };
-
-const facingOf = (side: Side): 1 | -1 => (side === 0 ? 1 : -1);
-
-/** Running = steering on the ground under your own control (drives the bob). */
-function isRunning(p: PlayerState, state: SimState): boolean {
-  return (
-    !p.isAirborne &&
-    p.dive === null &&
-    p.stoneFrames === 0 &&
-    p.castFrames === 0 &&
-    state.phase.kind !== 'over' &&
-    horizontalOf(p.prevInput) !== 0
-  );
-}
 
 const hasMoonLeap = (state: SimState, side: Side): boolean =>
   state.effects.some((e) => e.kind === 'moonLeap' && e.owner === side);
@@ -45,16 +35,29 @@ export function createPlayerView(
   layer: Container,
   player: PlayerState,
   text: MatchText,
+  spriteFor: SpriteChoice,
 ): PlayerView {
   const { side, character } = player;
   const radius = hitboxRadius(character);
   const root = new Container();
   const shadow = createShadow();
   const glow = new Graphics().circle(0, 0, 1).fill('#ffffff');
-  const animal = createAnimalView(art, character);
   const stoneTimer = createLabel(14, '#dddddd');
-  root.addChild(shadow, glow, animal.root, stoneTimer);
+  root.addChild(shadow, glow, stoneTimer);
   layer.addChild(root);
+
+  // The body is rebuilt when the sprite choice changes (dev toggle F3), between frames.
+  let sheet: CharacterAnimations | undefined;
+  let body: PlayerBody | null = null;
+  const bodyFor = (p: PlayerState): PlayerBody => {
+    const wanted = spriteFor(character);
+    if (body && wanted === sheet) return body;
+    body?.destroy();
+    sheet = wanted;
+    body = sheet ? createSpriteBody(sheet, side) : createVectorBody(art, p, radius);
+    root.addChildAt(body.root, root.getChildIndex(stoneTimer));
+    return body;
+  };
 
   return {
     draw: (state, tick) => {
@@ -77,19 +80,7 @@ export function createPlayerView(
         glow.visible = false;
       }
 
-      animal.root.position.set(p.x, p.y);
-      animal.update({
-        facing: facingOf(side),
-        radius,
-        isAirborne: p.isAirborne,
-        isRunning: isRunning(p, state),
-        isDiving: p.dive !== null,
-        isSpiking: p.spikeFrames > 0,
-        isStone: p.stoneFrames > 0,
-        isCasting: p.castFrames > 0,
-        animFrame: state.frame,
-        tick,
-      });
+      bodyFor(p).update(p, state, tick);
 
       stoneTimer.visible = p.stoneFrames > 0;
       if (stoneTimer.visible) {
@@ -97,7 +88,9 @@ export function createPlayerView(
         stoneTimer.position.set(p.x, p.y - radius * 2 - 40);
       }
     },
-    // Children include the animal; its shared drawings stay with `art`.
-    destroy: () => root.destroy({ children: true }),
+    destroy: () => {
+      body?.destroy();
+      root.destroy({ children: true });
+    },
   };
 }

@@ -15,3 +15,10 @@ export const CHARACTER_SPRITES = {
 export type CharacterId = keyof typeof CHARACTER_SPRITES;
 
 export const CHARACTER_IDS = Object.keys(CHARACTER_SPRITES) as CharacterId[];
+
+/**
+ * Characters whose sheets are final art (PLAN A8) and replace the vector placeholders in
+ * matches (P2.10). Add one once its art passes the asset lint and review in the Sprite Lab.
+ * Dev builds can preview every sheet in matches with F3.
+ */
+export const MATCH_READY_SPRITES: readonly CharacterId[] = [];

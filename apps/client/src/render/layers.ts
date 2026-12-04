@@ -15,6 +15,8 @@ export type Layers = {
   readonly weather: Container;
   readonly particles: Container;
   readonly popups: Container;
+  /** Dev-only hitbox overlay, above everything in the world. */
+  readonly debug: Container;
   readonly hud: Container;
 };
 
@@ -31,6 +33,7 @@ export function createLayers(): Layers {
     weather: new Container(),
     particles: new Container(),
     popups: new Container(),
+    debug: new Container(),
     hud: new Container(),
   };
   world.addChild(
@@ -41,6 +44,7 @@ export function createLayers(): Layers {
     layers.weather,
     layers.particles,
     layers.popups,
+    layers.debug,
   );
   root.addChild(world, layers.hud);
   return layers;

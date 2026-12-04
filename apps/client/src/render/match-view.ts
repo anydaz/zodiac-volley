@@ -4,7 +4,7 @@ import { createBallView } from './ball-view';
 import { showEventVisuals } from './event-visuals';
 import { createHudView } from './hud-view';
 import type { MatchText } from './match-text';
-import { createPlayerView } from './player-view';
+import { createPlayerView, type SpriteChoice } from './player-view';
 import type { Scene } from './scene';
 import { createVfx } from './vfx';
 
@@ -22,9 +22,16 @@ export type MatchView = {
 };
 
 /** Everything drawn during a match, built once per match on top of the scene's court. */
-export function createMatchView(scene: Scene, initial: SimState, text: MatchText): MatchView {
+export function createMatchView(
+  scene: Scene,
+  initial: SimState,
+  text: MatchText,
+  spriteFor: SpriteChoice,
+): MatchView {
   const { layers } = scene;
-  const players = initial.players.map((p) => createPlayerView(scene.art, layers.players, p, text));
+  const players = initial.players.map((p) =>
+    createPlayerView(scene.art, layers.players, p, text, spriteFor),
+  );
   const ball = createBallView(layers.ball);
   const vfx = createVfx(layers);
   const hud = createHudView(layers.hud, initial, text);
