@@ -4,6 +4,8 @@ import svelte from 'eslint-plugin-svelte';
 import globals from 'globals';
 import tseslint from 'typescript-eslint';
 
+import { boundaryConfigs, NO_DEFAULT_EXPORT } from './eslint-boundaries.js';
+
 /** Shared flat config for the whole monorepo (docs/guidelines/general.md). */
 export const eslintConfig = tseslint.config(
   {
@@ -19,10 +21,7 @@ export const eslintConfig = tseslint.config(
     },
     rules: {
       // Named exports only, so renames are tracked.
-      'no-restricted-syntax': [
-        'error',
-        { selector: 'ExportDefaultDeclaration', message: 'Use a named export.' },
-      ],
+      'no-restricted-syntax': ['error', NO_DEFAULT_EXPORT],
       // `type` for data shapes, `interface` for things meant to be implemented: not lint-enforceable.
       '@typescript-eslint/consistent-type-definitions': 'off',
       '@typescript-eslint/consistent-type-imports': 'error',
@@ -49,6 +48,7 @@ export const eslintConfig = tseslint.config(
     ],
     rules: { 'no-restricted-syntax': 'off' },
   },
+  ...boundaryConfigs,
   ...svelte.configs['flat/prettier'],
   prettier,
 );
