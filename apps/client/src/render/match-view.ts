@@ -32,7 +32,7 @@ export function createMatchView(
   const players = initial.players.map((p) =>
     createPlayerView(scene.art, scene.font, layers.players, p, text, spriteFor),
   );
-  const ball = createBallView(layers.ball);
+  const ball = createBallView(layers.ball, scene.ballFrames);
   const vfx = createVfx(layers, scene.font);
   const hud = createHudView(layers.hud, scene.font, initial, text, spriteFor);
 

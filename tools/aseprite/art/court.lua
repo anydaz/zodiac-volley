@@ -6,6 +6,7 @@
 --   clouds    48x20    3 frames: big, medium, small cloud (they drift in the game)
 --   foam      32x3     one tileable wave line (scrolled in rows over the sea)
 --   net       9x80     the pole, anchored at its bottom centre on the sand (it slides)
+--   ball      22x22    12 frames: the jade-and-gold ball spun in 30 degree steps
 -- Layout matches the old vector court (court-view.ts): sea from y 186, sand from y 220.
 --
 -- Script params: dir (output folder for the .aseprite files).
@@ -40,6 +41,13 @@ local HEX = {
   netWhiteShade = "#e6e6e6",
   netOutline = "#7a4a20",
   netBall = "#ffd23f",
+  ballCream = "#fbf6e6",
+  ballCreamShade = "#e6dcc0",
+  ballJade = "#2fa37a",
+  ballJadeShade = "#23805f",
+  ballGold = "#e8b13a",
+  ballGoldShade = "#c48f24",
+  ink = "#2b2b4a",
   netBallLight = "#fff2a8",
 }
 
@@ -276,6 +284,49 @@ do
   s:newCel(s.layers[1], 1, img, Point(0, 0))
   s.layers[1].name = "net"
   save(s, "net")
+end
+
+-- ------------------------------------------------------------------ ball
+-- 40 world px across = 20 art px, centred on the middle of a 22x22 frame. The seam turns with
+-- the spin; the outline, shading and highlight stay put (the light doesn't move).
+do
+  local W, FRAMES, R = 22, 12, 10
+  local c = W / 2
+  local s = newFile(W, W, FRAMES)
+  for f = 1, FRAMES do
+    local angle = (f - 1) / FRAMES * 2 * math.pi
+    local cos, sin = math.cos(angle), math.sin(angle)
+    local img = Image(W, W, ColorMode.RGB)
+    for y = 0, W - 1 do
+      for x = 0, W - 1 do
+        local dx, dy = x + 0.5 - c, y + 0.5 - c
+        local d = math.sqrt(dx * dx + dy * dy)
+        if d <= R then
+          -- into the ball's own frame: jade half left, gold half right, a cream band between
+          local u, v = dx * cos + dy * sin, -dx * sin + dy * cos
+          local hw = R * 0.55
+          local isJade = ((u + hw) / hw) ^ 2 + (v / R) ^ 2 <= 1
+          local isGold = ((u - hw) / hw) ^ 2 + (v / R) ^ 2 <= 1
+          local shaded = d > R * 0.6 and (dx * 0.6 + dy * 0.8) / d > 0.35
+          local col
+          if isJade then col = shaded and C.ballJadeShade or C.ballJade
+          elseif isGold then col = shaded and C.ballGoldShade or C.ballGold
+          else col = shaded and C.ballCreamShade or C.ballCream end
+          if d > R - 1.1 then col = C.ink end
+          img:drawPixel(x, y, col)
+        end
+      end
+    end
+    -- highlight, top left
+    for _, p in ipairs({ { -5, -6 }, { -4, -6 }, { -6, -5 }, { -5, -5 }, { -6, -4 } }) do
+      img:drawPixel(c + p[1], c + p[2], C.white)
+    end
+    s:newCel(s.layers[1], f, img, Point(0, 0))
+  end
+  s.layers[1].name = "ball"
+  local tag = s:newTag(1, FRAMES)
+  tag.name = "spin"
+  save(s, "ball")
 end
 
 print("drew court art into " .. dir)

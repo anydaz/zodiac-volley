@@ -2,7 +2,7 @@ import { createMatch, type PlayerState, type SimState } from '@zodiac/sim';
 import { Button } from '@zodiac/sim';
 import { describe, expect, it } from 'vitest';
 
-import { animationFor, frameIndexAt, jumpFrameIndex } from './sprite-animation';
+import { animationFor, frameIndexAt, jumpFrameIndex, spinFrameIndex } from './sprite-animation';
 
 const base = createMatch({ seed: 1, characters: ['ox', 'snake'], winScore: 3 });
 const playing: SimState = { ...base, phase: { kind: 'play' } };
@@ -81,5 +81,16 @@ describe('jumpFrameIndex', () => {
     expect(jumpFrameIndex(0, 3)).toBe(1);
     expect(jumpFrameIndex(2.5, 3)).toBe(1);
     expect(jumpFrameIndex(8, 3)).toBe(2);
+  });
+});
+
+describe('spinFrameIndex', () => {
+  it('rounds the spin to the nearest of the frames, both ways round', () => {
+    const step = (Math.PI * 2) / 12;
+    expect(spinFrameIndex(0, 12)).toBe(0);
+    expect(spinFrameIndex(step * 0.6, 12)).toBe(1);
+    expect(spinFrameIndex(step * 13, 12)).toBe(1);
+    expect(spinFrameIndex(-step, 12)).toBe(11);
+    expect(spinFrameIndex(-step * 25, 12)).toBe(11);
   });
 });

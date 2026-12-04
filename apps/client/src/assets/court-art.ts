@@ -1,5 +1,7 @@
 import type { Texture } from 'pixi.js';
 
+import ballData from './court/ball.json';
+import ballImageUrl from './court/ball.png';
 import backdropData from './court/backdrop.json';
 import backdropImageUrl from './court/backdrop.png';
 import cloudsData from './court/clouds.json';
@@ -22,6 +24,8 @@ export type CourtArt = {
   readonly foam: Texture;
   /** The pole, anchored at its bottom centre. */
   readonly net: Texture;
+  /** The ball spun in 12 even steps of a full turn (30° each), clockwise. */
+  readonly ball: readonly Texture[];
 };
 
 const first = (frames: readonly Texture[], source: string): Texture => {
@@ -31,16 +35,18 @@ const first = (frames: readonly Texture[], source: string): Texture => {
 };
 
 export async function loadCourtArt(): Promise<CourtArt> {
-  const [backdrop, clouds, foam, net] = await Promise.all([
+  const [backdrop, clouds, foam, net, ball] = await Promise.all([
     loadSheet(backdropData as unknown, backdropImageUrl, 'court/backdrop.json'),
     loadSheet(cloudsData as unknown, cloudsImageUrl, 'court/clouds.json'),
     loadSheet(foamData as unknown, foamImageUrl, 'court/foam.json'),
     loadSheet(netData as unknown, netImageUrl, 'court/net.json'),
+    loadSheet(ballData as unknown, ballImageUrl, 'court/ball.json'),
   ]);
   return {
     backdrop: first(backdrop.frames, 'backdrop'),
     clouds: clouds.frames,
     foam: first(foam.frames, 'foam'),
     net: first(net.frames, 'net'),
+    ball: ball.frames,
   };
 }

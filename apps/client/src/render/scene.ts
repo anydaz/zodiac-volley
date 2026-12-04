@@ -1,4 +1,4 @@
-import type { Container } from 'pixi.js';
+import type { Container, Texture } from 'pixi.js';
 
 import type { CourtArt } from '../assets/court-art';
 import type { PixelFont } from '../assets/pixel-font';
@@ -12,6 +12,8 @@ export type Scene = {
   readonly layers: Layers;
   readonly court: CourtView;
   readonly art: AnimalArt;
+  /** The ball's spin frames (court art). */
+  readonly ballFrames: readonly Texture[];
   /** The HUD pixel font. */
   readonly font: PixelFont;
   /** Visual ticks so far: 60 per second, also on menus and while paused. */
@@ -33,6 +35,7 @@ export function createScene(stage: Container, courtArt: CourtArt, font: PixelFon
     layers,
     court,
     art,
+    ballFrames: courtArt.ball,
     font,
     get tick() {
       return tick;

@@ -1,14 +1,16 @@
 import { constants, type BallState } from '@zodiac/sim';
-import { Container, Graphics } from 'pixi.js';
+import { Graphics, Sprite, type Container, type Texture } from 'pixi.js';
 
-import { blob } from './shapes';
+import { SPRITE_SCALE } from '../assets/animations';
 import { createShadow, placeShadow } from './shadow';
+import { spinFrameIndex } from './sprite-animation';
 
 const { BALL_RADIUS: R, GROUND_Y } = constants;
 
 /** Spin per px/frame of horizontal speed, radians per frame. */
 const SPIN_PER_SPEED = 0.04;
 const TRAIL_LENGTH = 8;
+const MARKER_COLOR = '#e3350d';
 
 export type BallView = {
   /** Once per simulated frame: spin and the spike trail. */
@@ -17,31 +19,54 @@ export type BallView = {
   destroy: () => void;
 };
 
-/** The jade-and-gold ball: drawn once, then only moved and rotated. */
-function drawBall(): Container {
-  const ball = new Container();
-  const base = new Graphics().circle(0, 0, R).fill('#fbf6e6');
-  const halves = new Graphics()
-    .ellipse(-R * 0.55, 0, R * 0.55, R)
-    .fill('#2fa37a')
-    .ellipse(R * 0.55, 0, R * 0.55, R)
-    .fill('#e8b13a');
-  const clip = new Graphics().circle(0, 0, R - 1).fill('#ffffff');
-  halves.mask = clip;
-  const rim = new Graphics();
-  rim.circle(0, 0, R).stroke({ color: '#2b2b4a', width: 2.5 });
-  blob(rim, -7, -10, 4, 2.5, null);
-  rim.fill({ color: '#ffffff', alpha: 0.6 });
-  ball.addChild(base, halves, clip, rim);
-  return ball;
+/** Snap to whole art px (2 world px) so the ball never lands between pixels. */
+const snap = (worldPx: number): number => Math.round(worldPx / SPRITE_SCALE) * SPRITE_SCALE;
+
+/** Art-pixel offsets of a disc of `radius` art px, centred on a pixel corner. */
+function discCells(radius: number): { x: number; y: number }[] {
+  const cells: { x: number; y: number }[] = [];
+  const reach = Math.ceil(radius);
+  for (let y = -reach; y < reach; y++) {
+    for (let x = -reach; x < reach; x++) {
+      if ((x + 0.5) ** 2 + (y + 0.5) ** 2 <= radius * radius) cells.push({ x, y });
+    }
+  }
+  return cells;
 }
 
-export function createBallView(layer: Container): BallView {
+/** Trail disc sizes in art px, one per trail point (older points are smaller). */
+const TRAIL_DISCS = Array.from({ length: TRAIL_LENGTH }, (_, i) =>
+  discCells((R / SPRITE_SCALE) * (0.5 + i / 16)),
+);
+
+/** The off-screen marker: a pixel triangle pointing up, tip at y 4. */
+function drawMarker(): Graphics {
+  const marker = new Graphics();
+  for (let row = 0; row < 7; row++) {
+    const half = Math.round(row * 0.75) + 1;
+    marker.rect(
+      -half * SPRITE_SCALE,
+      4 + row * SPRITE_SCALE,
+      half * 2 * SPRITE_SCALE,
+      SPRITE_SCALE,
+    );
+  }
+  return marker.fill(MARKER_COLOR);
+}
+
+/**
+ * The jade-and-gold ball as pixel art (court art `ball`): it spins by swapping between 12
+ * pre-drawn frames, so its pixels stay on the art grid. Trail and marker are pixel shapes too.
+ */
+export function createBallView(layer: Container, frames: readonly Texture[]): BallView {
   const shadow = createShadow();
   const trail = new Graphics();
-  const ball = drawBall();
+  const ball = new Sprite(frames[0]);
+  ball.anchor.set(0.5);
+  ball.scale.set(SPRITE_SCALE);
+  ball.roundPixels = true;
   // Shown instead of the ball while it's above the top of the screen.
-  const marker = new Graphics().poly([0, 4, -9, 18, 9, 18]).fill('#e3350d');
+  const marker = drawMarker();
   layer.addChild(shadow, trail, ball, marker);
 
   const trailPoints: { x: number; y: number }[] = [];
@@ -62,20 +87,24 @@ export function createBallView(layer: Container): BallView {
 
       trail.clear();
       trailPoints.forEach((p, i) => {
-        trail
-          .circle(p.x, p.y, R * (0.5 + i / 16))
-          .fill({ color: (0xff << 16) | ((120 + i * 10) << 8) | 60, alpha: (i + 1) / 18 });
+        const x = snap(p.x);
+        const y = snap(p.y);
+        for (const c of TRAIL_DISCS[i] ?? []) {
+          trail.rect(x + c.x * SPRITE_SCALE, y + c.y * SPRITE_SCALE, SPRITE_SCALE, SPRITE_SCALE);
+        }
+        trail.fill({ color: (0xff << 16) | ((120 + i * 10) << 8) | 60, alpha: (i + 1) / 18 });
       });
 
       const isAbove = b.y < -R;
       marker.visible = isAbove;
       ball.visible = !isAbove;
-      marker.x = b.x;
-      ball.position.set(b.x, b.y);
-      ball.rotation = rotation;
+      marker.x = snap(b.x);
+      ball.position.set(snap(b.x), snap(b.y));
+      const frame = frames[spinFrameIndex(rotation, frames.length)];
+      if (frame && ball.texture !== frame) ball.texture = frame;
     },
     destroy: () => {
-      for (const child of [shadow, trail, ball, marker]) child.destroy({ children: true });
+      for (const child of [shadow, trail, ball, marker]) child.destroy();
     },
   };
 }

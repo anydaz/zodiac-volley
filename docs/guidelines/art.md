@@ -45,12 +45,13 @@ tools/aseprite/export-ui.sh             # export art/ui/*.aseprite → apps/clie
 The beach court is pixel art at the same 2× scale (the 800×500 world is 400×250 art px), drawn by
 [`tools/aseprite/art/court.lua`](../../tools/aseprite/art/court.lua) into four files in `art/court/`:
 
-| File       | Size (art px)   | What                                                                        |
-| ---------- | --------------- | --------------------------------------------------------------------------- |
-| `backdrop` | 400×250         | Sky, sun, hills, sea and sand. Sea starts at y 186, sand at y 220           |
-| `clouds`   | 48×20, 3 frames | Big, medium and small cloud. The game drifts them, smaller = slower         |
-| `foam`     | 32×3            | One tileable wave line. The game scrolls three rows of it over the sea      |
-| `net`      | 9×80            | The pole, anchored at its bottom centre on the sand. It slides with the net |
+| File       | Size (art px)    | What                                                                        |
+| ---------- | ---------------- | --------------------------------------------------------------------------- |
+| `backdrop` | 400×250          | Sky, sun, hills, sea and sand. Sea starts at y 186, sand at y 220           |
+| `clouds`   | 48×20, 3 frames  | Big, medium and small cloud. The game drifts them, smaller = slower         |
+| `foam`     | 32×3             | One tileable wave line. The game scrolls three rows of it over the sea      |
+| `net`      | 9×80             | The pole, anchored at its bottom centre on the sand. It slides with the net |
+| `ball`     | 22×22, 12 frames | The ball turned in 30° steps. The game picks the frame from its spin        |
 
 Colours are named at the top of `court.lua`. Speckles and bushes use a fixed seed, so redrawing
 gives the same image. Like the characters, `draw-court.sh --force` replaces hand edits.
@@ -70,7 +71,8 @@ the same art-pixel grid and show the head of the idle sprite (`hudHead` in `char
 Menu panels, cards, selection rings, badges, buttons and key caps are 9-slice pixel frames drawn
 by [`tools/aseprite/art/ui.lua`](../../tools/aseprite/art/ui.lua) into `art/ui/` and exported as
 plain PNGs. `theme.css` names each one (`--frame-card`, `--frame-panel`, …) with its corner size;
-if you change a frame's corner in `ui.lua`, change its slice and width there too.
+if you change a frame's corner in `ui.lua`, change its slice and width there too. The checkbox and
+slider thumb are whole images (`--image-*`), not 9-slices.
 
 ## Scale and frame
 

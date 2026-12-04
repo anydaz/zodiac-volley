@@ -52,6 +52,7 @@
           max="100"
           step="5"
           value={Math.round(audio.volume * 100)}
+          style:--fill="{Math.round(audio.volume * 100)}%"
           oninput={(e) => onvolume(Number(e.currentTarget.value) / 100)}
           use:autofocus
         />
@@ -147,14 +148,61 @@
     align-items: center;
     gap: var(--space-2);
   }
+  /* Pixel slider: a framed track filled gold up to the value, and a pixel thumb. */
   input[type='range'] {
     width: 100%;
-    accent-color: var(--color-gold);
+    height: 20px;
+    margin: 0;
+    background: none;
+    appearance: none;
   }
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 12px;
+    border: 0 solid transparent;
+    border-image: var(--frame-slider-track);
+    background: linear-gradient(
+      to right,
+      var(--color-gold) var(--fill),
+      var(--color-slider-empty) var(--fill)
+    );
+  }
+  input[type='range']::-moz-range-track {
+    height: 12px;
+    border: 0 solid transparent;
+    border-image: var(--frame-slider-track);
+    background: linear-gradient(
+      to right,
+      var(--color-gold) var(--fill),
+      var(--color-slider-empty) var(--fill)
+    );
+  }
+  input[type='range']::-webkit-slider-thumb {
+    width: 12px;
+    height: 20px;
+    margin-top: -4px;
+    border: none;
+    border-radius: 0;
+    background: var(--image-slider-thumb) 0 0 / 100% 100%;
+    appearance: none;
+  }
+  input[type='range']::-moz-range-thumb {
+    width: 12px;
+    height: 20px;
+    border: none;
+    border-radius: 0;
+    background: var(--image-slider-thumb) 0 0 / 100% 100%;
+  }
+  /* Pixel checkbox: two whole images, off and on. */
   input[type='checkbox'] {
-    width: 18px;
-    height: 18px;
-    accent-color: var(--color-gold);
+    width: 20px;
+    height: 20px;
+    margin: 0;
+    background: var(--image-checkbox) 0 0 / 100% 100%;
+    appearance: none;
+    cursor: pointer;
+  }
+  input[type='checkbox']:checked {
+    background-image: var(--image-checkbox-on);
   }
   input:focus-visible,
   button:focus-visible {

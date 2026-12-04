@@ -101,4 +101,81 @@ frame("key", 3, { { inset = 0, r = 2, color = rgba("#ffffff", 90) }, { inset = 1
 frame("key-hover", 3, { { inset = 0, r = 2, color = rgba("#ffffff", 140) }, { inset = 1, r = 1, color = rgba("#ffffff", 52) } })
 frame("key-waiting", 3, { { inset = 0, r = 2, color = rgba(GOLD) }, { inset = 1, r = 1, color = rgba("#ffffff", 26) } })
 
+-- ------------------------------------------------------------------ plain images
+-- Not 9-slices: drawn whole, at a fixed size (2x in the menus).
+
+--- A w x h image from a function (x, y) -> colour or nil.
+local function picture(name, w, h, colorAt)
+  local s = Sprite(w, h, ColorMode.RGB)
+  local img = Image(w, h, ColorMode.RGB)
+  for y = 0, h - 1 do
+    for x = 0, w - 1 do
+      local c = colorAt(x, y)
+      if c then img:drawPixel(x, y, c) end
+    end
+  end
+  s:newCel(s.layers[1], 1, img, Point(0, 0))
+  s.layers[1].name = name
+  s:saveAs(dir .. "/" .. name .. ".aseprite")
+  s:close()
+end
+
+--- Rows of characters to an image: each character maps to a colour in `key`.
+local function rows(name, lines, key)
+  picture(name, #lines[1], #lines, function(x, y)
+    local ch = lines[y + 1]:sub(x + 1, x + 1)
+    return key[ch]
+  end)
+end
+
+local BOX_KEY = {
+  o = rgba(INK),
+  w = rgba("#fbfbfd"),
+  s = rgba("#c9c9d9"),
+  g = rgba(GOLD),
+  l = rgba("#fff2a8"),
+  d = rgba("#c9a420"),
+}
+
+-- Checkbox: off, and on with an ink tick on gold.
+rows("checkbox", {
+  " oooooooo ",
+  "owwwwwwwwo",
+  "owwwwwwwwo",
+  "owwwwwwwwo",
+  "owwwwwwwwo",
+  "owwwwwwwwo",
+  "owwwwwwwwo",
+  "osssssssso",
+  "osssssssso",
+  " oooooooo ",
+}, BOX_KEY)
+rows("checkbox-on", {
+  " oooooooo ",
+  "ollllllllo",
+  "oggggggogo",
+  "ogggggoogo",
+  "ogoggoogdo",
+  "ogooooggdo",
+  "oggooggddo",
+  "oddddddddo",
+  "oddddddddo",
+  " oooooooo ",
+}, BOX_KEY)
+
+-- Slider thumb (6 x 10) and the track's frame (a 9-slice, filled by CSS behind it).
+rows("slider-thumb", {
+  " oooo ",
+  "olllgo",
+  "olgggo",
+  "olgggo",
+  "olgggo",
+  "olgggo",
+  "olgggo",
+  "ogdddo",
+  "oddddo",
+  " oooo ",
+}, BOX_KEY)
+frame("slider-track", 2, { { inset = 0, r = 1, color = rgba(INK) }, { inset = 1, r = 0, clear = true } })
+
 print("drew menu frames into " .. dir)

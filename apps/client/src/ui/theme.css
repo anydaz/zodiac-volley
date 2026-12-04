@@ -29,6 +29,7 @@
   --color-card-text: #2b2b4a;
   --color-card-muted: #4f4f68;
   --color-bar-empty: #e3e3ea;
+  --color-slider-empty: #3d3d66;
   --color-scrim: rgb(20 25 45 / 0.45);
   --color-scrim-strong: rgb(20 25 40 / 0.6);
   --color-scrim-heavy: rgb(20 25 40 / 0.82);
@@ -49,6 +50,11 @@
   --frame-menu-item-focus: url('../assets/ui/menu-item-focus.png') 6 fill / 12px;
   --frame-key: url('../assets/ui/key.png') 3 fill / 6px;
   --frame-key-hover: url('../assets/ui/key-hover.png') 3 fill / 6px;
+  --frame-slider-track: url('../assets/ui/slider-track.png') 2 / 4px;
+  /* Whole pixel images (not 9-slices), drawn at 2×. */
+  --image-checkbox: url('../assets/ui/checkbox.png');
+  --image-checkbox-on: url('../assets/ui/checkbox-on.png');
+  --image-slider-thumb: url('../assets/ui/slider-thumb.png');
   --frame-key-waiting: url('../assets/ui/key-waiting.png') 3 fill / 6px;
 
   --space-1: 4px;

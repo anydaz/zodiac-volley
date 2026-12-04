@@ -49,3 +49,10 @@ export function jumpFrameIndex(vy: number, frameCount: number): number {
   if (vy > APEX_SPEED) return last;
   return Math.min(1, last);
 }
+
+/** Which of `count` evenly spun frames shows a ball turned `rotation` radians (clockwise). */
+export function spinFrameIndex(rotation: number, count: number): number {
+  const turns = rotation / (Math.PI * 2);
+  const index = Math.round(turns * count) % count;
+  return index < 0 ? index + count : index;
+}
