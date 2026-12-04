@@ -8,6 +8,7 @@ import {
   SPIKE_WINDOW_FRAMES,
   WORLD_WIDTH,
 } from '../constants.ts';
+import type { Emit } from '../events.ts';
 import { clamp } from '../math.ts';
 import { fireSkill, tryActivateSkill } from '../skills/activation.ts';
 import type { Side, SimState } from '../types.ts';
@@ -19,7 +20,7 @@ const DIVE_SPEED_SCALE = 1.5;
 const DIVE_SPEED_FLOOR = 0.15;
 
 /** One frame for one player: timers, skill, run / dive / jump / spike, gravity, court bounds. */
-export function updatePlayer(state: SimState, side: Side, intent: Intent): void {
+export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: Emit): void {
   const p = state.players[side];
   const physics = physicsOf(p.character);
   let act = intent;
@@ -31,10 +32,10 @@ export function updatePlayer(state: SimState, side: Side, intent: Intent): void 
   }
   if (p.castFrames > 0) {
     p.castFrames -= 1;
-    if (p.castFrames === 0) fireSkill(state, side);
+    if (p.castFrames === 0) fireSkill(state, side, emit);
     act = NO_INTENT;
   }
-  if (act.skillPressed) tryActivateSkill(state, side);
+  if (act.skillPressed) tryActivateSkill(state, side, emit);
 
   if (p.dive !== null) {
     p.dive.framesLeft -= 1;
@@ -47,8 +48,11 @@ export function updatePlayer(state: SimState, side: Side, intent: Intent): void 
       if (act.up) {
         p.vy = physics.jumpVelocity;
         p.isAirborne = true;
+        // The winner's celebration hops after the match are silent.
+        if (state.phase.kind !== 'over') emit({ type: 'jump', side });
       } else if (act.hitPressed && act.x !== 0 && state.phase.kind === 'play') {
         p.dive = { framesLeft: DIVE_FRAMES, dir: act.x };
+        emit({ type: 'dive', side });
       }
     } else if (act.hitPressed && p.spikeFrames === 0) {
       p.spikeFrames = SPIKE_WINDOW_FRAMES;

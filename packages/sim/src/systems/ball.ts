@@ -9,6 +9,7 @@ import {
   POINT_FRAMES,
   WORLD_WIDTH,
 } from '../constants.ts';
+import type { Emit } from '../events.ts';
 import { clamp, len } from '../math.ts';
 import { nextRange } from '../rng.ts';
 import type { BallState, PerSide, PlayerState, SimState } from '../types.ts';
@@ -68,7 +69,7 @@ export function spikeVelocity(
 export const hitboxCentreY = (p: PlayerState): number =>
   p.y - hitboxCentreAboveFeet(p.character, p.dive !== null);
 
-function touchBall(state: SimState, p: PlayerState, intent: Intent): void {
+function touchBall(state: SimState, p: PlayerState, intent: Intent, emit: Emit): void {
   const ball = state.ball;
   const { radius, power } = physicsOf(p.character);
   const cy = hitboxCentreY(p);
@@ -84,40 +85,48 @@ function touchBall(state: SimState, p: PlayerState, intent: Intent): void {
     ball.vx = clamp((dx / radius) * STONE_DEFLECT_SPEED, -STONE_DEFLECT_MAX, STONE_DEFLECT_MAX);
     ball.vy = STONE_DEFLECT_UP_SPEED;
     ball.isPowered = false;
+    emit({ type: 'deflect', side: p.side });
   } else if (p.isAirborne && p.spikeFrames > 0) {
     const v = spikeVelocity(p, intent);
     ball.vx = v.vx;
     ball.vy = v.vy;
     ball.isPowered = true;
+    emit({ type: 'spike', side: p.side });
   } else {
     const max = BUMP_MAX_SPEED * power;
     const jitter = nextRange(state, -BUMP_JITTER, BUMP_JITTER);
     ball.vx = clamp((dx / radius) * BUMP_SPEED_PER_OFFSET * power + jitter, -max, max);
     ball.vy = p.dive !== null ? DIVE_BUMP_UP_SPEED : BUMP_UP_SPEED;
     ball.isPowered = false;
+    emit({ type: 'bump', side: p.side });
   }
   p.hitCooldownFrames = HIT_COOLDOWN_FRAMES;
 }
 
-function bounceOffWalls(ball: BallState, bounce: number): void {
+/** Returns whether the ball hit a wall. */
+function bounceOffWalls(ball: BallState, bounce: number): boolean {
   if (ball.x < BALL_RADIUS) {
     ball.x = BALL_RADIUS;
     ball.vx = Math.abs(ball.vx) * bounce;
     ball.isPowered = false;
+    return true;
   }
   if (ball.x > WORLD_WIDTH - BALL_RADIUS) {
     ball.x = WORLD_WIDTH - BALL_RADIUS;
     ball.vx = -Math.abs(ball.vx) * bounce;
     ball.isPowered = false;
+    return true;
   }
+  return false;
 }
 
-function bounceOffNet(ball: BallState, netX: number): void {
+/** Returns whether the ball hit the net. */
+function bounceOffNet(ball: BallState, netX: number): boolean {
   if (
     Math.abs(ball.x - netX) >= BALL_RADIUS + NET_HALF_WIDTH ||
     ball.y + BALL_RADIUS <= NET_TOP_Y
   ) {
-    return;
+    return false;
   }
   const prevX = ball.x - ball.vx;
   const prevY = ball.y - ball.vy;
@@ -131,10 +140,11 @@ function bounceOffNet(ball: BallState, netX: number): void {
     ball.vx = fromSide * Math.abs(ball.vx) * NET_SIDE_BOUNCE;
   }
   ball.isPowered = false;
+  return true;
 }
 
 /** One frame of a live rally: forces, walls, net, player touches, and scoring on the sand. */
-export function updateLiveBall(state: SimState, intents: PerSide<Intent>): void {
+export function updateLiveBall(state: SimState, intents: PerSide<Intent>, emit: Emit): void {
   const ball = state.ball;
   ball.vy += BALL_GRAVITY;
   const windAccel = ballAccelXOf(state);
@@ -144,14 +154,14 @@ export function updateLiveBall(state: SimState, intents: PerSide<Intent>): void 
   ball.x += ball.vx;
   ball.y += ball.vy;
 
-  bounceOffWalls(ball, WALL_BOUNCE);
-  bounceOffNet(ball, state.net.x);
+  if (bounceOffWalls(ball, WALL_BOUNCE)) emit({ type: 'bounce', surface: 'wall' });
+  if (bounceOffNet(ball, state.net.x)) emit({ type: 'bounce', surface: 'net' });
 
   for (const p of state.players) {
     if (p.hitCooldownFrames > 0) continue;
     const { radius } = physicsOf(p.character);
     if (len(ball.x - p.x, ball.y - hitboxCentreY(p)) < BALL_RADIUS + radius) {
-      touchBall(state, p, intents[p.side]);
+      touchBall(state, p, intents[p.side], emit);
     }
   }
 
@@ -164,6 +174,7 @@ export function updateLiveBall(state: SimState, intents: PerSide<Intent>): void 
     state.score[scorer] += 1;
     state.servingSide = scorer;
     state.phase = { kind: 'point', framesLeft: POINT_FRAMES, scorer };
+    emit({ type: 'point', scorer, score: [state.score[0], state.score[1]] });
   }
 }
 

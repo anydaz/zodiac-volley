@@ -20,7 +20,7 @@ function hold(
   right: InputFrame = NO_INPUT,
 ): SimState {
   let state = s;
-  for (let i = 0; i < frames; i++) state = step(state, [left, right]);
+  for (let i = 0; i < frames; i++) state = step(state, [left, right]).state;
   return state;
 }
 
@@ -90,7 +90,7 @@ describe('jumping', () => {
     parkBall(s);
     const airborneFrames = Array.from({ length: 120 }).reduce<[SimState, number]>(
       ([st, n]) => {
-        const next = step(st, [inputOf(Up), NO_INPUT]);
+        const next = step(st, [inputOf(Up), NO_INPUT]).state;
         return [next, n + (next.players[0].isAirborne ? 1 : 0)];
       },
       [s, 0],
