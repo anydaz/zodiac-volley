@@ -3,7 +3,7 @@ import { mount } from 'svelte';
 import { writable } from 'svelte/store';
 
 import { MATCH_READY_SPRITES } from './assets/manifest';
-import { loadSpriteLibrary, type SpriteLibrary } from './assets/sprite-library';
+import { loadSpriteLibrary, matchReadySheet, type SpriteLibrary } from './assets/sprite-library';
 import { createAudio } from './audio/audio';
 import { ACTION_BUTTON, boundCodes } from './input/bindings';
 import { createKeyboard } from './input/keyboard';
@@ -14,6 +14,7 @@ import { startGameLoop } from './loop/game-loop';
 import { createRenderer } from './render/create-renderer';
 import { createDebugOverlay, type DebugOverlay } from './render/debug-overlay';
 import type { SpriteChoice } from './render/player-view';
+import type { Portrait } from './lib/portrait';
 import { renderPortraits } from './render/portraits';
 import { createScene } from './render/scene';
 import { createTitleView, type TitleView } from './render/title-view';
@@ -56,8 +57,7 @@ const gamepadNav = createGamepadNav();
 const screen = createScreenStore();
 let selectState: SelectState = createSelect('cpu', [0, 1]);
 const select = writable<SelectState>(selectState);
-const portraits = writable<Partial<Record<CharacterId, string>>>({});
-void renderPortraits(renderer.app.renderer, scene.art, 2).then(portraits.set);
+const portraits = writable<Partial<Record<CharacterId, Portrait>>>({});
 
 const onSimEvent = (event: SimEvent): void => {
   if (event.type !== 'matchOver') return;
@@ -70,13 +70,19 @@ const onSimEvent = (event: SimEvent): void => {
 // Sprite sheets replace the vector animals for characters whose art is final (P2.10). Dev
 // builds can preview every sheet with F3; F2 shows hitboxes.
 let sprites: SpriteLibrary = new Map();
-if (MATCH_READY_SPRITES.length > 0 || import.meta.env.DEV) {
-  void loadSpriteLibrary().then((library) => (sprites = library));
-}
+const spritesLoaded =
+  MATCH_READY_SPRITES.length > 0 || import.meta.env.DEV
+    ? loadSpriteLibrary().then((library) => (sprites = library))
+    : Promise.resolve(sprites);
 let isSpritePreview = false;
-const matchReady: readonly CharacterId[] = MATCH_READY_SPRITES;
 const spriteFor: SpriteChoice = (id) =>
-  isSpritePreview || matchReady.includes(id) ? sprites.get(id) : undefined;
+  isSpritePreview ? sprites.get(id) : matchReadySheet(sprites, id);
+// Select-screen portraits use the match art, so they wait for the sprite sheets.
+void spritesLoaded
+  .then((library) =>
+    renderPortraits(renderer.app.renderer, scene.art, 2, (id) => matchReadySheet(library, id)),
+  )
+  .then(portraits.set);
 let debugOverlay: DebugOverlay | null = null;
 
 const session = createGameSession(scene, input, [audio.playEvent, onSimEvent], spriteFor);

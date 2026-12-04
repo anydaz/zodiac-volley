@@ -3,7 +3,9 @@
   import { Application } from 'pixi.js';
   import { onMount } from 'svelte';
 
+  import { loadSpriteLibrary, matchReadySheet } from '../../assets/sprite-library';
   import { DEFAULT_BINDINGS } from '../../input/bindings';
+  import type { Portrait } from '../../lib/portrait';
   import { createAnimalArt } from '../../render/animal-art';
   import { renderPortraits } from '../../render/portraits';
   import type { SelectState } from '../../state/character-select';
@@ -28,7 +30,7 @@
   let { screen, mode = 'cpu', select, winner = 0, isMuted = false }: Props = $props();
 
   const noop = (): void => undefined;
-  let portraits: Partial<Record<CharacterId, string>> = $state({});
+  let portraits: Partial<Record<CharacterId, Portrait>> = $state({});
 
   onMount(() => {
     if (screen !== 'select') return;
@@ -37,7 +39,10 @@
     let isMounted = true;
     void app
       .init({ width: 1, height: 1, backgroundAlpha: 0, antialias: true })
-      .then(() => renderPortraits(app.renderer, art, 2))
+      .then(() => loadSpriteLibrary())
+      .then((library) =>
+        renderPortraits(app.renderer, art, 2, (id) => matchReadySheet(library, id)),
+      )
       .then((urls) => {
         if (isMounted) portraits = urls;
       })

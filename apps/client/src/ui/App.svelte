@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Portrait } from '../lib/portrait';
   import type { CharacterId } from '@zodiac/sim';
   import type { Readable } from 'svelte/store';
 
@@ -22,7 +23,7 @@
     select: Readable<SelectState>;
     audio: Readable<AudioSettings>;
     bindings: Readable<Bindings>;
-    portraits: Readable<Partial<Record<CharacterId, string>>>;
+    portraits: Readable<Partial<Record<CharacterId, Portrait>>>;
     actions: UiActions;
   };
   let { screen, select, audio, bindings, portraits, actions }: Props = $props();

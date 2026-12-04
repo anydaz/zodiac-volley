@@ -2,6 +2,7 @@
   import { CHARACTERS, type CharacterId } from '@zodiac/sim';
 
   import { CHARACTER_ART } from '../../assets/character-art';
+  import type { Portrait } from '../../lib/portrait';
   import { CHARACTER_TEXT, STRINGS } from '../strings';
   import StatBar from './StatBar.svelte';
 
@@ -9,12 +10,12 @@
 
   type Props = {
     id: CharacterId;
-    portraitUrl: string | undefined;
+    portrait: Portrait | undefined;
     /** Player cursors on this card. */
     cursors: readonly CardCursor[];
     onpick: () => void;
   };
-  let { id, portraitUrl, cursors, onpick }: Props = $props();
+  let { id, portrait, cursors, onpick }: Props = $props();
 
   const def = $derived(CHARACTERS[id]);
   const art = $derived(CHARACTER_ART[id]);
@@ -44,7 +45,13 @@
     </span>
   {/each}
   <span class="portrait" class:bob={isLockedHere}>
-    {#if portraitUrl}<img src={portraitUrl} alt="" width="160" height="150" />{/if}
+    {#if portrait}<img
+        src={portrait.url}
+        class:pixel={portrait.isPixelArt}
+        alt=""
+        width="160"
+        height="150"
+      />{/if}
   </span>
   <span class="name"><span aria-hidden="true">{art.emoji}</span> {text.name}</span>
   <span class="stats">
@@ -127,6 +134,9 @@
   }
   .portrait img {
     display: block;
+  }
+  .portrait img.pixel {
+    image-rendering: pixelated;
   }
   .bob {
     animation: bob 0.52s ease-out infinite alternate;

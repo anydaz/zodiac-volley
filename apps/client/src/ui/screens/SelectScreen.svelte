@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { Portrait } from '../../lib/portrait';
   import { CHARACTER_IDS, type CharacterId } from '@zodiac/sim';
 
   import type { SelectState } from '../../state/character-select';
@@ -8,7 +9,7 @@
 
   type Props = {
     select: SelectState;
-    portraits: Readonly<Partial<Record<CharacterId, string>>>;
+    portraits: Readonly<Partial<Record<CharacterId, Portrait>>>;
     onpick: (index: number) => void;
   };
   let { select, portraits, onpick }: Props = $props();
@@ -30,7 +31,7 @@
     {#each CHARACTER_IDS as id, index (id)}
       <CharacterCard
         {id}
-        portraitUrl={portraits[id]}
+        portrait={portraits[id]}
         cursors={cursorsAt(index)}
         onpick={() => onpick(index)}
       />
