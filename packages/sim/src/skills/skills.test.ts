@@ -120,6 +120,6 @@ describe('Storm Wind (Dragon)', () => {
     countDownEffects(left, 'everyFrame');
     expect(left.effects[0]).toMatchObject({ framesLeft: 180 });
     for (let i = 0; i < 180; i++) countDownEffects(left, 'livePlay');
-    expect(ballAccelXOf(left)).toBe(0);
+    expect(ballAccelXOf(left)).toBeNull();
   });
 });

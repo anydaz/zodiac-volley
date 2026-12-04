@@ -36,6 +36,7 @@ export {
   seedRng,
   type RngOwner,
 } from './rng.ts';
+export { step } from './step.ts';
 export { cooldownFramesOf, skillOf } from './skills/activation.ts';
 export type { SkillId, SkillSpec } from './skills/skill-spec.ts';
 export { FRAMES_PER_SECOND, secToFrames } from './time.ts';

@@ -12,10 +12,16 @@ export function netPullOf(state: SimState): NetPull | null {
   return pull;
 }
 
-/** Sideways acceleration on the ball from all effects, px per frame². */
-export function ballAccelXOf(state: SimState): number {
-  let accel = 0;
-  for (const effect of state.effects) accel += effectModuleOf(effect).ballAccelX?.(effect) ?? 0;
+/**
+ * Sideways acceleration on the ball from effects, px per frame², or `null` when no effect
+ * pushes the ball (then the ball's speed isn't capped either).
+ */
+export function ballAccelXOf(state: SimState): number | null {
+  let accel: number | null = null;
+  for (const effect of state.effects) {
+    const push = effectModuleOf(effect).ballAccelX?.(effect);
+    if (push !== undefined) accel = (accel ?? 0) + push;
+  }
   return accel;
 }
 
