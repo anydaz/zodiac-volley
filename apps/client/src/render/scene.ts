@@ -1,5 +1,7 @@
 import type { Container } from 'pixi.js';
 
+import type { CourtArt } from '../assets/court-art';
+
 import { createAnimalArt, type AnimalArt } from './animal-art';
 import { createCourtView, type CourtView } from './court-view';
 import { createLayers, type Layers } from './layers';
@@ -16,9 +18,9 @@ export type Scene = {
   destroy: () => void;
 };
 
-export function createScene(stage: Container): Scene {
+export function createScene(stage: Container, courtArt: CourtArt): Scene {
   const layers = createLayers();
-  const court = createCourtView();
+  const court = createCourtView(courtArt);
   const art = createAnimalArt();
   layers.court.addChild(court.root);
   stage.addChild(layers.root);

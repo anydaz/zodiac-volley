@@ -7,9 +7,10 @@ import { asepriteExport } from './vite/aseprite-export.ts';
 
 const repoRoot = fileURLToPath(new URL('../..', import.meta.url));
 const spritesDir = fileURLToPath(new URL('./src/assets/sprites', import.meta.url));
+const courtDir = fileURLToPath(new URL('./src/assets/court', import.meta.url));
 
 export default defineConfig({
-  plugins: [svelte(), asepriteExport({ repoRoot, spritesDir })],
+  plugins: [svelte(), asepriteExport({ repoRoot, spritesDir, courtDir })],
   test: {
     include: ['src/**/*.test.ts', 'vite/**/*.test.ts'],
   },

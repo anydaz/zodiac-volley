@@ -2,6 +2,7 @@ import { constants, NO_INPUT, type CharacterId, type InputFrame, type SimEvent }
 import { mount } from 'svelte';
 import { writable } from 'svelte/store';
 
+import { loadCourtArt } from './assets/court-art';
 import { MATCH_READY_SPRITES } from './assets/manifest';
 import { loadSpriteLibrary, matchReadySheet, type SpriteLibrary } from './assets/sprite-library';
 import { createAudio } from './audio/audio';
@@ -43,7 +44,7 @@ const uiHost = document.getElementById('ui');
 if (!gameHost || !uiHost) throw new Error('index.html is missing #game or #ui');
 
 const renderer = await createRenderer(gameHost);
-const scene = createScene(renderer.app.stage);
+const scene = createScene(renderer.app.stage, await loadCourtArt());
 
 const audioSettings = createAudioSettingsStore(localStorage);
 const audio = createAudio(audioSettings.get());

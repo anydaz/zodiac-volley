@@ -8,11 +8,16 @@ import type { Plugin } from 'vite';
 const run = promisify(execFile);
 
 export type AsepriteExportOptions = {
-  /** Repo root: holds art/characters and tools/aseprite/export.sh. */
+  /** Repo root: holds art/ and tools/aseprite/. */
   repoRoot: string;
-  /** Where export.sh writes <id>.png + <id>.json. */
+  /** Where export.sh writes character <id>.png + <id>.json. */
   spritesDir: string;
+  /** Where export-court.sh writes the court pieces. */
+  courtDir: string;
 };
+
+/** One folder of .aseprite sources, the script that exports them and where exports land. */
+type ArtSet = { artDir: string; script: string; exportsDir: string };
 
 /** Character id for an Aseprite source path, or null if it isn't one. */
 export function characterIdFromPath(path: string): string | null {
@@ -28,12 +33,23 @@ export function isExportStale(sourceMtimeMs: number, exportMtimeMs: number | nul
 const mtimeMs = (path: string): number | null => (existsSync(path) ? statSync(path).mtimeMs : null);
 
 /**
- * Dev only (PLAN A4): re-exports a character when its .aseprite file is saved, and exports
- * stale sheets on startup. Vite then sees the new PNG/JSON and reloads the page.
+ * Dev only (PLAN A4): re-exports a character or court piece when its .aseprite file is saved,
+ * and exports stale ones on startup. Vite then sees the new PNG/JSON and reloads the page.
  */
-export function asepriteExport({ repoRoot, spritesDir }: AsepriteExportOptions): Plugin {
-  const artDir = join(repoRoot, 'art', 'characters');
-  const script = join(repoRoot, 'tools', 'aseprite', 'export.sh');
+export function asepriteExport({ repoRoot, spritesDir, courtDir }: AsepriteExportOptions): Plugin {
+  const tools = join(repoRoot, 'tools', 'aseprite');
+  const sets: ArtSet[] = [
+    {
+      artDir: join(repoRoot, 'art', 'characters'),
+      script: join(tools, 'export.sh'),
+      exportsDir: spritesDir,
+    },
+    {
+      artDir: join(repoRoot, 'art', 'court'),
+      script: join(tools, 'export-court.sh'),
+      exportsDir: courtDir,
+    },
+  ];
   // One export at a time; Aseprite fires several change events per save.
   let queue = Promise.resolve();
   const pending = new Set<string>();
@@ -43,13 +59,14 @@ export function asepriteExport({ repoRoot, spritesDir }: AsepriteExportOptions):
     apply: 'serve',
     configureServer(server) {
       const log = server.config.logger;
-      const exportCharacter = (id: string): void => {
-        if (pending.has(id)) return;
-        pending.add(id);
+      const exportFile = (set: ArtSet, id: string): void => {
+        const key = `${set.artDir}/${id}`;
+        if (pending.has(key)) return;
+        pending.add(key);
         queue = queue.then(async () => {
-          pending.delete(id);
+          pending.delete(key);
           try {
-            await run(script, [id]);
+            await run(set.script, [id]);
             log.info(`[aseprite] exported ${id}`, { timestamp: true });
           } catch (error) {
             const message = error instanceof Error ? error.message : String(error);
@@ -58,21 +75,24 @@ export function asepriteExport({ repoRoot, spritesDir }: AsepriteExportOptions):
         });
       };
 
-      if (!existsSync(artDir)) return;
-      for (const file of readdirSync(artDir)) {
-        const id = characterIdFromPath(file);
-        const sourceMtime = mtimeMs(join(artDir, file));
-        if (id && sourceMtime !== null) {
-          if (isExportStale(sourceMtime, mtimeMs(join(spritesDir, `${id}.json`)))) {
-            exportCharacter(id);
+      for (const set of sets) {
+        if (!existsSync(set.artDir)) continue;
+        for (const file of readdirSync(set.artDir)) {
+          const id = characterIdFromPath(file);
+          const sourceMtime = mtimeMs(join(set.artDir, file));
+          if (id && sourceMtime !== null) {
+            if (isExportStale(sourceMtime, mtimeMs(join(set.exportsDir, `${id}.json`)))) {
+              exportFile(set, id);
+            }
           }
         }
+        server.watcher.add(set.artDir);
       }
 
-      server.watcher.add(artDir);
       const onFile = (path: string): void => {
-        const id = path.startsWith(artDir) ? characterIdFromPath(path) : null;
-        if (id) exportCharacter(id);
+        const set = sets.find((s) => path.startsWith(s.artDir));
+        const id = set ? characterIdFromPath(path) : null;
+        if (set && id) exportFile(set, id);
       };
       server.watcher.on('change', onFile);
       server.watcher.on('add', onFile);

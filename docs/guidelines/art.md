@@ -15,6 +15,8 @@ tools/aseprite/draw-art.sh ox --force   # redraw a character's scripted final ar
 # draw in Aseprite: body / details / fx layers, inside the hitbox guide
 tools/aseprite/export.sh                # all characters → apps/client/src/assets/sprites/<id>.{png,json}
 tools/aseprite/export.sh ox snake       # only these
+tools/aseprite/draw-court.sh --force    # redraw the beach court (art/court) and export it
+tools/aseprite/export-court.sh          # export art/court/*.aseprite → apps/client/src/assets/court/
 ```
 
 - Inspect sprites in the **Sprite Lab**: `pnpm storybook`, then Sprites → Sprite Lab. It uses the game's own loader,
@@ -33,6 +35,21 @@ tools/aseprite/export.sh ox snake       # only these
   replaces them, so stop scripting a character once you start painting it by hand.
 - `new-character.sh` refuses to overwrite an existing file. `--force` replaces it **and throws away the drawing**.
 - Set `ASEPRITE=/path/to/aseprite` if Aseprite isn't in `/Applications`.
+
+## Court
+
+The beach court is pixel art at the same 2× scale (the 800×500 world is 400×250 art px), drawn by
+[`tools/aseprite/art/court.lua`](../../tools/aseprite/art/court.lua) into four files in `art/court/`:
+
+| File       | Size (art px)   | What                                                                        |
+| ---------- | --------------- | --------------------------------------------------------------------------- |
+| `backdrop` | 400×250         | Sky, sun, hills, sea and sand. Sea starts at y 186, sand at y 220           |
+| `clouds`   | 48×20, 3 frames | Big, medium and small cloud. The game drifts them, smaller = slower         |
+| `foam`     | 32×3            | One tileable wave line. The game scrolls three rows of it over the sea      |
+| `net`      | 9×80            | The pole, anchored at its bottom centre on the sand. It slides with the net |
+
+Colours are named at the top of `court.lua`. Speckles and bushes use a fixed seed, so redrawing
+gives the same image. Like the characters, `draw-court.sh --force` replaces hand edits.
 
 ## Scale and frame
 
