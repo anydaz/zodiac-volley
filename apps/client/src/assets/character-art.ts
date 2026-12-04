@@ -12,6 +12,8 @@ export type AnimalPalette = {
 export type CharacterArt = {
   /** Shown in the HUD and on the select screen. */
   readonly emoji: string;
+  /** Middle of the head in the match sprite frames (art px): the HUD ring shows around it. */
+  readonly hudHead: { readonly x: number; readonly y: number };
   readonly palette: AnimalPalette;
   /** Stat bar colour on the select screen (the body colour unless that is too pale). */
   readonly barColor: string;
@@ -21,6 +23,7 @@ export type CharacterArt = {
 export const CHARACTER_ART: Readonly<Record<CharacterId, CharacterArt>> = {
   ox: {
     emoji: '🐂',
+    hudHead: { x: 34, y: 25 },
     palette: {
       body: '#8a5a3c',
       belly: '#e2c29d',
@@ -32,6 +35,7 @@ export const CHARACTER_ART: Readonly<Record<CharacterId, CharacterArt>> = {
   },
   snake: {
     emoji: '🐍',
+    hudHead: { x: 38, y: 28 },
     palette: {
       body: '#5fb44a',
       belly: '#ece38f',
@@ -43,6 +47,7 @@ export const CHARACTER_ART: Readonly<Record<CharacterId, CharacterArt>> = {
   },
   rabbit: {
     emoji: '🐇',
+    hudHead: { x: 34, y: 31 },
     palette: {
       body: '#f6f2ee',
       belly: '#ffffff',
@@ -54,6 +59,7 @@ export const CHARACTER_ART: Readonly<Record<CharacterId, CharacterArt>> = {
   },
   dragon: {
     emoji: '🐉',
+    hudHead: { x: 37, y: 27 },
     palette: {
       body: '#d8433a',
       belly: '#f6d48a',

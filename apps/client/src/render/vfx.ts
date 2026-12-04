@@ -1,7 +1,8 @@
 import { constants, hitboxRadius, type Side, type SimState } from '@zodiac/sim';
-import { Graphics, type Container, type Text } from 'pixi.js';
+import { Graphics, type Container } from 'pixi.js';
 
-import { createLabel, setLabel } from './label';
+import type { PixelFont } from '../assets/pixel-font';
+import { createPixelText, type PixelText } from './pixel-text';
 import type { Layers } from './layers';
 
 const { GROUND_Y, WORLD_WIDTH } = constants;
@@ -29,7 +30,7 @@ type Particle = {
   life: number;
 };
 
-type Popup = { view: Text; y: number; life: number };
+type Popup = { view: Container; text: PixelText; y: number; life: number };
 
 type Beam = { owner: Side; life: number };
 
@@ -56,7 +57,7 @@ export type Vfx = {
   destroy: () => void;
 };
 
-export function createVfx(layers: Layers): Vfx {
+export function createVfx(layers: Layers, font: PixelFont): Vfx {
   const particles: Particle[] = Array.from({ length: PARTICLE_POOL_SIZE }, () => {
     const view = new Graphics().circle(0, 0, 1).fill('#ffffff');
     view.visible = false;
@@ -64,10 +65,10 @@ export function createVfx(layers: Layers): Vfx {
     return { view, x: 0, y: 0, vx: 0, vy: 0, life: 0 };
   });
   const popups: Popup[] = Array.from({ length: POPUP_POOL_SIZE }, () => {
-    const view = createLabel(18, '#ffe14d');
-    view.visible = false;
-    layers.popups.addChild(view);
-    return { view, y: 0, life: 0 };
+    const text = createPixelText(font, { color: '#ffe14d' });
+    text.root.visible = false;
+    layers.popups.addChild(text.root);
+    return { view: text.root, text, y: 0, life: 0 };
   });
   const beams: Beam[] = [];
   const beamView = new Graphics();
@@ -124,8 +125,8 @@ export function createVfx(layers: Layers): Vfx {
     popup: (x, y, text, color) => {
       const slot = popups.find((p) => p.life <= 0) ?? popups[0];
       if (!slot) return;
-      setLabel(slot.view, text);
-      slot.view.style.fill = color;
+      slot.text.set(text);
+      slot.text.setColor(color);
       slot.view.x = x;
       slot.y = y;
       slot.life = POPUP_FRAMES;
@@ -183,7 +184,7 @@ export function createVfx(layers: Layers): Vfx {
       }
       for (const p of popups) {
         if (p.life <= 0) continue;
-        p.view.y = p.y;
+        p.view.y = Math.round(p.y / 2) * 2;
         p.view.alpha = Math.min(1, p.life / POPUP_FADE_FRAMES);
       }
 

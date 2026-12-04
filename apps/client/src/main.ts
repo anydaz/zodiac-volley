@@ -3,6 +3,7 @@ import { mount } from 'svelte';
 import { writable } from 'svelte/store';
 
 import { loadCourtArt } from './assets/court-art';
+import { loadPixelFont } from './assets/pixel-font';
 import { MATCH_READY_SPRITES } from './assets/manifest';
 import { loadSpriteLibrary, matchReadySheet, type SpriteLibrary } from './assets/sprite-library';
 import { createAudio } from './audio/audio';
@@ -44,7 +45,8 @@ const uiHost = document.getElementById('ui');
 if (!gameHost || !uiHost) throw new Error('index.html is missing #game or #ui');
 
 const renderer = await createRenderer(gameHost);
-const scene = createScene(renderer.app.stage, await loadCourtArt());
+const [courtArt, font] = await Promise.all([loadCourtArt(), loadPixelFont()]);
+const scene = createScene(renderer.app.stage, courtArt, font);
 
 const audioSettings = createAudioSettingsStore(localStorage);
 const audio = createAudio(audioSettings.get());

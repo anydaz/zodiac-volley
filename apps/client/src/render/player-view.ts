@@ -10,8 +10,9 @@ import {
 import { Container, Graphics } from 'pixi.js';
 
 import type { CharacterAnimations } from '../assets/load-character';
+import type { PixelFont } from '../assets/pixel-font';
 import type { AnimalArt } from './animal-art';
-import { createLabel, setLabel } from './label';
+import { createPixelText } from './pixel-text';
 import type { MatchText } from './match-text';
 import { createSpriteBody, createVectorBody, type PlayerBody } from './player-body';
 import { createShadow, placeShadow } from './shadow';
@@ -32,6 +33,7 @@ const hasMoonLeap = (state: SimState, side: Side): boolean =>
 /** One player: shadow, skill glows, the animal and the petrify countdown. */
 export function createPlayerView(
   art: AnimalArt,
+  font: PixelFont,
   layer: Container,
   player: PlayerState,
   text: MatchText,
@@ -42,8 +44,8 @@ export function createPlayerView(
   const root = new Container();
   const shadow = createShadow();
   const glow = new Graphics().circle(0, 0, 1).fill('#ffffff');
-  const stoneTimer = createLabel(14, '#dddddd');
-  root.addChild(shadow, glow, stoneTimer);
+  const stoneTimer = createPixelText(font, { color: '#dddddd' });
+  root.addChild(shadow, glow, stoneTimer.root);
   layer.addChild(root);
 
   // The body is rebuilt when the sprite choice changes (dev toggle F3), between frames.
@@ -55,7 +57,7 @@ export function createPlayerView(
     body?.destroy();
     sheet = wanted;
     body = sheet ? createSpriteBody(sheet, side) : createVectorBody(art, p, radius);
-    root.addChildAt(body.root, root.getChildIndex(stoneTimer));
+    root.addChildAt(body.root, root.getChildIndex(stoneTimer.root));
     return body;
   };
 
@@ -82,10 +84,13 @@ export function createPlayerView(
 
       bodyFor(p).update(p, state, tick);
 
-      stoneTimer.visible = p.stoneFrames > 0;
-      if (stoneTimer.visible) {
-        setLabel(stoneTimer, text.seconds((p.stoneFrames / FRAMES_PER_SECOND).toFixed(1)));
-        stoneTimer.position.set(p.x, p.y - radius * 2 - 40);
+      stoneTimer.root.visible = p.stoneFrames > 0;
+      if (stoneTimer.root.visible) {
+        stoneTimer.set(text.seconds((p.stoneFrames / FRAMES_PER_SECOND).toFixed(1)));
+        stoneTimer.root.position.set(
+          Math.round(p.x / 2) * 2,
+          Math.round((p.y - radius * 2 - 40) / 2) * 2,
+        );
       }
     },
     destroy: () => {

@@ -1,6 +1,7 @@
 import type { Container } from 'pixi.js';
 
 import type { CourtArt } from '../assets/court-art';
+import type { PixelFont } from '../assets/pixel-font';
 
 import { createAnimalArt, type AnimalArt } from './animal-art';
 import { createCourtView, type CourtView } from './court-view';
@@ -11,6 +12,8 @@ export type Scene = {
   readonly layers: Layers;
   readonly court: CourtView;
   readonly art: AnimalArt;
+  /** The HUD pixel font. */
+  readonly font: PixelFont;
   /** Visual ticks so far: 60 per second, also on menus and while paused. */
   readonly tick: number;
   /** One visual tick: clouds, waves and pulses move on. */
@@ -18,7 +21,7 @@ export type Scene = {
   destroy: () => void;
 };
 
-export function createScene(stage: Container, courtArt: CourtArt): Scene {
+export function createScene(stage: Container, courtArt: CourtArt, font: PixelFont): Scene {
   const layers = createLayers();
   const court = createCourtView(courtArt);
   const art = createAnimalArt();
@@ -30,6 +33,7 @@ export function createScene(stage: Container, courtArt: CourtArt): Scene {
     layers,
     court,
     art,
+    font,
     get tick() {
       return tick;
     },

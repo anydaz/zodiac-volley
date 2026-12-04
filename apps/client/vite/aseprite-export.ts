@@ -14,6 +14,8 @@ export type AsepriteExportOptions = {
   spritesDir: string;
   /** Where export-court.sh writes the court pieces. */
   courtDir: string;
+  /** Where export-hud.sh writes the HUD art (the pixel font). */
+  hudDir: string;
 };
 
 /** One folder of .aseprite sources, the script that exports them and where exports land. */
@@ -33,10 +35,15 @@ export function isExportStale(sourceMtimeMs: number, exportMtimeMs: number | nul
 const mtimeMs = (path: string): number | null => (existsSync(path) ? statSync(path).mtimeMs : null);
 
 /**
- * Dev only (PLAN A4): re-exports a character or court piece when its .aseprite file is saved,
+ * Dev only (PLAN A4): re-exports a character, court piece or HUD art when its .aseprite file is saved,
  * and exports stale ones on startup. Vite then sees the new PNG/JSON and reloads the page.
  */
-export function asepriteExport({ repoRoot, spritesDir, courtDir }: AsepriteExportOptions): Plugin {
+export function asepriteExport({
+  repoRoot,
+  spritesDir,
+  courtDir,
+  hudDir,
+}: AsepriteExportOptions): Plugin {
   const tools = join(repoRoot, 'tools', 'aseprite');
   const sets: ArtSet[] = [
     {
@@ -48,6 +55,11 @@ export function asepriteExport({ repoRoot, spritesDir, courtDir }: AsepriteExpor
       artDir: join(repoRoot, 'art', 'court'),
       script: join(tools, 'export-court.sh'),
       exportsDir: courtDir,
+    },
+    {
+      artDir: join(repoRoot, 'art', 'hud'),
+      script: join(tools, 'export-hud.sh'),
+      exportsDir: hudDir,
     },
   ];
   // One export at a time; Aseprite fires several change events per save.

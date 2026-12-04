@@ -17,6 +17,8 @@ tools/aseprite/export.sh                # all characters → apps/client/src/ass
 tools/aseprite/export.sh ox snake       # only these
 tools/aseprite/draw-court.sh --force    # redraw the beach court (art/court) and export it
 tools/aseprite/export-court.sh          # export art/court/*.aseprite → apps/client/src/assets/court/
+tools/aseprite/draw-hud.sh --force      # redraw the HUD pixel font (art/hud/font) and export it
+tools/aseprite/export-hud.sh            # export art/hud/*.aseprite → apps/client/src/assets/hud/
 ```
 
 - Inspect sprites in the **Sprite Lab**: `pnpm storybook`, then Sprites → Sprite Lab. It uses the game's own loader,
@@ -50,6 +52,15 @@ The beach court is pixel art at the same 2× scale (the 800×500 world is 400×2
 
 Colours are named at the top of `court.lua`. Speckles and bushes use a fixed seed, so redrawing
 gives the same image. Like the characters, `draw-court.sh --force` replaces hand edits.
+
+All match text (HUD, popups, the petrify timer) uses a pixel font drawn by
+[`tools/aseprite/art/font.lua`](../../tools/aseprite/art/font.lua) into `art/hud/font.aseprite`.
+Glyphs are 7 px caps with 2 px descenders, hand-written as `#` rows in that file. The image holds
+the white fills on top and the same layout again below with a baked 1 px `#2b2b4a` outline; each
+glyph is a slice named by its code point (`U+0041`). The game tints the fills and draws text at 2×
+(4× for scores and the big message). A test checks that every match string has its glyphs: add
+any new character to `font.lua` and run `draw-hud.sh --force`. The skill rings are drawn in code on
+the same art-pixel grid and show the head of the idle sprite (`hudHead` in `character-art.ts`).
 
 ## Scale and frame
 
