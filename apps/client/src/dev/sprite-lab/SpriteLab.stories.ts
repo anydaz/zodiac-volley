@@ -53,6 +53,10 @@ export const Ox: Story = { args: { character: 'ox' } };
 
 export const Snake: Story = { args: { character: 'snake' } };
 
+export const Rabbit: Story = { args: { character: 'rabbit' } };
+
+export const Dragon: Story = { args: { character: 'dragon' } };
+
 export const OxAllAnimations: Story = {
   name: 'Ox · all animations',
   args: { character: 'ox', animation: 'all', zoom: 1 },
@@ -61,4 +65,14 @@ export const OxAllAnimations: Story = {
 export const SnakeAllAnimations: Story = {
   name: 'Snake · all animations',
   args: { character: 'snake', animation: 'all', zoom: 1 },
+};
+
+export const RabbitAllAnimations: Story = {
+  name: 'Rabbit · all animations',
+  args: { character: 'rabbit', animation: 'all', zoom: 1 },
+};
+
+export const DragonAllAnimations: Story = {
+  name: 'Dragon · all animations',
+  args: { character: 'dragon', animation: 'all', zoom: 1 },
 };

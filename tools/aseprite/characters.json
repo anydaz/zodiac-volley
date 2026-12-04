@@ -58,6 +58,17 @@
         "accent": ["#f8bfc1", "#f5a3b5", "#ae738b"],
         "cheek": ["#faccca", "#f7b6c4", "#af8095"],
         "extra": ["#f0afb3", "#e88aa0", "#a6637d"]
+      },
+      "frames": {
+        "idle": 4,
+        "run": 6,
+        "jump": 3,
+        "spike": 4,
+        "dive-forward": 3,
+        "dive-back": 3,
+        "skill": 3,
+        "win": 4,
+        "lose": 3
       }
     },
     {
@@ -70,6 +81,17 @@
         "dark": ["#946255", "#5a1410", "#491620"],
         "accent": ["#f7d37e", "#f2c14e", "#ac8748"],
         "cheek": ["#f7b090", "#f28b6a", "#ac645a"]
+      },
+      "frames": {
+        "idle": 4,
+        "run": 6,
+        "jump": 3,
+        "spike": 4,
+        "dive-forward": 3,
+        "dive-back": 3,
+        "skill": 3,
+        "win": 4,
+        "lose": 3
       }
     }
   ]

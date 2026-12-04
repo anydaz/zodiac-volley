@@ -11,7 +11,7 @@ fix this page.
 ```sh
 tools/aseprite/new-character.sh ox      # creates art/characters/ox.aseprite from the spec
 tools/aseprite/draw-placeholder.sh ox   # optional: script-drawn placeholder poses to paint over
-tools/aseprite/draw-art.sh ox --force   # Ox and Snake: redraw the scripted final art (see below)
+tools/aseprite/draw-art.sh ox --force   # redraw a character's scripted final art (see below)
 # draw in Aseprite: body / details / fx layers, inside the hitbox guide
 tools/aseprite/export.sh                # all characters → apps/client/src/assets/sprites/<id>.{png,json}
 tools/aseprite/export.sh ox snake       # only these
@@ -25,7 +25,7 @@ tools/aseprite/export.sh ox snake       # only these
   (CI has no Aseprite).
 - To add an animal: add an entry to `characters.json` first (id, name, size, palette, optional `frames` per tag),
   then run `new-character.sh`.
-- **Scripted art.** Ox and Snake are drawn by code: `tools/aseprite/art/<id>.lua` describes each frame as
+- **Scripted art.** All four animals are drawn by code: `tools/aseprite/art/<id>.lua` describes each frame as
   shaded parts (ellipses and tubes in a small rig), pixel stamps for faces and effects. `art/kit.lua`
   rasterises them with the style rules below (rounded top-left lighting, 1 px outline, seams in the `dark`
   shade). `draw-art.sh <id> --force` rebuilds the `.aseprite` file from it, frame durations included. To change
