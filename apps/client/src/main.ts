@@ -88,7 +88,12 @@ let debugOverlay: DebugOverlay | null = null;
 
 const session = createGameSession(scene, input, [audio.playEvent, onSimEvent], spriteFor);
 
-let titleView: TitleView | null = createTitleView(scene);
+// The title animals use the match sprites: show them once the sheets are in, so the vector
+// placeholders never flash up first.
+let titleView: TitleView | null = null;
+void spritesLoaded.then(() => {
+  if (showsTitleScene(screen.get())) titleView ??= createTitleView(scene, spriteFor);
+});
 /** Cursor positions from the last select screen, so "pick again" starts where you were. */
 let lastPicks: readonly [number, number] = [0, 1];
 /** Every button, as if held: after a screen change only fresh presses count. */
@@ -107,7 +112,7 @@ function go(next: Screen): void {
   if (matchOf(next) === null) session.stop();
   session.setPaused(next.name === 'paused' || next.name === 'settings');
 
-  if (showsTitleScene(next)) titleView ??= createTitleView(scene);
+  if (showsTitleScene(next)) titleView ??= createTitleView(scene, spriteFor);
   else {
     titleView?.destroy();
     titleView = null;
