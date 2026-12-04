@@ -53,5 +53,5 @@ describe('determinism fuzz', () => {
       if (play(config, inputs, true) !== play(config, inputs, false)) mismatches.push(seed);
     }
     expect(mismatches).toEqual([]);
-  });
+  }, 60_000); // ~2 s locally, slower on CI runners
 });
