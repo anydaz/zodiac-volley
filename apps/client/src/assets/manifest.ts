@@ -21,4 +21,4 @@ export const CHARACTER_IDS = Object.keys(CHARACTER_SPRITES) as CharacterId[];
  * matches (P2.10). Add one once its art passes the asset lint and review in the Sprite Lab.
  * Dev builds can preview every sheet in matches with F3.
  */
-export const MATCH_READY_SPRITES: readonly CharacterId[] = [];
+export const MATCH_READY_SPRITES: readonly CharacterId[] = ['ox', 'snake'];

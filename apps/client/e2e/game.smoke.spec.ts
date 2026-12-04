@@ -53,6 +53,8 @@ test('pauses with Escape and quits to the title', async ({ page }) => {
   const stage = page.locator('[data-screen]');
   await expect(page.getByRole('button', { name: 'Play' })).toBeFocused();
   await page.keyboard.press('Enter');
+  // Wait for each menu: a key pressed before it renders goes to the previous screen.
+  await expect(page.getByRole('button', { name: /1 Player/ })).toBeFocused();
   await page.keyboard.press('Enter');
   await expect(stage).toHaveAttribute('data-screen', 'select');
   await page.keyboard.press('Enter');

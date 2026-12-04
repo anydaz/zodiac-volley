@@ -12,7 +12,8 @@
 --
 -- Produces: 64×64 indexed-colour sprite, the character's palette, layers
 -- body / details / fx / guide, one empty frame range per required tag with
--- default frame counts and durations, and a hitbox guide drawn on every frame.
+-- frame counts from characters.json (`frames`) or the spec defaults, default durations,
+-- and a hitbox guide drawn on every frame.
 
 local function fail(msg)
   print("error: " .. msg)
@@ -103,9 +104,14 @@ guide.opacity = 110
 -- right after its last frame, so tags must be created once all frames exist.
 local frameNo = 1
 local tagRanges = {}
+-- characters.json may set a frame count per tag (`frames`); otherwise the spec default.
 for i, t in ipairs(spec.tags) do
+  local count = (char.frames and char.frames[t.name]) or t.default
+  if count < t.frames[1] or count > t.frames[2] then
+    fail(string.format("%s: %d %s frames, allowed %d-%d", id, count, t.name, t.frames[1], t.frames[2]))
+  end
   local first = frameNo
-  for n = 1, t.default do
+  for n = 1, count do
     if not (i == 1 and n == 1) then sprite:newEmptyFrame() end
     sprite.frames[frameNo].duration = t.durationMs / 1000
     frameNo = frameNo + 1

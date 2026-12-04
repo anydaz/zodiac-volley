@@ -1,5 +1,5 @@
 {
-  "$comment": "Art data per character. size must match packages/sim characters (checked by the asset lint). Each palette slot is a ramp: [light, base, shade]. Slot order is fixed (see spec.json paletteSlots) so the renderer can palette-swap (e.g. Stone Gaze).",
+  "$comment": "Art data per character. size must match packages/sim characters (checked by the asset lint). Each palette slot is a ramp: [light, base, shade]. Slot order is fixed (see spec.json paletteSlots) so the renderer can palette-swap (e.g. Stone Gaze). Optional frames: frame count per tag (new-character.sh), within spec.json ranges.",
   "characters": [
     {
       "id": "ox",
@@ -11,6 +11,17 @@
         "dark": ["#806d58", "#3b2414", "#352122"],
         "accent": ["#f7eed7", "#f3ead7", "#ada2a1"],
         "cheek": ["#f1ccb7", "#e9b7a6", "#a68081"]
+      },
+      "frames": {
+        "idle": 4,
+        "run": 6,
+        "jump": 3,
+        "spike": 4,
+        "dive-forward": 3,
+        "dive-back": 3,
+        "skill": 3,
+        "win": 4,
+        "lose": 3
       }
     },
     {
@@ -23,6 +34,17 @@
         "dark": ["#6f825c", "#22451a", "#253626"],
         "accent": ["#eb847a", "#e04848", "#a03844"],
         "cheek": ["#82af6c", "#3f8a33", "#386336"]
+      },
+      "frames": {
+        "idle": 4,
+        "run": 6,
+        "jump": 3,
+        "spike": 4,
+        "dive-forward": 3,
+        "dive-back": 3,
+        "skill": 3,
+        "win": 4,
+        "lose": 3
       }
     },
     {

@@ -35,3 +35,17 @@ export function frameIndexAt(
   }
   return durationsMs.length - 1;
 }
+
+/** Below this vertical speed (px per frame) a jump shows its apex frame (~8 frames). */
+const APEX_SPEED = 3;
+
+/**
+ * Jump frames show rise, apex and fall (art.md): picked from vertical speed, not time, so the
+ * art matches the arc whatever its height (Moon Leap floats much longer).
+ */
+export function jumpFrameIndex(vy: number, frameCount: number): number {
+  const last = frameCount - 1;
+  if (vy < -APEX_SPEED) return 0;
+  if (vy > APEX_SPEED) return last;
+  return Math.min(1, last);
+}

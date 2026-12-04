@@ -2,7 +2,7 @@ import { createMatch, type PlayerState, type SimState } from '@zodiac/sim';
 import { Button } from '@zodiac/sim';
 import { describe, expect, it } from 'vitest';
 
-import { animationFor, frameIndexAt } from './sprite-animation';
+import { animationFor, frameIndexAt, jumpFrameIndex } from './sprite-animation';
 
 const base = createMatch({ seed: 1, characters: ['ox', 'snake'], winScore: 3 });
 const playing: SimState = { ...base, phase: { kind: 'play' } };
@@ -71,5 +71,15 @@ describe('frameIndexAt', () => {
 
   it('copes with an empty animation', () => {
     expect(frameIndexAt([], 50, true)).toBe(0);
+  });
+});
+
+describe('jumpFrameIndex', () => {
+  it('shows rise, apex and fall from vertical speed', () => {
+    expect(jumpFrameIndex(-12, 3)).toBe(0);
+    expect(jumpFrameIndex(-2, 3)).toBe(1);
+    expect(jumpFrameIndex(0, 3)).toBe(1);
+    expect(jumpFrameIndex(2.5, 3)).toBe(1);
+    expect(jumpFrameIndex(8, 3)).toBe(2);
   });
 });

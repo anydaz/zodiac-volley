@@ -6,7 +6,7 @@ import type { CharacterAnimations } from '../assets/load-character';
 import type { AnimalArt } from './animal-art';
 import { createAnimalView } from './animal-view';
 import { facingOf, isRunning } from './player-motion';
-import { animationFor, frameIndexAt } from './sprite-animation';
+import { animationFor, frameIndexAt, jumpFrameIndex } from './sprite-animation';
 
 /** How a player's animal is drawn: the vector placeholder or a sprite sheet. */
 export type PlayerBody = {
@@ -69,8 +69,12 @@ export function createSpriteBody(animations: CharacterAnimations, side: Side): P
         startFrame = state.frame;
         durationsMs = animations[name].map((f) => f.time);
       }
-      const elapsedMs = (state.frame - startFrame) * MS_PER_FRAME;
-      const frame = animations[name][frameIndexAt(durationsMs, elapsedMs, isLooping(name))];
+      const frames = animations[name];
+      const index =
+        name === 'jump'
+          ? jumpFrameIndex(p.vy, frames.length)
+          : frameIndexAt(durationsMs, (state.frame - startFrame) * MS_PER_FRAME, isLooping(name));
+      const frame = frames[index];
       if (frame && sprite.texture !== frame.texture) sprite.texture = frame.texture;
     },
     // Textures belong to the sprite library and are shared.
