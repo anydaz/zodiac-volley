@@ -102,7 +102,7 @@ Goal: an empty but fully-wired monorepo where CI is green.
 Goal: all game rules from the prototype run as a pure function with byte-identical replays.
 
 - [x] **P1.1 (M)** Define types: `SimState`, `PlayerState`, `BallState`, `NetState`, `InputFrame` (bitfield: left, right, up, down, hit, skill), `MatchConfig` (seed, characters, win score). _In `src/types.ts` and `src/input.ts` (`Button` bits, `inputOf`, `isHeld`). Gameplay only: particles, shake, trail and beams are the renderer's; CPU state moves to the AI (P1.10). Phases and skill effects are tagged unions (`MatchPhase`, `ActiveEffect[]`); stats are looked up by `character`, not stored. A type test keeps `SimState` plain data._
-- [ ] **P1.2 (S)** Seeded PRNG (mulberry32 or sfc32) stored _in_ `SimState`, so rollback restores it.
+- [x] **P1.2 (S)** Seeded PRNG (mulberry32 or sfc32) stored _in_ `SimState`, so rollback restores it. _mulberry32 in `src/rng.ts`: state is one uint32 (`SimState.rng`). `seedRng`, `nextUint32/Float/Range/Int/Chance` advance any `{ rng }` owner (a cloned state, later the CPU's own stream). Tests pin the reference sequence and rollback replay._
 - [ ] **P1.3 (S)** Deterministic math helpers: `len(dx,dy)` via `Math.sqrt`, clamp, sign. No trig in the sim.
 - [ ] **P1.4 (M)** Port physics: player movement, jump, dive, spike, ball, walls, net (incl. moving net), scoring, serve/point/over phases — all counted in frames.
 - [ ] **P1.5 (S)** Edge-triggered inputs: derive "pressed" from `prevInput` stored in state, never from the client.

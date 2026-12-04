@@ -1,4 +1,13 @@
 export { Button, BUTTONS, inputOf, isHeld, NO_INPUT, type InputFrame } from './input.ts';
+export {
+  nextChance,
+  nextFloat,
+  nextInt,
+  nextRange,
+  nextUint32,
+  seedRng,
+  type RngOwner,
+} from './rng.ts';
 export { FRAMES_PER_SECOND, secToFrames } from './time.ts';
 export type {
   ActiveEffect,

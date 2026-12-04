@@ -106,7 +106,7 @@ export type MatchPhase =
   | { kind: 'point'; framesLeft: number; readonly scorer: Side }
   | { kind: 'over'; readonly winner: Side };
 
-/** Match RNG state. The algorithm is chosen in P1.2. */
+/** Match RNG state: one uint32 (mulberry32, see `rng.ts`). */
 export type RngState = number;
 
 /** Everything that affects the future of a match. Same state + same inputs = same next state. */
