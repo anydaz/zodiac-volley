@@ -1,0 +1,46 @@
+/* Palette, type and spacing for the Svelte UI (frontend.md → Styling). Components use only
+   these variables. Colours follow the in-game art: ink outline, gold highlight. */
+:root {
+  --font-game: system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --color-ink: #2b2b4a;
+  --color-gold: #ffe14d;
+  --color-white: #ffffff;
+  --color-sky-text: #ffffff;
+  --color-p1: #2f6fe0;
+  --color-p2: #d62f3c;
+  --color-card: #fbfbfd;
+  --color-card-text: #2b2b4a;
+  --color-card-muted: #4f4f68;
+  --color-bar-empty: #e3e3ea;
+  --color-panel: rgb(43 43 74 / 0.78);
+  --color-panel-strong: rgb(30 32 58 / 0.92);
+  --color-scrim: rgb(20 25 45 / 0.45);
+  --color-scrim-strong: rgb(20 25 40 / 0.6);
+  --color-scrim-heavy: rgb(20 25 40 / 0.82);
+  --color-focus: #ffe14d;
+
+  --outline-text: 0.16em;
+  --radius-card: 14px;
+  --radius-pill: 999px;
+  --radius-control: 8px;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}

@@ -56,3 +56,113 @@ export function matchText(isVsCpu: boolean) {
     petrified: 'Petrified!',
   };
 }
+
+/** Menu, overlay and settings text. */
+export const STRINGS = {
+  title: {
+    logo: 'ZODIAC VOLLEY',
+    tagline: '4 of 12 animals',
+    play: 'Play',
+    settings: 'Settings',
+    hint: '↑ ↓ to choose · Enter to start',
+  },
+  modeSelect: {
+    heading: 'Choose a mode',
+    vsCpu: '1 Player  vs  CPU',
+    versus: '2 Players',
+    back: 'Back',
+  },
+  select: {
+    heading: 'Choose your animal',
+    stats: { speed: 'SPD', power: 'POW', size: 'SIZE' },
+    statLabel: (name: string, value: number) => `${name} ${value} of 5`,
+    cooldown: (seconds: number) => `${seconds}s`,
+    you: 'YOU',
+    cpu: 'CPU',
+    p1: 'P1',
+    p2: 'P2',
+    locked: '✓',
+    hintVsCpu: 'A / D or ← → to choose · Enter to confirm · Esc to go back',
+    hintVersus: 'P1: A / D + Z  ·  P2: ← → + Enter  ·  Esc to go back',
+  },
+  pause: {
+    heading: 'Paused',
+    resume: 'Resume',
+    settings: 'Settings',
+    quit: 'Quit to menu',
+    hint: 'P to resume · Q to quit to menu',
+  },
+  results: {
+    youWin: 'You win!',
+    cpuWins: 'CPU wins!',
+    playerWins: (side: Side) => `Player ${side + 1} wins!`,
+    score: (left: number, right: number) => `${left} – ${right}`,
+    rematch: 'Rematch',
+    pickAgain: 'Pick animals again',
+    mainMenu: 'Main menu',
+  },
+  settings: {
+    heading: 'Settings',
+    sound: 'Sound',
+    volume: 'Volume',
+    mute: 'Mute (M)',
+    controls: 'Controls',
+    player: (slot: number) => `Player ${slot + 1}`,
+    action: 'Action',
+    actions: {
+      left: 'Move left',
+      right: 'Move right',
+      up: 'Jump',
+      down: 'Aim down',
+      hit: 'Spike / dive',
+      skill: 'Skill',
+    },
+    unbound: '—',
+    pressKey: 'Press a key…',
+    rebindLabel: (action: string, slot: number) =>
+      `${action} for player ${slot + 1}. Activate, then press the new key.`,
+    resetControls: 'Reset controls',
+    gamepad: 'Gamepad: d-pad or stick to move, A jump, X spike / dive, B skill, Start pause',
+    back: 'Back',
+  },
+  muted: 'Sound off',
+} as const;
+
+const KEY_NAMES: Readonly<Record<string, string>> = {
+  ArrowLeft: '←',
+  ArrowRight: '→',
+  ArrowUp: '↑',
+  ArrowDown: '↓',
+  Space: 'Space',
+  Enter: 'Enter',
+  NumpadEnter: 'Num Enter',
+  ShiftLeft: 'Left Shift',
+  ShiftRight: 'Right Shift',
+  ControlLeft: 'Left Ctrl',
+  ControlRight: 'Right Ctrl',
+  AltLeft: 'Left Alt',
+  AltRight: 'Right Alt',
+  Slash: '/',
+  Backslash: '\\',
+  Comma: ',',
+  Period: '.',
+  Semicolon: ';',
+  Quote: "'",
+  BracketLeft: '[',
+  BracketRight: ']',
+  Minus: '-',
+  Equal: '=',
+  Backquote: '`',
+  Tab: 'Tab',
+  Backspace: 'Backspace',
+};
+
+/** A readable name for a `KeyboardEvent.code` ("KeyA" → "A", "ArrowLeft" → "←"). */
+export function keyLabel(code: string): string {
+  const named = KEY_NAMES[code];
+  if (named) return named;
+  if (code.startsWith('Key')) return code.slice(3);
+  if (code.startsWith('Digit')) return code.slice(5);
+  if (code.startsWith('Numpad')) return `Num ${code.slice(6)}`;
+  return code;
+}
