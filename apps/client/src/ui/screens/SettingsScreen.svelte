@@ -127,8 +127,8 @@
     grid-template-columns: 230px 1fr;
     gap: var(--space-5);
     padding: var(--space-4) var(--space-5);
-    border-radius: var(--radius-card);
-    background: var(--color-panel-strong);
+    border: 0 solid transparent;
+    border-image: var(--frame-panel);
   }
   h2 {
     margin: 0 0 var(--space-3);
@@ -158,7 +158,7 @@
   }
   input:focus-visible,
   button:focus-visible {
-    outline: 3px solid var(--color-focus);
+    outline: 2px solid var(--color-focus);
     outline-offset: 2px;
   }
   .note {
@@ -187,18 +187,18 @@
     width: 100%;
     min-height: 28px;
     padding: 2px var(--space-2);
-    border: 1px solid rgb(255 255 255 / 0.35);
-    border-radius: var(--radius-control);
-    background: rgb(255 255 255 / 0.1);
+    border: 0 solid transparent;
+    border-image: var(--frame-key);
+    background: none;
     font-size: var(--text-1);
     cursor: pointer;
   }
   .key:hover,
   .reset:hover {
-    background: rgb(255 255 255 / 0.2);
+    border-image: var(--frame-key-hover);
   }
   .key.waiting {
-    border-color: var(--color-gold);
+    border-image: var(--frame-key-waiting);
     color: var(--color-gold);
   }
   .reset {

@@ -11,9 +11,9 @@
     bottom: 10px;
     translate: -50% 0;
     margin: 0;
-    padding: 2px var(--space-3);
-    border-radius: var(--radius-pill);
-    background: var(--color-panel);
+    padding: 6px var(--space-3);
+    border: 0 solid transparent;
+    border-image: var(--frame-panel);
     font-size: var(--text-1);
     color: var(--color-white);
   }

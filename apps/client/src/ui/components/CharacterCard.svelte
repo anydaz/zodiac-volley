@@ -79,32 +79,40 @@
     width: 176px;
     height: 372px;
     padding: var(--space-3) var(--space-3) 0;
-    border: none;
-    border-radius: var(--radius-card);
-    background: var(--color-card);
+    border: 0 solid transparent;
+    border-image: var(--frame-card);
+    background: none;
     color: var(--color-card-text);
     cursor: pointer;
     text-align: center;
   }
 
-  /* P1's frame sits on the card, P2's just outside it, so both show on one card. */
-  .p1 {
-    box-shadow: 0 0 0 4px var(--color-p1);
-  }
-  .locked-p1 {
-    box-shadow: 0 0 0 6px var(--color-p1);
-  }
+  /* P1's ring hugs the card, P2's sits just outside it, so both show on one card. Rings are
+     2 art px thick (3 when locked); their insets are those widths in stage px. */
+  .p1::before,
+  .locked-p1::before,
   .p2::after,
   .locked-p2::after {
     content: '';
     position: absolute;
-    inset: -9px;
-    border: 4px solid var(--color-p2);
-    border-radius: calc(var(--radius-card) + 6px);
+    border: 0 solid transparent;
     pointer-events: none;
   }
+  .p1::before {
+    inset: -4px;
+    border-image: var(--frame-ring-p1);
+  }
+  .locked-p1::before {
+    inset: -6px;
+    border-image: var(--frame-ring-p1-locked);
+  }
+  .p2::after {
+    inset: -10px;
+    border-image: var(--frame-ring-p2);
+  }
   .locked-p2::after {
-    border-width: 6px;
+    inset: -12px;
+    border-image: var(--frame-ring-p2-locked);
   }
 
   .badge {
@@ -112,9 +120,9 @@
     top: -14px;
     left: 8px;
     min-width: 60px;
-    padding: 3px var(--space-2);
-    border-radius: var(--radius-pill);
-    background: var(--color-p1);
+    padding: 4px var(--space-2);
+    border: 0 solid transparent;
+    border-image: var(--frame-badge-p1);
     color: var(--color-white);
     font-size: var(--text-1);
     z-index: 1;
@@ -122,7 +130,7 @@
   .badge.right {
     left: auto;
     right: 8px;
-    background: var(--color-p2);
+    border-image: var(--frame-badge-p2);
   }
 
   .portrait {

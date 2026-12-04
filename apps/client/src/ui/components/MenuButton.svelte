@@ -31,20 +31,18 @@
     width: 300px;
     height: 42px;
     padding: 0 var(--space-5);
-    border: none;
-    border-radius: var(--radius-pill);
-    background: transparent;
+    border: 0 solid transparent;
+    background: none;
     cursor: pointer;
     font-size: var(--text-2);
     color: var(--color-white);
     text-shadow: var(--outline-pixel);
     white-space: pre;
-    transition: background-color 80ms ease-out;
   }
 
   .item:focus {
     outline: none;
-    background: var(--color-panel);
+    border-image: var(--frame-menu-item);
     color: var(--color-gold);
   }
 
@@ -58,7 +56,7 @@
   }
 
   .item:focus-visible {
-    box-shadow: 0 0 0 3px var(--color-focus);
+    border-image: var(--frame-menu-item-focus);
   }
 
   @media (prefers-reduced-motion: reduce) {

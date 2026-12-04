@@ -16,10 +16,18 @@ export type AsepriteExportOptions = {
   courtDir: string;
   /** Where export-hud.sh writes the HUD art (the pixel font). */
   hudDir: string;
+  /** Where export-ui.sh writes the menu frames (PNG only). */
+  uiDir: string;
 };
 
 /** One folder of .aseprite sources, the script that exports them and where exports land. */
-type ArtSet = { artDir: string; script: string; exportsDir: string };
+type ArtSet = {
+  artDir: string;
+  script: string;
+  exportsDir: string;
+  /** Extension of the export checked for staleness (default json). */
+  exportExt?: string;
+};
 
 /** Character id for an Aseprite source path, or null if it isn't one. */
 export function characterIdFromPath(path: string): string | null {
@@ -35,7 +43,7 @@ export function isExportStale(sourceMtimeMs: number, exportMtimeMs: number | nul
 const mtimeMs = (path: string): number | null => (existsSync(path) ? statSync(path).mtimeMs : null);
 
 /**
- * Dev only (PLAN A4): re-exports a character, court piece or HUD art when its .aseprite file is saved,
+ * Dev only (PLAN A4): re-exports a character, court piece, HUD art or menu frame when its .aseprite file is saved,
  * and exports stale ones on startup. Vite then sees the new PNG/JSON and reloads the page.
  */
 export function asepriteExport({
@@ -43,6 +51,7 @@ export function asepriteExport({
   spritesDir,
   courtDir,
   hudDir,
+  uiDir,
 }: AsepriteExportOptions): Plugin {
   const tools = join(repoRoot, 'tools', 'aseprite');
   const sets: ArtSet[] = [
@@ -60,6 +69,12 @@ export function asepriteExport({
       artDir: join(repoRoot, 'art', 'hud'),
       script: join(tools, 'export-hud.sh'),
       exportsDir: hudDir,
+    },
+    {
+      artDir: join(repoRoot, 'art', 'ui'),
+      script: join(tools, 'export-ui.sh'),
+      exportsDir: uiDir,
+      exportExt: 'png',
     },
   ];
   // One export at a time; Aseprite fires several change events per save.
@@ -93,7 +108,12 @@ export function asepriteExport({
           const id = characterIdFromPath(file);
           const sourceMtime = mtimeMs(join(set.artDir, file));
           if (id && sourceMtime !== null) {
-            if (isExportStale(sourceMtime, mtimeMs(join(set.exportsDir, `${id}.json`)))) {
+            if (
+              isExportStale(
+                sourceMtime,
+                mtimeMs(join(set.exportsDir, `${id}.${set.exportExt ?? 'json'}`)),
+              )
+            ) {
               exportFile(set, id);
             }
           }

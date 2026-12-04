@@ -34,7 +34,8 @@
   .pip {
     width: 18px;
     height: 12px;
-    border-radius: 4px;
+    border-radius: 0;
+    box-shadow: inset 0 -2px rgb(0 0 0 / 0.15);
     background: var(--color-bar-empty);
   }
 </style>

@@ -99,6 +99,8 @@ Allowed imports:
   `--text-1/2/3` (1, 2, 3 stage px per font px) or `Headline`'s whole-number `scale`, so pixels stay
   even. Outline text with `text-shadow: var(--outline-pixel)`, not `-webkit-text-stroke`. Animate
   text in whole font px (stepped), never rotate or scale it.
+- Boxes are pixel frames, not CSS borders, radii or shadows: `border: 0 solid transparent;
+border-image: var(--frame-…)`. The stage sets `image-rendering: pixelated`.
 - Svelte scoped styles; no global CSS beyond reset + theme.
 
 ## Performance budgets

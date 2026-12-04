@@ -19,6 +19,8 @@ tools/aseprite/draw-court.sh --force    # redraw the beach court (art/court) and
 tools/aseprite/export-court.sh          # export art/court/*.aseprite → apps/client/src/assets/court/
 tools/aseprite/draw-hud.sh --force      # redraw the HUD pixel font (art/hud/font) and export it
 tools/aseprite/export-hud.sh            # export art/hud/*.aseprite → apps/client/src/assets/hud/
+tools/aseprite/draw-ui.sh --force       # redraw the menu frames (art/ui) and export them
+tools/aseprite/export-ui.sh             # export art/ui/*.aseprite → apps/client/src/assets/ui/*.png
 ```
 
 - Inspect sprites in the **Sprite Lab**: `pnpm storybook`, then Sprites → Sprite Lab. It uses the game's own loader,
@@ -64,6 +66,11 @@ the same art-pixel grid and show the head of the idle sprite (`hudHead` in `char
 `export-hud.sh` also builds the menus' web font, `assets/hud/pixel-font.otf`, from the same export
 (`tools/pixel-font`: each pixel becomes a square, 100 units per pixel, so CSS `font-size: 10px` is
 1 stage px per pixel).
+
+Menu panels, cards, selection rings, badges, buttons and key caps are 9-slice pixel frames drawn
+by [`tools/aseprite/art/ui.lua`](../../tools/aseprite/art/ui.lua) into `art/ui/` and exported as
+plain PNGs. `theme.css` names each one (`--frame-card`, `--frame-panel`, …) with its corner size;
+if you change a frame's corner in `ui.lua`, change its slice and width there too.
 
 ## Scale and frame
 

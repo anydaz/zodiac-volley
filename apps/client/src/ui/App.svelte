@@ -88,6 +88,8 @@
     font-family: var(--font-game);
     /* The pixel font has one weight: never fake bold or slanted pixels. */
     font-synthesis: none;
+    /* Frames and sprite images scale up as crisp pixels (inherited). */
+    image-rendering: pixelated;
     pointer-events: auto;
     user-select: none;
   }
