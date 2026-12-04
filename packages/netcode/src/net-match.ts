@@ -28,7 +28,7 @@ export type NetMatchResult = {
 
 /**
  * Plays a CPU-vs-CPU match headless as two rollback peers over a fake network (P3.8): each CPU
- * decides from its own peer's predicted state, as a real remote player would. Runs until both
+ * decides from its own peer's predicted state, projected to when its press will apply. Runs until both
  * peers see the match over (or `maxFrames`), lets the network settle, and hashes both states on
  * the last frame both have confirmed.
  */
@@ -60,7 +60,7 @@ export function playNetMatch(
     network.advance(TICK_MS);
     for (const peer of peers) {
       if (isDone(peer.session)) peer.session.poll();
-      else peer.session.tick(cpuInput(peer.session.state, peer.side, peer.brain));
+      else peer.session.tick(cpuInput(peer.session.sim.projectedState(), peer.side, peer.brain));
     }
   }
   const isSettled = (s: PeerSession): boolean => s.sim.confirmedFrame === s.state.frame - 1;

@@ -129,4 +129,20 @@ describe('createRollbackSim', () => {
       createRollbackSim(TEST_CONFIG, 0, { ...DEFAULT_NET_CONFIG, snapshotCount: 8 }),
     ).toThrow(/snapshotCount/);
   });
+
+  it('projects the state to the frame the next local input applies to', () => {
+    const sim = createRollbackSim(TEST_CONFIG, 0);
+    for (let frame = 0; frame < 10; frame++) {
+      sim.addRemoteInput(frame, remoteInput(frame));
+      sim.advance(scriptedInput(0, frame));
+    }
+    const projected = sim.projectedState();
+    expect(projected.frame).toBe(10 + DELAY);
+    // With the remote's inputs known that far, the projection is the real future.
+    for (let frame = 10; frame < 10 + DELAY; frame++) sim.addRemoteInput(frame, remoteInput(frame));
+    expect(hashState(sim.projectedState())).toBe(
+      hashState(referenceState(TEST_CONFIG, 10 + DELAY, DELAY)),
+    );
+    expect(sim.state.frame).toBe(10);
+  });
 });

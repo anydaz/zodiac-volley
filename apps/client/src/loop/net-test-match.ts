@@ -56,7 +56,9 @@ export function createNetTestMatch(
     step: () => {
       network.advance(STEP_MS);
       const result = local.tick(sources.local(local.state));
-      remote.tick(sources.remote(remote.state));
+      // The CPU decides for the frame its press lands on (after input delay), or it overshoots
+      // and dithers back and forth.
+      remote.tick(sources.remote(remote.sim.projectedState()));
       if (local.desync !== null && !hasReportedDesync) {
         hasReportedDesync = true;
         callbacks.onDesync(local.desync);

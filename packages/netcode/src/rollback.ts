@@ -56,6 +56,13 @@ export type RollbackSim = {
   addRemoteInput: (frame: number, input: InputFrame) => AddInputResult;
   /** The present state if `frame` is the present, else its snapshot (throws if overwritten). */
   stateAt: (frame: number) => SimState;
+  /**
+   * The predicted state on the frame the next local input will apply to (present + input
+   * delay), stepped with the local inputs already scheduled and the remote's predicted ones.
+   * A CPU player must decide from this, not the present: acting on the present, its every
+   * press lands `inputDelayFrames` late and it overshoots, turning back and forth.
+   */
+  projectedState: () => SimState;
   /** Re-simulates from the earliest misprediction, if any. */
   rollback: () => AdvanceResult;
   /**
@@ -135,6 +142,14 @@ export function createRollbackSim(
       return result;
     },
     stateAt: (frame) => (frame === state.frame ? state : snapshots.load(frame)),
+    projectedState: () => {
+      let projected = state;
+      // Pending rollbacks are applied at the next tick; until then the present is the best guess.
+      for (let i = 0; i < local.delayFrames; i++) {
+        projected = step(projected, inputsFor(projected.frame)).state;
+      }
+      return projected;
+    },
     rollback: () => {
       const events: SimEvent[] = [];
       return { events, rollbackFrames: rollbackInto(events), isStalled: false };
