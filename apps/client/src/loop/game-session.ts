@@ -1,3 +1,4 @@
+import type { DesyncReport, FakeNetworkConditions } from '@zodiac/netcode';
 import type { MatchConfig, SimState } from '@zodiac/sim';
 
 import type { LocalInput } from '../input/local-input';
@@ -5,6 +6,7 @@ import type { MatchText } from '../render/match-text';
 import { createMatchView, type MatchView } from '../render/match-view';
 import type { SpriteChoice } from '../render/player-view';
 import type { Scene } from '../render/scene';
+import { createNetTestMatch, type NetTestMatch } from './net-test-match';
 import { cpuInputSource, createOfflineMatch, type OfflineMatch } from './offline-match';
 import { createPresenter, type EventSink, type Presenter } from './presenter';
 
@@ -13,6 +15,11 @@ export type SessionSetup = {
   /** Side 1 is the CPU (and side 0 may use every key); otherwise two local players. */
   readonly isVsCpu: boolean;
   readonly text: MatchText;
+  /**
+   * Vs CPU only: play as two rollback peers over a fake network with these conditions (P3.6),
+   * instead of stepping the sim directly. `null` for a plain offline match.
+   */
+  readonly network: FakeNetworkConditions | null;
 };
 
 export type GameSession = {
@@ -27,10 +34,13 @@ export type GameSession = {
   draw: () => void;
   /** The running match's latest state, or `null`. */
   readonly state: SimState | null;
+  /** The running match's two peers if it is a fake-network test, else `null`. */
+  readonly netTest: NetTestMatch | null;
 };
 
 type Running = {
   match: OfflineMatch;
+  netTest: NetTestMatch | null;
   view: MatchView;
   presenter: Presenter;
 };
@@ -41,6 +51,7 @@ export function createGameSession(
   input: LocalInput,
   sinks: readonly EventSink[],
   spriteFor: SpriteChoice = () => undefined,
+  onDesync: (report: DesyncReport) => void = () => undefined,
 ): GameSession {
   let running: Running | null = null;
   let isPaused = false;
@@ -51,17 +62,28 @@ export function createGameSession(
   };
 
   return {
-    start: ({ config, isVsCpu, text }) => {
+    start: ({ config, isVsCpu, text, network }) => {
       stop();
       isPaused = false;
-      const match = createOfflineMatch(
-        config,
-        isVsCpu
-          ? [() => input.read(0, 'solo'), cpuInputSource(config.seed, 1)]
-          : [() => input.read(0, 'versus'), () => input.read(1, 'versus')],
-      );
+      const netTest =
+        isVsCpu && network !== null
+          ? createNetTestMatch(
+              config,
+              { local: () => input.read(0, 'solo'), remote: cpuInputSource(config.seed, 1) },
+              network,
+              { onDesync },
+            )
+          : null;
+      const match =
+        netTest ??
+        createOfflineMatch(
+          config,
+          isVsCpu
+            ? [() => input.read(0, 'solo'), cpuInputSource(config.seed, 1)]
+            : [() => input.read(0, 'versus'), () => input.read(1, 'versus')],
+        );
       const view = createMatchView(scene, match.state, text, spriteFor);
-      running = { match, view, presenter: createPresenter([view.showEvent, ...sinks]) };
+      running = { match, netTest, view, presenter: createPresenter([view.showEvent, ...sinks]) };
     },
     stop,
     setPaused: (paused) => {
@@ -79,6 +101,9 @@ export function createGameSession(
     },
     get state() {
       return running?.match.state ?? null;
+    },
+    get netTest() {
+      return running?.netTest ?? null;
     },
   };
 }

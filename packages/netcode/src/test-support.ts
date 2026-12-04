@@ -8,7 +8,8 @@ import {
   type SimState,
 } from '@zodiac/sim';
 
-import type { NetMessage, Transport } from './transport.ts';
+import { createFakeNetwork, PERFECT_NETWORK } from './fake-transport.ts';
+import type { Transport } from './transport.ts';
 
 /** A short match between two different animals, for tests. */
 export const TEST_CONFIG: MatchConfig = { seed: 1234, characters: ['ox', 'rabbit'], winScore: 3 };
@@ -44,23 +45,8 @@ export type TestLink = {
   advance: () => void;
 };
 
-/** A perfect link with a fixed one-way delay: no loss, no jitter (FakeTransport adds those). */
+/** A perfect fake network with a fixed one-way delay, counted in ticks (1 ms = 1 tick). */
 export function createTestLink(delayTicks: number): TestLink {
-  let now = 0;
-  const queues: { dueTick: number; message: NetMessage }[][] = [[], []];
-  const transport = (from: 0 | 1): Transport => ({
-    send: (message) => queues[from === 0 ? 1 : 0]?.push({ dueTick: now + delayTicks, message }),
-    receive: () => {
-      const queue = queues[from] ?? [];
-      const due = queue.filter((m) => m.dueTick <= now).map((m) => m.message);
-      queues[from] = queue.filter((m) => m.dueTick > now);
-      return due;
-    },
-  });
-  return {
-    transports: [transport(0), transport(1)],
-    advance: () => {
-      now += 1;
-    },
-  };
+  const network = createFakeNetwork({ ...PERFECT_NETWORK, delayMs: delayTicks });
+  return { transports: network.transports, advance: () => network.advance(1) };
 }

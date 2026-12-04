@@ -203,6 +203,9 @@ importers:
 
   apps/client:
     dependencies:
+      '@zodiac/netcode':
+        specifier: workspace:*
+        version: link:../../packages/netcode
       '@zodiac/sim':
         specifier: workspace:*
         version: link:../../packages/sim

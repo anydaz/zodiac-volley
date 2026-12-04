@@ -5,6 +5,13 @@ export {
   type DesyncReport,
 } from './desync.ts';
 export {
+  createFakeNetwork,
+  PERFECT_NETWORK,
+  type FakeNetwork,
+  type FakeNetworkConditions,
+  type FakeNetworkStats,
+} from './fake-transport.ts';
+export {
   createInputBuffer,
   createLocalInputBuffer,
   MAX_INPUT_LEAD_FRAMES,

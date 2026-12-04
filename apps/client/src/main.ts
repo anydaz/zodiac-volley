@@ -11,6 +11,7 @@ import { ACTION_BUTTON, boundCodes } from './input/bindings';
 import { createKeyboard } from './input/keyboard';
 import { connectedGamepads, createLocalInput } from './input/local-input';
 import { exposeDebugHandle } from './lib/debug-handle';
+import { parseFakeNetFlag } from './net/fake-net-flag';
 import { createGameSession } from './loop/game-session';
 import { startGameLoop } from './loop/game-loop';
 import { createRenderer } from './render/create-renderer';
@@ -88,7 +89,19 @@ void spritesLoaded
   .then(portraits.set);
 let debugOverlay: DebugOverlay | null = null;
 
-const session = createGameSession(scene, input, [audio.playEvent, onSimEvent], spriteFor);
+// `?fakenet=…` plays vs-CPU matches as two rollback peers over a fake network (P3.6).
+const fakeNetwork = parseFakeNetFlag(location.search);
+const session = createGameSession(
+  scene,
+  input,
+  [audio.playEvent, onSimEvent],
+  spriteFor,
+  (report) => {
+    // Everything needed to reproduce it: both states and the whole input log (P3.5).
+    console.error('Desync: the peers disagree from frame', report.frame, report);
+    go({ name: 'title' });
+  },
+);
 
 // The title animals use the match sprites: show them once the sheets are in, so the vector
 // placeholders never flash up first.
@@ -143,7 +156,12 @@ function startMatch(mode: GameMode, characters: readonly [CharacterId, Character
     characters,
     winScore: constants.DEFAULT_WIN_SCORE,
   };
-  session.start({ config, isVsCpu: mode === 'cpu', text: matchText(mode === 'cpu') });
+  session.start({
+    config,
+    isVsCpu: mode === 'cpu',
+    text: matchText(mode === 'cpu'),
+    network: fakeNetwork,
+  });
   go({ name: 'match', mode, config });
 }
 
