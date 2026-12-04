@@ -64,3 +64,40 @@ describe('CPU play', () => {
     expect(playCpuMatch({ ...config, seed: 12 }).hash).not.toBe(playCpuMatch(config).hash);
   });
 });
+
+describe('CPU wind prediction (P1.11)', () => {
+  /** Ball dropped from rest near the left wall, under a wind of the given strength. */
+  function windyDrop(accel: number | null): SimState {
+    const s = liveMatch('ox', 'dragon');
+    s.ball = { x: 100, y: 60, vx: 0, vy: 0, isPowered: false };
+    if (accel !== null)
+      s.effects.push({ kind: 'stormWind', owner: 0, framesLeft: 999, dir: 1, accel });
+    return s;
+  }
+
+  it('uses the active wind’s own strength, not the Dragon roster value', () => {
+    // The prototype always used CHARS[3].skill.accel (0.13), whatever wind was blowing.
+    const level = GROUND_Y - 100;
+    const calm = predictLandingX(windyDrop(null), level);
+    const dragonWind = predictLandingX(windyDrop(0.13), level);
+    const strongWind = predictLandingX(windyDrop(0.4), level);
+    expect(dragonWind).toBeGreaterThan(calm);
+    expect(strongWind).toBeGreaterThan(dragonWind);
+  });
+
+  it('predicts the same landing as an independent replay of the same physics', () => {
+    const accel = 0.4;
+    const level = GROUND_Y - 100;
+    let x = 100;
+    let y = 60;
+    let vx = 0;
+    let vy = 0;
+    while (!(vy > 0 && y >= level)) {
+      vy += 0.42;
+      x += vx;
+      y += vy;
+      vx += accel;
+    }
+    expect(predictLandingX(windyDrop(accel), level)).toBe(x);
+  });
+});

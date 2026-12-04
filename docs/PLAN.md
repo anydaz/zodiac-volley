@@ -111,7 +111,7 @@ Goal: all game rules from the prototype run as a pure function with byte-identic
 - [x] **P1.8 (S)** `cloneState`, `hashState` (FNV-1a over a canonical number walk). _`src/clone.ts` and `src/hash.ts`, both written field by field (fast, and no object-key iteration). Tests change every value in a full state one at a time: the hash must change and the original must not, so a new field can't be forgotten._
 - [ ] **P1.9 (M)** Tests: unit tests per mechanic; **replay test** (recorded input log → expected final hash), run 1,000 random-input matches twice and assert equal hashes.
 - [x] **P1.10 (M)** Port the CPU as `packages/sim/ai` — a pure function `(state, side, rng) → InputFrame`, using its own RNG stream so it doesn't disturb match RNG. _`src/ai/cpu.ts`: `cpuInput(state, side, brain)`; the `CpuBrain` (aim offset, spike choice, spike aim) has its own RNG stream from `createCpuBrain(seed, side)` and never touches `SimState`. Re-rolls are detected from state (a full hit cooldown, a fresh serve timer). Presses are released for a frame first so they register as edges. `playCpuMatch(config)` plays a whole match headless (~15–40 ms)._
-- [ ] **P1.11 (S)** Fix prototype bug: wind prediction used `CHARS[3].skill.accel`; use the active wind's own value.
+- [x] **P1.11 (S)** Fix prototype bug: wind prediction used `CHARS[3].skill.accel`; use the active wind's own value. _The port reads the active effect (`ballAccelXOf`) in `predictLandingX` and `spikeLandsIn`. Regression tests in `ai/cpu.test.ts` fail with the old behaviour put back._
 
 **Done when:** a headless script plays a full CPU-vs-CPU match in Node and in the browser with the same final hash.
 
