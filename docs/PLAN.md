@@ -119,7 +119,7 @@ Goal: all game rules from the prototype run as a pure function with byte-identic
 
 Goal: the new client plays exactly like the prototype, locally (1P vs CPU, 2P one keyboard).
 
-- [ ] **P2.1 (S)** Vite + Pixi app shell; fixed-timestep loop (accumulator, 60 Hz) separate from `requestAnimationFrame` rendering.
+- [x] **P2.1 (S)** Vite + Pixi app shell; fixed-timestep loop (accumulator, 60 Hz) separate from `requestAnimationFrame` rendering. _`loop/fixed-timestep.ts` (accumulator, 100 ms clamp, float-safe), `loop/game-loop.ts` (`tick`s then one `render` per rAF; Pixi's ticker is off so a frame never draws before its tick) and `loop/offline-match.ts` (steps the sim with per-side input sources: devices or `cpuInputSource`)._
 - [ ] **P2.2 (M)** Input module: keyboard → `InputFrame` per local player, remappable bindings, gamepad support (Gamepad API).
 - [ ] **P2.3 (L)** Renderer: background, net, ball, players (placeholder vector art ported to Pixi `Graphics`), HUD with cooldown rings, popups, particles, shake. Renderer reads `SimState` and is read-only.
 - [ ] **P2.4 (S)** Event-driven presentation: audio + VFX triggered from `SimEvent`s, de-duplicated by `(frame, type, id)` so rollback replays don't replay sounds.
