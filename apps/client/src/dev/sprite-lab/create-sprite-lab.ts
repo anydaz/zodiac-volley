@@ -108,13 +108,17 @@ export async function createSpriteLab(
     const columns = Math.min(COLUMNS, o.animations.length);
     const rows = Math.ceil(o.animations.length / columns);
     const width = columns * cellPx + (columns - 1) * GAP_PX;
-    const height = rows * (cellPx + LABEL_HEIGHT_PX) + (rows - 1) * GAP_PX;
+    // Labels only in the grid: a single cell is named by the HTML line under the canvas,
+    // and keeping text out of the canvas keeps screenshots font-independent (A7).
+    const hasLabels = o.animations.length > 1;
+    const labelPx = hasLabels ? LABEL_HEIGHT_PX : 0;
+    const height = rows * (cellPx + labelPx) + (rows - 1) * GAP_PX;
     app.renderer.resize(width, height);
 
     scene = new Container();
     o.animations.forEach((name, i) => {
       const x = (i % columns) * (cellPx + GAP_PX);
-      const y = Math.floor(i / columns) * (cellPx + LABEL_HEIGHT_PX + GAP_PX);
+      const y = Math.floor(i / columns) * (cellPx + labelPx + GAP_PX);
       const feetX = x + ANCHOR_X_ART_PX * pxPerArt;
       const feetY = y + ANCHOR_Y_ART_PX * pxPerArt;
 
@@ -163,17 +167,20 @@ export async function createSpriteLab(
           .stroke({ color: '#ff00ff', width: 1.5 });
       }
 
-      const label = new Text({
-        text: name,
-        style: { fill: '#8a93a3', fontFamily: 'system-ui, sans-serif', fontSize: 13 },
-      });
-      label.position.set(x, y + cellPx + 4);
+      if (hasLabels) {
+        const label = new Text({
+          text: name,
+          style: { fill: '#8a93a3', fontFamily: 'system-ui, sans-serif', fontSize: 13 },
+        });
+        label.position.set(x, y + cellPx + 4);
+        scene?.addChild(label);
+      }
 
       const mask = new Graphics().rect(x, y, cellPx, cellPx).fill('#ffffff');
       const cell = new Container();
       cell.addChild(bg, view.sprite, overlay);
       cell.mask = mask;
-      scene?.addChild(cell, mask, label);
+      scene?.addChild(cell, mask);
       views.push({ name, view, frames: animations[name] });
     });
     app.stage.addChild(scene);
