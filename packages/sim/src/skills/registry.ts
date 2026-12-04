@@ -1,0 +1,33 @@
+import type { ActiveEffect } from '../types.ts';
+import { moonLeapEffect, moonLeapSkill } from './moon-leap.ts';
+import { plowEffect, plowSkill } from './plow.ts';
+import type { EffectKind, EffectModule, SkillModule } from './skill-module.ts';
+import type { SkillId, SkillSpec } from './skill-spec.ts';
+import { stoneGazeSkill } from './stone-gaze.ts';
+import { stormWindEffect, stormWindSkill } from './storm-wind.ts';
+
+const SKILLS: { readonly [K in SkillId]: SkillModule<K> } = {
+  plow: plowSkill,
+  stoneGaze: stoneGazeSkill,
+  moonLeap: moonLeapSkill,
+  stormWind: stormWindSkill,
+};
+
+const EFFECTS: { readonly [K in EffectKind]: EffectModule<K> } = {
+  plow: plowEffect,
+  stormWind: stormWindEffect,
+  moonLeap: moonLeapEffect,
+};
+
+// The maps are keyed so each module only ever receives its own spec / effect variant; TypeScript
+// can't correlate a union key with its union value, hence the widening casts below.
+
+/** The module implementing `spec`. */
+export function skillModuleOf(spec: SkillSpec): SkillModule<SkillId> {
+  return SKILLS[spec.id] as unknown as SkillModule<SkillId>;
+}
+
+/** The module describing how `effect` acts. */
+export function effectModuleOf(effect: ActiveEffect): EffectModule<EffectKind> {
+  return EFFECTS[effect.kind] as unknown as EffectModule<EffectKind>;
+}

@@ -1,10 +1,11 @@
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
+import { CHARACTERS, isCharacterId } from '@zodiac/sim';
 import { PNG } from 'pngjs';
 
 import { lintSheet } from './lint-sheet.ts';
-import { parseArtSpec, parseCharacters } from './spec.ts';
+import { parseArtSpec, parseCharacters, type CharacterArt } from './spec.ts';
 
 export type AssetPaths = {
   specFile: string;
@@ -23,13 +24,28 @@ const ids = (dir: string, ext: string): string[] =>
         .sort()
     : [];
 
+/** Checks characters.json against the sim roster: same animals, same size stat. */
+export function lintCharacterSizes(characters: readonly CharacterArt[]): string[] {
+  const problems: string[] = [];
+  for (const { id, size } of characters) {
+    if (!isCharacterId(id)) {
+      problems.push(`${id}: in characters.json but not in the sim roster (packages/sim)`);
+    } else if (CHARACTERS[id].stats.size !== size) {
+      problems.push(
+        `${id}: characters.json size ${size} ≠ sim size ${CHARACTERS[id].stats.size} (the hitbox guide would be wrong)`,
+      );
+    }
+  }
+  return problems;
+}
+
 /** Lints every character export. Returns problems as "<id>: message". */
 export function lintAssets(paths: AssetPaths): string[] {
   const spec = parseArtSpec(JSON.parse(readFileSync(paths.specFile, 'utf8')));
   const characters = parseCharacters(JSON.parse(readFileSync(paths.charactersFile, 'utf8')));
   const sources = ids(paths.sourceDir, '.aseprite');
   const exports = ids(paths.exportDir, '.json');
-  const problems: string[] = [];
+  const problems: string[] = [...lintCharacterSizes(characters)];
 
   for (const id of sources) {
     if (!exports.includes(id))

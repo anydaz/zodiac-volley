@@ -10,6 +10,8 @@ export type ArtSpec = {
 
 export type CharacterArt = {
   id: string;
+  /** Size stat: must match the sim roster, or the hitbox guide drawn for the art is wrong. */
+  size: number;
   palette: Record<string, string[]>;
 };
 
@@ -57,8 +59,13 @@ export function parseCharacters(data: unknown): CharacterArt[] {
     throw new Error('characters.json: missing characters array');
   }
   return data.characters.map((c: unknown, i): CharacterArt => {
-    if (!isRecord(c) || typeof c.id !== 'string' || !isRecord(c.palette)) {
-      throw new Error(`characters.json: characters[${i}] needs id and palette`);
+    if (
+      !isRecord(c) ||
+      typeof c.id !== 'string' ||
+      typeof c.size !== 'number' ||
+      !isRecord(c.palette)
+    ) {
+      throw new Error(`characters.json: characters[${i}] needs id, size and palette`);
     }
     const palette: Record<string, string[]> = {};
     for (const [slot, ramp] of Object.entries(c.palette)) {
@@ -67,6 +74,6 @@ export function parseCharacters(data: unknown): CharacterArt[] {
       }
       palette[slot] = ramp;
     }
-    return { id: c.id, palette };
+    return { id: c.id, size: c.size, palette };
   });
 }

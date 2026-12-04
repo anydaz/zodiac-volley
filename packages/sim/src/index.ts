@@ -1,4 +1,19 @@
 export {
+  CHARACTER_IDS,
+  CHARACTERS,
+  isCharacterId,
+  type CharacterDef,
+  type CharacterId,
+  type CharacterStats,
+} from './characters/roster.ts';
+export {
+  hitboxCentreAboveFeet,
+  hitboxRadius,
+  physicsOf,
+  type CharacterPhysics,
+} from './characters/stats.ts';
+export * as constants from './constants.ts';
+export {
   Button,
   BUTTONS,
   horizontalOf,
@@ -8,6 +23,7 @@ export {
   NO_INPUT,
   type InputFrame,
 } from './input.ts';
+export { createMatch } from './match.ts';
 export { clamp, len, moveToward, sign, type Sign } from './math.ts';
 export {
   nextChance,
@@ -18,11 +34,12 @@ export {
   seedRng,
   type RngOwner,
 } from './rng.ts';
+export { cooldownFramesOf, skillOf } from './skills/activation.ts';
+export type { SkillId, SkillSpec } from './skills/skill-spec.ts';
 export { FRAMES_PER_SECOND, secToFrames } from './time.ts';
 export type {
   ActiveEffect,
   BallState,
-  CharacterId,
   Direction,
   DiveState,
   FrameInputs,

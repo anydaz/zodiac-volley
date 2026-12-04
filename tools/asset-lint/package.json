@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json"
   },
   "dependencies": {
+    "@zodiac/sim": "workspace:*",
     "pngjs": "^7.0.0"
   },
   "devDependencies": {

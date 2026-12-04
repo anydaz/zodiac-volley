@@ -1,3 +1,4 @@
+import type { CharacterId } from './characters/roster.ts';
 import type { InputFrame } from './input.ts';
 
 // Everything here must stay plain data: numbers, strings, booleans, null, arrays and object
@@ -13,9 +14,6 @@ export type Direction = -1 | 1;
 
 /** One value per side, indexed by `Side`. */
 export type PerSide<T> = readonly [T, T];
-
-/** Playable animals. The roster data table (P1.6) will own this list. */
-export type CharacterId = 'ox' | 'snake' | 'rabbit' | 'dragon';
 
 /** Fixed for the whole match; agreed by both clients before frame 0. */
 export type MatchConfig = {
@@ -54,8 +52,6 @@ export type PlayerState = {
   castFrames: number;
   /** Petrified by Stone Gaze for this many frames; 0 = free. */
   stoneFrames: number;
-  /** In a Moon Leap: lower gravity until landing. */
-  isMoonLeaping: boolean;
   /** Last frame's held buttons, for deriving "just pressed" (P1.5). */
   prevInput: InputFrame;
 };
@@ -81,6 +77,7 @@ export type NetState = {
  */
 export type ActiveEffect =
   | {
+      /** Ox: the net slides toward the owner, shrinking their court. */
       kind: 'plow';
       readonly owner: Side;
       framesLeft: number;
@@ -90,13 +87,19 @@ export type ActiveEffect =
       readonly slideSpeed: number;
     }
   | {
-      kind: 'wind';
+      /** Dragon: a gale pushes the ball toward the opponent. */
+      kind: 'stormWind';
       readonly owner: Side;
       framesLeft: number;
-      /** Blows toward the opponent. */
       readonly dir: Direction;
-      /** Added to the ball's vx every frame, px per frame². */
+      /** Added to the ball's vx every live frame, px per frame². */
       readonly accel: number;
+    }
+  | {
+      /** Rabbit: lower gravity for the owner until they land. */
+      kind: 'moonLeap';
+      readonly owner: Side;
+      readonly gravityScale: number;
     };
 
 /** Match flow. Menus, character select and pause live in the client, not the sim. */

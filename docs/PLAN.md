@@ -56,8 +56,8 @@ Goal: a repeatable Aseprite → game pipeline, an inspector to check sprites aga
 and final art for Ox, Snake, Rabbit, Dragon.
 
 Dependencies: A1–A3 need no code. A4–A7 need P0.1–P0.4 (repo + `client` package).
-Until `packages/sim` exists (Phase 1), hitbox sizes come from a temporary constants file copied
-from the prototype; switch to importing from `sim` once P1 lands.
+Hitbox sizes come from `@zodiac/sim` (`hitboxRadius`, `hitboxCentreAboveFeet`); the asset lint
+checks that `characters.json` sizes match the sim roster.
 
 - [x] **A1 (S)** Art spec, written to `docs/guidelines/art.md` (machine-readable: `tools/aseprite/spec.json`, `characters.json`):
   - Frame 64×64 art px, rendered at **2×** (1 art px = 2 world px → 128 world px per frame).
@@ -106,7 +106,7 @@ Goal: all game rules from the prototype run as a pure function with byte-identic
 - [x] **P1.3 (S)** Deterministic math helpers: `len(dx,dy)` via `Math.sqrt`, clamp, sign. No trig in the sim. _`src/math.ts`: `len`, `clamp` (min wins when inverted, like the prototype), `sign` (never -0/NaN, so hashes stay stable), `moveToward` (net slide). The prototype's only trig is in visuals, so no lookup tables yet._
 - [ ] **P1.4 (M)** Port physics: player movement, jump, dive, spike, ball, walls, net (incl. moving net), scoring, serve/point/over phases — all counted in frames.
 - [x] **P1.5 (S)** Edge-triggered inputs: derive "pressed" from `prevInput` stored in state, never from the client. _`justPressed(input, prevInput, button)` and `horizontalOf` in `src/input.ts`. A tap shorter than one frame can't be represented; the client keeps a pressed key held for at least one frame (P2)._
-- [ ] **P1.6 (M)** Character data table (`characters.ts`) and skill registry: each skill is a module with `activate`, `tick`, and optional hooks (`onBallStep`, `onPlayerStep`). Port Ox, Snake, Rabbit, Dragon.
+- [x] **P1.6 (M)** Character data table (`characters.ts`) and skill registry: each skill is a module with `activate`, `tick`, and optional hooks (`onBallStep`, `onPlayerStep`). Port Ox, Snake, Rabbit, Dragon. _`characters/roster.ts` (gameplay numbers only; names, text and colours stay in the client) and `stats.ts`. Each skill in `skills/` is a `SkillModule` (`canActivate`, `fire`); lasting effects (`plow`, `stormWind`, `moonLeap`) are data in `state.effects` with an `EffectModule` (net pull, ball accel, owner gravity, countdown timing). The client's temporary hitbox file is gone (uses `@zodiac/sim`), and the asset lint checks `characters.json` sizes against the roster._
 - [ ] **P1.7 (S)** Sim emits `SimEvent[]` per step (`hit`, `spike`, `skillCast`, `point`, `matchOver`…) for audio/VFX. No side effects.
 - [ ] **P1.8 (S)** `cloneState`, `hashState` (FNV-1a over a canonical number walk).
 - [ ] **P1.9 (M)** Tests: unit tests per mechanic; **replay test** (recorded input log → expected final hash), run 1,000 random-input matches twice and assert equal hashes.

@@ -1,3 +1,4 @@
+import { hitboxCentreAboveFeet, hitboxRadius } from '@zodiac/sim';
 import { Container, Graphics, Text, type Application } from 'pixi.js';
 
 import { ANIMATION_NAMES, type AnimationName } from '../assets/animations';
@@ -5,7 +6,6 @@ import { loadCharacter } from '../assets/load-character';
 import type { CharacterId } from '../assets/manifest';
 import { LOGICAL_WIDTH_PX } from '../lib/letterbox';
 import { createCharacterView, type CharacterView, type Facing } from './create-character-view';
-import { hitboxCentreAboveFeetPx, hitboxRadiusPx } from './temp-hitbox';
 
 // Temporary scene (PLAN A3) until the real renderer (P2.3) and the Sprite Lab (A5):
 // shows the exported sprites on the court at game scale, with their hitboxes.
@@ -51,7 +51,7 @@ export async function createSpriteShowcase(app: Application): Promise<SpriteShow
     hitboxes.clear();
     PLACEMENTS.forEach((p) => {
       hitboxes
-        .circle(p.xPx, GROUND_Y_PX - hitboxCentreAboveFeetPx(p.id, isDiving), hitboxRadiusPx(p.id))
+        .circle(p.xPx, GROUND_Y_PX - hitboxCentreAboveFeet(p.id, isDiving), hitboxRadius(p.id))
         .stroke({ color: '#ff00ff', width: 2, alpha: 0.8 });
     });
   };

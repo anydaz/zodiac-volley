@@ -1,3 +1,4 @@
+import { hitboxCentreAboveFeet, hitboxRadius } from '@zodiac/sim';
 import { Application, Container, Graphics, Text, TextureStyle, type FrameObject } from 'pixi.js';
 
 import { SPRITE_FRAME_PX, SPRITE_SCALE, type AnimationName } from '../../assets/animations';
@@ -8,7 +9,6 @@ import {
   type CharacterView,
   type Facing,
 } from '../../render/create-character-view';
-import { hitboxCentreAboveFeetPx, hitboxRadiusPx } from '../../render/temp-hitbox';
 
 export type LabBackground = 'court' | 'dark' | 'light' | 'checker';
 
@@ -153,8 +153,8 @@ export async function createSpriteLab(
         overlay
           .circle(
             feetX,
-            feetY - hitboxCentreAboveFeetPx(o.character, isDiving) * o.zoom,
-            hitboxRadiusPx(o.character) * o.zoom,
+            feetY - hitboxCentreAboveFeet(o.character, isDiving) * o.zoom,
+            hitboxRadius(o.character) * o.zoom,
           )
           .stroke({ color: '#ff00ff', width: 1.5, alpha: 0.9 })
           .moveTo(x, feetY + 0.5)

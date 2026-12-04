@@ -13,7 +13,11 @@ const spec: ArtSpec = {
   guideColor: '#ff00ff',
 };
 
-const character: CharacterArt = { id: 'ox', palette: { body: ['#b39072', '#8a5a3c', '#68443c'] } };
+const character: CharacterArt = {
+  id: 'ox',
+  size: 5,
+  palette: { body: ['#b39072', '#8a5a3c', '#68443c'] },
+};
 
 /** Two 4×4 frames side by side, transparent, with optional painted pixels. */
 function image(
