@@ -143,7 +143,7 @@ Goal: the new client plays exactly like the prototype, locally (1P vs CPU, 2P on
 
 Goal: tune rollback without a server, using a simulated network.
 
-- [ ] **P3.1 (M)** Input buffer per player; local input delay (default 2 frames, configurable).
+- [x] **P3.1 (M)** Input buffer per player; local input delay (default 2 frames, configurable). _`input-buffer.ts`: inputs by frame, out of order allowed; `confirmedThrough` is the last frame with no gaps before it; `predict` repeats the last confirmed input. Duplicates are accepted, conflicting values keep the first, frames more than 255 past the confirmed one are refused. `createLocalInputBuffer(delayFrames)` plays the first `delayFrames` frames with nothing held and schedules each press `delayFrames` ahead (`NetConfig.inputDelayFrames`, default 2)._
 - [ ] **P3.2 (M)** Prediction (repeat last confirmed input) + rollback: on late/corrected remote input, restore snapshot at that frame and re-simulate to present. Snapshot ring buffer (e.g. 16 frames).
 - [ ] **P3.3 (S)** Max rollback window (8 frames); if exceeded, stall instead of rolling further.
 - [ ] **P3.4 (M)** Time sync: exchange frame advantage; the client that is ahead slows down slightly (skip a frame every N) to keep both within ±1 frame.
