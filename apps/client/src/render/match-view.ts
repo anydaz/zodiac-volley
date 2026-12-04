@@ -12,8 +12,10 @@ import { createVfx } from './vfx';
 const MOON_TRAIL_EVERY_FRAMES = 3;
 
 export type MatchView = {
-  /** After each simulated frame, with that frame's events: trails, particles, shake. */
-  afterStep: (state: SimState, events: readonly SimEvent[]) => void;
+  /** Effects for one sim event, already de-duplicated by the presenter (P2.4). */
+  showEvent: (event: SimEvent, state: SimState) => void;
+  /** After each simulated frame: trails, particles, popups and shake age. */
+  afterStep: (state: SimState) => void;
   /** Every animation frame: puts everything where the latest state says. Read-only. */
   draw: (state: SimState) => void;
   destroy: () => void;
@@ -28,8 +30,8 @@ export function createMatchView(scene: Scene, initial: SimState, text: MatchText
   const hud = createHudView(layers.hud, initial, text);
 
   return {
-    afterStep: (state, events) => {
-      for (const event of events) showEventVisuals(event, state, vfx, text);
+    showEvent: (event, state) => showEventVisuals(event, state, vfx, text),
+    afterStep: (state) => {
       ball.afterStep(state.ball, state.phase.kind === 'serve');
       if (state.frame % MOON_TRAIL_EVERY_FRAMES === 0) {
         for (const effect of state.effects) {

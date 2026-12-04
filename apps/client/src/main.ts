@@ -6,6 +6,7 @@ import { createKeyboard } from './input/keyboard';
 import { connectedGamepads, createLocalInput } from './input/local-input';
 import { startGameLoop } from './loop/game-loop';
 import { cpuInputSource, createOfflineMatch } from './loop/offline-match';
+import { createPresenter } from './loop/presenter';
 import { createRenderer } from './render/create-renderer';
 import type { MatchText } from './render/match-text';
 import { createMatchView } from './render/match-view';
@@ -36,13 +37,15 @@ const match = createOfflineMatch(
 );
 const text: MatchText = matchText(true);
 const view = createMatchView(scene, match.state, text);
+const presenter = createPresenter([view.showEvent]);
 
 startGameLoop({
   tick: () => {
     scene.advance();
     input.poll();
     const events = match.step();
-    view.afterStep(match.state, events);
+    presenter.present(events, match.state);
+    view.afterStep(match.state);
   },
   render: () => {
     view.draw(match.state);
