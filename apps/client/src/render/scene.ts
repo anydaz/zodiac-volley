@@ -1,0 +1,43 @@
+import type { Container } from 'pixi.js';
+
+import { createAnimalArt, type AnimalArt } from './animal-art';
+import { createCourtView, type CourtView } from './court-view';
+import { createLayers, type Layers } from './layers';
+
+/** What stays on screen across menus and matches: the layers, the court, shared drawings. */
+export type Scene = {
+  readonly layers: Layers;
+  readonly court: CourtView;
+  readonly art: AnimalArt;
+  /** Visual ticks so far: 60 per second, also on menus and while paused. */
+  readonly tick: number;
+  /** One visual tick: clouds, waves and pulses move on. */
+  advance: () => void;
+  destroy: () => void;
+};
+
+export function createScene(stage: Container): Scene {
+  const layers = createLayers();
+  const court = createCourtView();
+  const art = createAnimalArt();
+  layers.court.addChild(court.root);
+  stage.addChild(layers.root);
+  let tick = 0;
+
+  return {
+    layers,
+    court,
+    art,
+    get tick() {
+      return tick;
+    },
+    advance: () => {
+      tick += 1;
+      court.tick(tick);
+    },
+    destroy: () => {
+      layers.root.destroy({ children: true });
+      art.destroy();
+    },
+  };
+}

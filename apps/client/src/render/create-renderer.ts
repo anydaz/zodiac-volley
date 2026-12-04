@@ -1,4 +1,4 @@
-import { Application, Graphics, TextureStyle } from 'pixi.js';
+import { Application, TextureStyle } from 'pixi.js';
 
 import { fitLetterbox, LOGICAL_HEIGHT_PX, LOGICAL_WIDTH_PX } from '../lib/letterbox';
 
@@ -8,8 +8,6 @@ export type Renderer = {
   render: () => void;
   destroy: () => void;
 };
-
-const GROUND_Y_PX = 440;
 
 /** Creates the Pixi app at the logical resolution and keeps it letterboxed to the window. */
 export async function createRenderer(host: HTMLElement): Promise<Renderer> {
@@ -21,7 +19,8 @@ export async function createRenderer(host: HTMLElement): Promise<Renderer> {
     width: LOGICAL_WIDTH_PX,
     height: LOGICAL_HEIGHT_PX,
     background: '#7cc8f0',
-    antialias: false,
+    // Smooth edges for the vector placeholders; sprite textures stay crisp (nearest above).
+    antialias: true,
     resolution: Math.min(window.devicePixelRatio, 2),
     autoDensity: true,
     // The game loop renders after each batch of fixed ticks; Pixi's own ticker would render
@@ -29,12 +28,6 @@ export async function createRenderer(host: HTMLElement): Promise<Renderer> {
     autoStart: false,
   });
   host.appendChild(app.canvas);
-
-  // Placeholder court until the real renderer (P2.3).
-  const sand = new Graphics()
-    .rect(0, GROUND_Y_PX, LOGICAL_WIDTH_PX, LOGICAL_HEIGHT_PX - GROUND_Y_PX)
-    .fill('#e8cf8f');
-  app.stage.addChild(sand);
 
   const fit = (): void => {
     const box = fitLetterbox(window.innerWidth, window.innerHeight);

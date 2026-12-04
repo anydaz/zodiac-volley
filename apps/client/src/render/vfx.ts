@@ -1,0 +1,250 @@
+import { constants, hitboxRadius, type Side, type SimState } from '@zodiac/sim';
+import { Graphics, type Container, type Text } from 'pixi.js';
+
+import { createLabel, setLabel } from './label';
+import type { Layers } from './layers';
+
+const { GROUND_Y, WORLD_WIDTH } = constants;
+
+// Pool sizes: the most of each the prototype ever shows at once, with headroom.
+const PARTICLE_POOL_SIZE = 160;
+const POPUP_POOL_SIZE = 8;
+const WIND_LINE_COUNT = 26;
+
+/** Particles shrink and fade over this many frames (prototype). */
+const PARTICLE_FADE_FRAMES = 22;
+/** Per-frame drag on particle velocity. */
+const PARTICLE_DRAG = 0.92;
+const POPUP_FRAMES = 70;
+const POPUP_FADE_FRAMES = 20;
+const POPUP_RISE_PX = 0.5;
+const BEAM_FRAMES = 16;
+
+type Particle = {
+  view: Graphics;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+};
+
+type Popup = { view: Text; y: number; life: number };
+
+type Beam = { owner: Side; life: number };
+
+type WindLine = { x: number; y: number; length: number; speed: number };
+
+export type Vfx = {
+  /** Spike impact: sparks flying out from the ball. */
+  sparks: (x: number, y: number) => void;
+  /** Ox stomp: dust kicked up along the sand. */
+  dust: (x: number) => void;
+  /** One sparkle drifting down behind a Moon Leap. */
+  moonTrail: (x: number, y: number) => void;
+  /** Text rising over a player. */
+  popup: (x: number, y: number, text: string, color: string) => void;
+  /** Stone Gaze glare from `owner` to the opponent. */
+  beam: (owner: Side) => void;
+  /** Screen shake; a bigger hit replaces a smaller one. */
+  shake: (amountPx: number) => void;
+  /** Removes particles, popups and beams (the court resets between rallies). */
+  clear: () => void;
+  /** Once per simulated frame: particles, popups, beams and shake age. */
+  afterStep: (state: SimState) => void;
+  draw: (state: SimState) => void;
+  destroy: () => void;
+};
+
+export function createVfx(layers: Layers): Vfx {
+  const particles: Particle[] = Array.from({ length: PARTICLE_POOL_SIZE }, () => {
+    const view = new Graphics().circle(0, 0, 1).fill('#ffffff');
+    view.visible = false;
+    layers.particles.addChild(view);
+    return { view, x: 0, y: 0, vx: 0, vy: 0, life: 0 };
+  });
+  const popups: Popup[] = Array.from({ length: POPUP_POOL_SIZE }, () => {
+    const view = createLabel(18, '#ffe14d');
+    view.visible = false;
+    layers.popups.addChild(view);
+    return { view, y: 0, life: 0 };
+  });
+  const beams: Beam[] = [];
+  const beamView = new Graphics();
+  layers.beams.addChild(beamView);
+  const windLines: WindLine[] = Array.from({ length: WIND_LINE_COUNT }, () => ({
+    x: Math.random() * WORLD_WIDTH,
+    y: 20 + Math.random() * 400,
+    length: 30 + Math.random() * 60,
+    speed: 8 + Math.random() * 8,
+  }));
+  const windView = new Graphics();
+  layers.weather.addChild(windView);
+  let shakePx = 0;
+
+  const spawn = (x: number, y: number, vx: number, vy: number, life: number, color: string) => {
+    // Reuse the oldest-dying slot when the pool is full.
+    let slot = particles[0];
+    for (const p of particles) {
+      if (p.life <= 0) {
+        slot = p;
+        break;
+      }
+      if (slot && p.life < slot.life) slot = p;
+    }
+    if (!slot) return;
+    Object.assign(slot, { x, y, vx, vy, life });
+    slot.view.tint = color;
+    slot.view.visible = true;
+  };
+
+  const stormWindOf = (state: SimState) => {
+    for (let i = state.effects.length - 1; i >= 0; i--) {
+      const effect = state.effects[i];
+      if (effect?.kind === 'stormWind') return effect;
+    }
+    return null;
+  };
+
+  return {
+    sparks: (x, y) => {
+      for (let i = 0; i < 14; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const speed = 2 + Math.random() * 4;
+        spawn(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, 22, '#fff078');
+      }
+    },
+    dust: (x) => {
+      for (let i = 0; i < 20; i++) {
+        const vx = (Math.random() - 0.5) * 6;
+        spawn(x + (Math.random() - 0.5) * 60, GROUND_Y, vx, -Math.random() * 5, 30, '#d2aa64');
+      }
+    },
+    moonTrail: (x, y) => spawn(x, y, 0, 0.5, 25, '#fffac8'),
+    popup: (x, y, text, color) => {
+      const slot = popups.find((p) => p.life <= 0) ?? popups[0];
+      if (!slot) return;
+      setLabel(slot.view, text);
+      slot.view.style.fill = color;
+      slot.view.x = x;
+      slot.y = y;
+      slot.life = POPUP_FRAMES;
+      slot.view.visible = true;
+    },
+    beam: (owner) => {
+      beams.push({ owner, life: BEAM_FRAMES });
+    },
+    shake: (amountPx) => {
+      shakePx = Math.max(shakePx, amountPx);
+    },
+    clear: () => {
+      for (const p of [...particles, ...popups]) {
+        p.life = 0;
+        p.view.visible = false;
+      }
+      beams.length = 0;
+    },
+    afterStep: (state) => {
+      for (const p of particles) {
+        if (p.life <= 0) continue;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.vx *= PARTICLE_DRAG;
+        p.vy *= PARTICLE_DRAG;
+        p.life -= 1;
+        if (p.life <= 0) p.view.visible = false;
+      }
+      for (const p of popups) {
+        if (p.life <= 0) continue;
+        p.life -= 1;
+        p.y -= POPUP_RISE_PX;
+        if (p.life <= 0) p.view.visible = false;
+      }
+      for (const beam of beams) beam.life -= 1;
+      for (let i = beams.length - 1; i >= 0; i--) {
+        if ((beams[i]?.life ?? 0) <= 0) beams.splice(i, 1);
+      }
+      const wind = stormWindOf(state);
+      if (wind) {
+        for (const line of windLines) {
+          line.x += line.speed * wind.dir;
+          if (line.x > WORLD_WIDTH + 80) line.x = -80;
+          if (line.x < -80) line.x = WORLD_WIDTH + 80;
+        }
+      }
+      if (shakePx > 0) shakePx -= 1;
+    },
+    draw: (state) => {
+      for (const p of particles) {
+        if (p.life <= 0) continue;
+        p.view.position.set(p.x, p.y);
+        p.view.scale.set((3 * p.life) / PARTICLE_FADE_FRAMES + 1);
+        p.view.alpha = Math.min(1, p.life / PARTICLE_FADE_FRAMES);
+      }
+      for (const p of popups) {
+        if (p.life <= 0) continue;
+        p.view.y = p.y;
+        p.view.alpha = Math.min(1, p.life / POPUP_FADE_FRAMES);
+      }
+
+      beamView.clear();
+      for (const beam of beams) {
+        const a = beam.life / BEAM_FRAMES;
+        const p = state.players[beam.owner];
+        const q = state.players[beam.owner === 0 ? 1 : 0];
+        const pr = hitboxRadius(p.character);
+        const qr = hitboxRadius(q.character);
+        const x1 = p.x + (beam.owner === 0 ? 1 : -1) * pr * 0.3;
+        const y1 = p.y - pr * 1.7;
+        const x2 = q.x;
+        const y2 = q.y - qr;
+        beamView
+          .moveTo(x1, y1)
+          .lineTo(x2, y2)
+          .stroke({ color: '#be78ff', alpha: 0.55 * a, width: 16 * a + 4, cap: 'round' })
+          .moveTo(x1, y1)
+          .lineTo(x2, y2)
+          .stroke({ color: '#ffe96b', alpha: a, width: 3, cap: 'round' })
+          .circle(x2, y2, qr * (1.6 - a * 0.6))
+          .fill({ color: '#c88cff', alpha: 0.35 * a });
+      }
+
+      windView.clear();
+      const wind = stormWindOf(state);
+      if (wind) {
+        for (const line of windLines) {
+          windView
+            .moveTo(line.x, line.y)
+            .quadraticCurveTo(
+              line.x - (wind.dir * line.length) / 2,
+              line.y - 4,
+              line.x - wind.dir * line.length,
+              line.y,
+            );
+        }
+        windView.stroke({
+          color: '#468cc8',
+          alpha: Math.min(1, wind.framesLeft / 30) * 0.55,
+          width: 3,
+          cap: 'round',
+        });
+      }
+
+      // Shake is visual-only randomness (frontend.md → Golden rules).
+      layers.world.position.set(
+        shakePx > 0 ? (Math.random() - 0.5) * shakePx : 0,
+        shakePx > 0 ? (Math.random() - 0.5) * shakePx : 0,
+      );
+    },
+    destroy: () => {
+      layers.world.position.set(0, 0);
+      const owned: Container[] = [
+        ...particles.map((p) => p.view),
+        ...popups.map((p) => p.view),
+        beamView,
+        windView,
+      ];
+      for (const view of owned) view.destroy();
+    },
+  };
+}
