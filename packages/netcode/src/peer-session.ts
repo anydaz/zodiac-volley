@@ -1,15 +1,26 @@
-import type { InputFrame, MatchConfig, Side, SimEvent, SimState } from '@zodiac/sim';
+import {
+  hashState,
+  type InputFrame,
+  type MatchConfig,
+  type Side,
+  type SimEvent,
+  type SimState,
+} from '@zodiac/sim';
 
+import { createDesyncDetector, type DesyncReport } from './desync.ts';
 import { DEFAULT_NET_CONFIG, type NetConfig } from './net-config.ts';
 import { createRollbackSim, type AdvanceResult, type RollbackSim } from './rollback.ts';
 import { createTimeSync, type TimeSync } from './time-sync.ts';
-import type { InputMessage, Transport } from './transport.ts';
+import type { DesyncMessage, InputMessage, NetMessage, Transport } from './transport.ts';
 
 /**
  * Most inputs one message carries. Unacknowledged inputs can't outgrow the rollback window plus
  * input delay and a round trip, so this only bites after a long outage; the oldest go first.
  */
 export const MAX_INPUTS_PER_MESSAGE = 64;
+
+/** Ticks a desynced peer keeps sending its snapshot, in case some copies are lost. */
+export const DESYNC_RESEND_TICKS = 30;
 
 /** Weight of each new round-trip sample: lower = steadier ping, slower to react. */
 const RTT_SMOOTHING = 0.125;
@@ -23,7 +34,9 @@ export type TickOutcome =
   /** Held still on purpose: we run ahead of the remote, so it can catch up (P3.4). */
   | 'skipped'
   /** `poll`: exchanged messages only. */
-  | 'idle';
+  | 'idle'
+  /** The peers' states differ (P3.5): the match can't go on. See `PeerSession.desync`. */
+  | 'desynced';
 
 export type TickResult = {
   /** Events of every frame simulated this tick, re-simulated ones included (see `AdvanceResult`). */
@@ -55,6 +68,13 @@ export type PeerSession = {
   readonly timeSync: TimeSync;
   /** Smoothed round-trip time in frames; 0 until the first echo returns. */
   readonly rttFrames: number;
+  /** Newest checkpoint frame whose hash both peers agreed on; -1 before any. */
+  readonly verifiedFrame: number;
+  /**
+   * Set once the peers' hashes differ: the session stops stepping and the caller should end the
+   * match and log the report. Its `remoteSnapshot` fills in when the remote's copy arrives.
+   */
+  readonly desync: DesyncReport | null;
 };
 
 const tickResult = (
@@ -79,6 +99,12 @@ export function createPeerSession({
   let newestRemoteTickReceivedAt = 0;
   let rttFrames = 0;
   let hasRtt = false;
+  const detector = createDesyncDetector();
+  let nextCheckpointFrame = net.hashIntervalFrames;
+  let desync: DesyncReport | null = null;
+  let desyncSendsLeft = DESYNC_RESEND_TICKS;
+  // A remote snapshot that arrived before we noticed the mismatch ourselves.
+  let earlyRemoteSnapshot: DesyncMessage | null = null;
 
   const onInput = (message: InputMessage): void => {
     remoteAckFrame = Math.max(remoteAckFrame, message.ackFrame);
@@ -93,6 +119,7 @@ export function createPeerSession({
         hasRtt = true;
       }
     }
+    if (message.checkpoint !== null) detector.addRemote(message.checkpoint);
     // Only the newest message tells where the remote is now; a late one would drag it back.
     if (message.tick > newestRemoteTick) {
       newestRemoteTick = message.tick;
@@ -101,8 +128,63 @@ export function createPeerSession({
     }
   };
 
+  const onDesync = (message: DesyncMessage): void => {
+    if (desync === null) earlyRemoteSnapshot = message;
+    else if (message.frame === desync.frame) desync.remoteSnapshot = message.snapshot;
+  };
+
   const receive = (): void => {
-    for (const message of transport.receive()) onInput(message);
+    for (const message of transport.receive()) handle(message);
+  };
+
+  const handle = (message: NetMessage): void => {
+    switch (message.type) {
+      case 'input':
+        return onInput(message);
+      case 'desync':
+        return onDesync(message);
+      default: {
+        const unknown: never = message;
+        throw new Error(`Unknown message: ${JSON.stringify(unknown)}`);
+      }
+    }
+  };
+
+  // Hashes every checkpoint frame whose inputs are all confirmed, then compares with the remote.
+  const checkStates = (): void => {
+    while (
+      sim.confirmedFrame >= nextCheckpointFrame - 1 &&
+      sim.state.frame >= nextCheckpointFrame
+    ) {
+      const snapshot = sim.stateAt(nextCheckpointFrame);
+      detector.addLocal({ frame: nextCheckpointFrame, hash: hashState(snapshot) }, snapshot);
+      nextCheckpointFrame += net.hashIntervalFrames;
+    }
+    const mismatch = detector.mismatch;
+    if (mismatch === null || desync !== null) return;
+    const logs = [sim.local.confirmedLog(), sim.remote.confirmedLog()] as const;
+    desync = {
+      frame: mismatch.local.frame,
+      localHash: mismatch.local.hash,
+      remoteHash: mismatch.remote.hash,
+      localSnapshot: mismatch.snapshot,
+      remoteSnapshot:
+        earlyRemoteSnapshot?.frame === mismatch.local.frame ? earlyRemoteSnapshot.snapshot : null,
+      inputLog: localSide === 0 ? [logs[0], logs[1]] : [logs[1], logs[0]],
+    };
+  };
+
+  const sendDesync = (report: DesyncReport): void => {
+    if (desyncSendsLeft <= 0) return;
+    desyncSendsLeft -= 1;
+    transport.send({ type: 'desync', frame: report.frame, snapshot: report.localSnapshot });
+  };
+
+  const desynced = (report: DesyncReport): TickResult => {
+    receive();
+    sendDesync(report);
+    tickCount += 1;
+    return { events: [], rollbackFrames: 0, outcome: 'desynced' };
   };
 
   const send = (): void => {
@@ -124,12 +206,25 @@ export function createPeerSession({
       tick: tickCount,
       echoTick: newestRemoteTick,
       echoHeldTicks: newestRemoteTick < 0 ? 0 : tickCount - newestRemoteTickReceivedAt,
+      checkpoint: detector.latestLocal,
     });
     tickCount += 1;
   };
 
+  const finish = (result: TickResult): TickResult => {
+    checkStates();
+    if (desync === null) {
+      send();
+      return result;
+    }
+    sendDesync(desync);
+    tickCount += 1;
+    return { ...result, outcome: 'desynced' };
+  };
+
   return {
     tick: (localInput) => {
+      if (desync !== null) return desynced(desync);
       receive();
       let result: TickResult;
       if (timeSync.shouldSkip(tickCount)) {
@@ -138,14 +233,12 @@ export function createPeerSession({
         const advanced = sim.advance(localInput);
         result = tickResult(advanced, advanced.isStalled ? 'stalled' : 'advanced');
       }
-      send();
-      return result;
+      return finish(result);
     },
     poll: () => {
+      if (desync !== null) return desynced(desync);
       receive();
-      const result = tickResult(sim.rollback(), 'idle');
-      send();
-      return result;
+      return finish(tickResult(sim.rollback(), 'idle'));
     },
     get state() {
       return sim.state;
@@ -154,6 +247,12 @@ export function createPeerSession({
     timeSync,
     get rttFrames() {
       return rttFrames;
+    },
+    get verifiedFrame() {
+      return detector.verifiedFrame;
+    },
+    get desync() {
+      return desync;
     },
   };
 }

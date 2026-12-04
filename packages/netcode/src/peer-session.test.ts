@@ -1,6 +1,7 @@
 import { hashState, type Side } from '@zodiac/sim';
 import { describe, expect, it } from 'vitest';
 
+import { DEFAULT_NET_CONFIG } from './net-config.ts';
 import { createPeerSession, type PeerSession, type TickOutcome } from './peer-session.ts';
 import { createTestLink, scriptedInput, TEST_CONFIG } from './test-support.ts';
 
@@ -52,6 +53,7 @@ describe('createPeerSession', () => {
       stalled: 0,
       skipped: 0,
       idle: 0,
+      desynced: 0,
     }));
     for (let tick = 0; tick < 900; tick++) {
       sessions.forEach((s, side) => {
@@ -66,5 +68,54 @@ describe('createPeerSession', () => {
     expect(outcomes[1]?.stalled).toBe(0);
     expect(Math.abs(early.state.frame - late.state.frame)).toBeLessThanOrEqual(1);
     expect(Math.abs(early.timeSync.advantageFrames)).toBeLessThanOrEqual(1);
+  });
+
+  it('agrees on state hashes every interval', () => {
+    const { link, sessions } = peers(4);
+    for (let tick = 0; tick < 300; tick++) {
+      sessions.forEach((s, side) => s.tick(scriptedInput(side as Side, s.state.frame)));
+      link.advance();
+    }
+    const interval = DEFAULT_NET_CONFIG.hashIntervalFrames;
+    for (const s of sessions) {
+      expect(s.desync).toBeNull();
+      expect(s.verifiedFrame).toBeGreaterThanOrEqual(300 - 2 * interval);
+      expect(s.verifiedFrame % interval).toBe(0);
+    }
+  });
+
+  it('stops both peers and reports both states when they desync', () => {
+    const link = createTestLink(4);
+    // Same inputs, different seeds: as if one machine's sim had a determinism bug.
+    const configs = [TEST_CONFIG, { ...TEST_CONFIG, seed: TEST_CONFIG.seed + 1 }] as const;
+    const sessions = ([0, 1] as const).map((side) =>
+      createPeerSession({
+        config: configs[side],
+        localSide: side,
+        transport: link.transports[side],
+      }),
+    );
+    const outcomes: string[] = [];
+    for (let tick = 0; tick < 120; tick++) {
+      sessions.forEach((s, side) =>
+        outcomes.push(s.tick(scriptedInput(side as Side, tick)).outcome),
+      );
+      link.advance();
+    }
+    const interval = DEFAULT_NET_CONFIG.hashIntervalFrames;
+    const [a, b] = sessions;
+    expect(outcomes.at(-1)).toBe('desynced');
+    for (const s of sessions) {
+      expect(s.desync?.frame).toBe(interval);
+      expect(s.desync?.remoteSnapshot).not.toBeNull();
+      expect(s.desync?.inputLog[0].length).toBeGreaterThanOrEqual(interval);
+      expect(s.desync?.inputLog[1].length).toBeGreaterThanOrEqual(interval);
+    }
+    expect(a?.desync?.localHash).toBe(b?.desync?.remoteHash);
+    expect(a?.desync?.remoteSnapshot).toEqual(b?.desync?.localSnapshot);
+    // Nothing moves after the desync.
+    const frame = a?.state.frame;
+    a?.tick(0);
+    expect(a?.state.frame).toBe(frame);
   });
 });

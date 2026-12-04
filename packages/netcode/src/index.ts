@@ -1,4 +1,10 @@
 export {
+  createDesyncDetector,
+  type Checkpoint,
+  type DesyncDetector,
+  type DesyncReport,
+} from './desync.ts';
+export {
   createInputBuffer,
   createLocalInputBuffer,
   MAX_INPUT_LEAD_FRAMES,
@@ -9,6 +15,7 @@ export {
 export { DEFAULT_NET_CONFIG, type NetConfig } from './net-config.ts';
 export {
   createPeerSession,
+  DESYNC_RESEND_TICKS,
   MAX_INPUTS_PER_MESSAGE,
   type PeerSession,
   type PeerSessionOptions,
@@ -18,4 +25,4 @@ export {
 export { createRollbackSim, type AdvanceResult, type RollbackSim } from './rollback.ts';
 export { createSnapshotRing, type SnapshotRing } from './snapshot-ring.ts';
 export { createTimeSync, type TimeSync } from './time-sync.ts';
-export type { InputMessage, NetMessage, Transport } from './transport.ts';
+export type { DesyncMessage, InputMessage, NetMessage, Transport } from './transport.ts';

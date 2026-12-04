@@ -54,6 +54,8 @@ export type RollbackSim = {
    * `rollback` or `advance` restores that frame's snapshot and re-simulates to the present.
    */
   addRemoteInput: (frame: number, input: InputFrame) => AddInputResult;
+  /** The present state if `frame` is the present, else its snapshot (throws if overwritten). */
+  stateAt: (frame: number) => SimState;
   /** Re-simulates from the earliest misprediction, if any. */
   rollback: () => AdvanceResult;
   /**
@@ -132,6 +134,7 @@ export function createRollbackSim(
       if (isMispredicted) rollbackFrom = Math.min(rollbackFrom ?? frame, frame);
       return result;
     },
+    stateAt: (frame) => (frame === state.frame ? state : snapshots.load(frame)),
     rollback: () => {
       const events: SimEvent[] = [];
       return { events, rollbackFrames: rollbackInto(events), isStalled: false };

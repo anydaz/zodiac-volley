@@ -1,4 +1,6 @@
-import type { InputFrame } from '@zodiac/sim';
+import type { InputFrame, SimState } from '@zodiac/sim';
+
+import type { Checkpoint } from './desync.ts';
 
 /**
  * Sent by each peer every tick. Unreliable by design: every message repeats all inputs the other
@@ -22,10 +24,24 @@ export type InputMessage = {
   readonly echoTick: number;
   /** Ticks the sender held `echoTick` before sending it back, taken off the round trip. */
   readonly echoHeldTicks: number;
+  /** The sender's newest state hash on a confirmed frame (P3.5); `null` before the first. */
+  readonly checkpoint: Checkpoint | null;
+};
+
+/**
+ * Sent a few times after a peer sees the hashes differ, so the other can log both states.
+ * Only ever sent once the match is already lost to the desync.
+ */
+export type DesyncMessage = {
+  readonly type: 'desync';
+  /** The checkpoint frame that differs. */
+  readonly frame: number;
+  /** The sender's state at `frame`. */
+  readonly snapshot: SimState;
 };
 
 /** Everything peers send each other. */
-export type NetMessage = InputMessage;
+export type NetMessage = InputMessage | DesyncMessage;
 
 /**
  * How a peer session reaches the other peer. `FakeTransport` (tests, P3.6) and the online
