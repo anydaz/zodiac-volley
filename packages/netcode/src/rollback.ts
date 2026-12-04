@@ -29,6 +29,11 @@ export type AdvanceResult = {
   readonly events: SimEvent[];
   /** Frames re-simulated because a remote input arrived that differs from its prediction. */
   readonly rollbackFrames: number;
+  /**
+   * True if `advance` held the present still: stepping it would put the remote's last confirmed
+   * input more than `maxRollbackFrames` behind (P3.3). The local input was not taken.
+   */
+  readonly isStalled: boolean;
 };
 
 /**
@@ -51,7 +56,10 @@ export type RollbackSim = {
   addRemoteInput: (frame: number, input: InputFrame) => AddInputResult;
   /** Re-simulates from the earliest misprediction, if any. */
   rollback: () => AdvanceResult;
-  /** Rolls back if needed, then schedules `localInput` (input delay applies) and steps a frame. */
+  /**
+   * Rolls back if needed, then schedules `localInput` (input delay applies) and steps a frame,
+   * unless that would exceed the rollback window: then it stalls and drops `localInput`.
+   */
   advance: (localInput: InputFrame) => AdvanceResult;
 };
 
@@ -63,6 +71,11 @@ export function createRollbackSim(
   localSide: Side,
   net: NetConfig = DEFAULT_NET_CONFIG,
 ): RollbackSim {
+  if (net.snapshotCount <= net.maxRollbackFrames) {
+    throw new RangeError(
+      `snapshotCount (${net.snapshotCount}) must exceed maxRollbackFrames (${net.maxRollbackFrames})`,
+    );
+  }
   let state = createMatch(config);
   const snapshots = createSnapshotRing(net.snapshotCount);
   const local = createLocalInputBuffer(net.inputDelayFrames);
@@ -121,14 +134,18 @@ export function createRollbackSim(
     },
     rollback: () => {
       const events: SimEvent[] = [];
-      return { events, rollbackFrames: rollbackInto(events) };
+      return { events, rollbackFrames: rollbackInto(events), isStalled: false };
     },
     advance: (localInput) => {
       const events: SimEvent[] = [];
       const rollbackFrames = rollbackInto(events);
+      // Stepping frame F may later need re-simulating from the first unconfirmed remote frame.
+      if (state.frame - remote.confirmedThrough > net.maxRollbackFrames) {
+        return { events, rollbackFrames, isStalled: true };
+      }
       local.schedule(state.frame, localInput);
       simulate(events);
-      return { events, rollbackFrames };
+      return { events, rollbackFrames, isStalled: false };
     },
   };
 }

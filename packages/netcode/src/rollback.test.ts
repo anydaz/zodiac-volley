@@ -94,4 +94,39 @@ describe('createRollbackSim', () => {
     expect(replayed.rollbackFrames).toBe(1);
     expect(replayed.events).toContainEqual({ type: 'rallyStart', frame: rallyFrame });
   });
+
+  it('stalls instead of running past the rollback window', () => {
+    const sim = createRollbackSim(TEST_CONFIG, 0);
+    const max = DEFAULT_NET_CONFIG.maxRollbackFrames;
+    for (let frame = 0; frame < max; frame++) {
+      expect(sim.advance(NO_INPUT).isStalled).toBe(false);
+    }
+    const stalled = sim.advance(Button.Hit);
+    expect(stalled.isStalled).toBe(true);
+    expect(sim.state.frame).toBe(max);
+    expect(sim.local.get(max + DELAY)).toBeUndefined();
+
+    sim.addRemoteInput(0, NO_INPUT);
+    expect(sim.advance(Button.Hit).isStalled).toBe(false);
+    expect(sim.local.get(max + DELAY)).toBe(Button.Hit);
+  });
+
+  it('never rolls back further than the window', () => {
+    const sim = createRollbackSim(TEST_CONFIG, 0);
+    let deepest = 0;
+    for (let frame = 0; frame < 300; frame++) {
+      // The remote's inputs come in bursts, 20 frames late.
+      if (frame % 20 === 0) {
+        for (let f = Math.max(0, frame - 20); f < frame; f++) sim.addRemoteInput(f, remoteInput(f));
+      }
+      deepest = Math.max(deepest, sim.advance(scriptedInput(0, frame)).rollbackFrames);
+    }
+    expect(deepest).toBe(DEFAULT_NET_CONFIG.maxRollbackFrames);
+  });
+
+  it('refuses a snapshot ring smaller than the rollback window', () => {
+    expect(() =>
+      createRollbackSim(TEST_CONFIG, 0, { ...DEFAULT_NET_CONFIG, snapshotCount: 8 }),
+    ).toThrow(/snapshotCount/);
+  });
 });
