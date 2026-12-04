@@ -20,6 +20,7 @@ export {
   type LocalInputBuffer,
 } from './input-buffer.ts';
 export { DEFAULT_NET_CONFIG, type NetConfig } from './net-config.ts';
+export { playNetMatch, type NetMatchResult } from './net-match.ts';
 export {
   createPeerSession,
   DESYNC_RESEND_TICKS,

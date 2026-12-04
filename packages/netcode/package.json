@@ -9,12 +9,14 @@
   },
   "scripts": {
     "test": "vitest run",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.scripts.json",
+    "soak": "node scripts/soak.ts"
   },
   "dependencies": {
     "@zodiac/sim": "workspace:*"
   },
   "devDependencies": {
+    "@types/node": "^26.6.11",
     "@zodiac/config": "workspace:*",
     "typescript": "~6.0.3",
     "vitest": "^5.1.2"
