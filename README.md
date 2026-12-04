@@ -22,17 +22,17 @@ Art work also needs [Aseprite](https://www.aseprite.org/) (see the [art guide](d
 
 ## Commands
 
-| Command                   | What it does                                                                |
-| ------------------------- | --------------------------------------------------------------------------- |
-| `pnpm dev`                | Game client with hot reload; re-exports `.aseprite` files on save           |
-| `pnpm storybook`          | Storybook with the Sprite Lab for inspecting character sprites              |
-| `pnpm test`               | Unit tests in every package (Vitest)                                        |
-| `pnpm lint`               | ESLint (incl. package boundary and determinism rules) + asset lint          |
-| `pnpm typecheck`          | TypeScript in every package                                                 |
-| `pnpm format`             | Prettier                                                                    |
-| `pnpm build`              | Production build                                                            |
-| `pnpm test:visual`        | Browser tests (Playwright): every sprite frame, and sim determinism vs Node |
-| `pnpm test:visual:update` | Accept new sprite screenshots after an art change                           |
+| Command                   | What it does                                                                             |
+| ------------------------- | ---------------------------------------------------------------------------------------- |
+| `pnpm dev`                | Game client with hot reload; re-exports `.aseprite` files on save                        |
+| `pnpm storybook`          | Storybook with the Sprite Lab for inspecting character sprites                           |
+| `pnpm test`               | Unit tests in every package (Vitest)                                                     |
+| `pnpm lint`               | ESLint (incl. package boundary and determinism rules) + asset lint                       |
+| `pnpm typecheck`          | TypeScript in every package                                                              |
+| `pnpm format`             | Prettier                                                                                 |
+| `pnpm build`              | Production build                                                                         |
+| `pnpm test:visual`        | Browser tests (Playwright): every sprite frame, sim determinism vs Node, game smoke test |
+| `pnpm test:visual:update` | Accept new sprite screenshots after an art change                                        |
 
 CI runs format, lint, typecheck, test, build and the visual test on every push to `main` and every
 pull request.

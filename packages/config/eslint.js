@@ -9,7 +9,14 @@ import { boundaryConfigs, NO_DEFAULT_EXPORT } from './eslint-boundaries.js';
 /** Shared flat config for the whole monorepo (docs/guidelines/general.md). */
 export const eslintConfig = tseslint.config(
   {
-    ignores: ['**/dist/**', '**/storybook-static/**', '**/coverage/**', 'prototype/**', 'art/**'],
+    ignores: [
+      '**/dist/**',
+      '**/dist-e2e/**',
+      '**/storybook-static/**',
+      '**/coverage/**',
+      'prototype/**',
+      'art/**',
+    ],
   },
   js.configs.recommended,
   ...tseslint.configs.strict,

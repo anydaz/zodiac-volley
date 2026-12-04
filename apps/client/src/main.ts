@@ -6,6 +6,7 @@ import { createAudio } from './audio/audio';
 import { ACTION_BUTTON, boundCodes } from './input/bindings';
 import { createKeyboard } from './input/keyboard';
 import { connectedGamepads, createLocalInput } from './input/local-input';
+import { exposeDebugHandle } from './lib/debug-handle';
 import { createGameSession } from './loop/game-session';
 import { startGameLoop } from './loop/game-loop';
 import { createRenderer } from './render/create-renderer';
@@ -258,4 +259,13 @@ const loop = startGameLoop({
 document.addEventListener('visibilitychange', () => {
   if (document.hidden) pause();
   else loop.resetClock();
+});
+
+exposeDebugHandle({
+  get screen() {
+    return screen.get().name;
+  },
+  get state() {
+    return session.state;
+  },
 });
