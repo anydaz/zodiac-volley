@@ -25,3 +25,17 @@ export function fitLetterbox(viewportWidthPx: number, viewportHeightPx: number):
     topPx: Math.floor((viewportHeightPx - heightPx) / 2),
   };
 }
+
+/** Sharper than 2 device px per CSS px costs fill rate for no visible gain (frontend.md). */
+export const MAX_DEVICE_PIXEL_RATIO = 2;
+/** Widest canvas backing store we render (4K), in device px. */
+export const MAX_BACKING_WIDTH_PX = 3840;
+
+/**
+ * Renderer resolution (device px per logical px) for a letterboxed canvas: draws at the size
+ * the canvas is shown, so a scaled-up game stays sharp instead of being stretched.
+ */
+export function renderResolution(devicePixelRatio: number, cssScale: number): number {
+  const resolution = Math.min(devicePixelRatio, MAX_DEVICE_PIXEL_RATIO) * cssScale;
+  return Math.max(0.1, Math.min(resolution, MAX_BACKING_WIDTH_PX / LOGICAL_WIDTH_PX));
+}

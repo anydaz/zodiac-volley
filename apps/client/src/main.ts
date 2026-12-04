@@ -230,7 +230,7 @@ function isStartPressed(): boolean {
   return isPressed;
 }
 
-startGameLoop({
+const loop = startGameLoop({
   tick: () => {
     scene.advance();
     input.poll();
@@ -251,4 +251,11 @@ startGameLoop({
     session.draw();
     renderer.render();
   },
+});
+
+// Offline, a hidden tab pauses the match (frontend.md → Game loop). When it comes back, the
+// loop forgets the time it was away instead of catching up.
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pause();
+  else loop.resetClock();
 });
