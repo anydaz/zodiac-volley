@@ -22,7 +22,7 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
   rabbit: {
     name: 'Rabbit',
     skillName: 'Moon Leap',
-    skillDescription: 'A floaty super jump for a high, steep spike. Use on the ground.',
+    skillDescription: 'For 8s: higher jumps, and spikes that slam down steeper from up high.',
   },
   dragon: {
     name: 'Dragon',

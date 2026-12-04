@@ -13,7 +13,8 @@ import type { Emit } from '../events.ts';
 import { clamp, len } from '../math.ts';
 import { nextRange } from '../rng.ts';
 import type { BallState, PerSide, PlayerState, SimState } from '../types.ts';
-import { ballAccelXOf } from './effects.ts';
+import type { SpikeBoost } from '../skills/skill-module.ts';
+import { ballAccelXOf, spikeBoostOf } from './effects.ts';
 import type { Intent } from './intent.ts';
 
 // Bounce tuning (prototype). Lower = more speed lost.
@@ -40,13 +41,16 @@ const STONE_DEFLECT_SPEED = 10;
 const STONE_DEFLECT_MAX = 6;
 const STONE_DEFLECT_UP_SPEED = -8;
 
+const NO_SPIKE_BOOST: SpikeBoost = { speedScale: 1, dropBoost: 0 };
+
 /** Direction a player hits toward: 1 for the left player, -1 for the right one. */
 export const towardNetOf = (p: PlayerState): -1 | 1 => (p.side === 0 ? 1 : -1);
 
-/** Ball velocity from a spike, aimed with the held direction. */
+/** Ball velocity from a spike, aimed with the held direction; `boost` makes it heavier. */
 export function spikeVelocity(
   p: PlayerState,
   aim: Pick<Intent, 'x' | 'up' | 'down'>,
+  boost: SpikeBoost = NO_SPIKE_BOOST,
 ): { vx: number; vy: number } {
   const dir = towardNetOf(p);
   const power = physicsOf(p.character).power;
@@ -62,7 +66,8 @@ export function spikeVelocity(
   }
   if (aim.x === dir) vx = dir * 17;
   else if (aim.x === -dir) vx = dir * 6;
-  return { vx: vx * power, vy: vy * power };
+  const scale = power * boost.speedScale;
+  return { vx: vx * scale, vy: vy * scale + boost.dropBoost };
 }
 
 /** Centre of a player's hitbox (it drops while diving). */
@@ -87,7 +92,7 @@ function touchBall(state: SimState, p: PlayerState, intent: Intent, emit: Emit):
     ball.isPowered = false;
     emit({ type: 'deflect', side: p.side });
   } else if (p.isAirborne && p.spikeFrames > 0) {
-    const v = spikeVelocity(p, intent);
+    const v = spikeVelocity(p, intent, spikeBoostOf(state, p.side));
     ball.vx = v.vx;
     ball.vy = v.vy;
     ball.isPowered = true;

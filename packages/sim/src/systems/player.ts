@@ -12,7 +12,7 @@ import type { Emit } from '../events.ts';
 import { clamp } from '../math.ts';
 import { fireSkill, tryActivateSkill } from '../skills/activation.ts';
 import type { Side, SimState } from '../types.ts';
-import { endEffectsOnLanding, gravityScaleOf } from './effects.ts';
+import { jumpScaleOf } from './effects.ts';
 import { NO_INTENT, type Intent } from './intent.ts';
 
 // Dive speed curve: fast at the start, easing out. Higher = longer dives.
@@ -46,7 +46,7 @@ export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: 
     p.x += act.x * physics.runSpeed;
     if (!p.isAirborne) {
       if (act.up) {
-        p.vy = physics.jumpVelocity;
+        p.vy = physics.jumpVelocity * jumpScaleOf(state, side);
         p.isAirborne = true;
         // The winner's celebration hops after the match are silent.
         if (state.phase.kind !== 'over') emit({ type: 'jump', side });
@@ -60,14 +60,13 @@ export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: 
   }
 
   if (p.isAirborne) {
-    p.vy += PLAYER_GRAVITY * gravityScaleOf(state, side);
+    p.vy += PLAYER_GRAVITY;
     p.y += p.vy;
     if (p.y >= GROUND_Y) {
       p.y = GROUND_Y;
       p.vy = 0;
       p.isAirborne = false;
       p.spikeFrames = 0;
-      endEffectsOnLanding(state, side);
     }
   }
   if (p.spikeFrames > 0) p.spikeFrames -= 1;

@@ -1,12 +1,15 @@
 import { describe, expect, it } from 'vitest';
 
+import { NET_TOP_Y } from '../constants.ts';
 import { liveMatch } from '../test-support.ts';
+import { spikeVelocity } from '../systems/ball.ts';
 import {
   ballAccelXOf,
   countDownEffects,
-  endEffectsOnLanding,
-  gravityScaleOf,
+  holdsCooldownOf,
+  jumpScaleOf,
   netPullOf,
+  spikeBoostOf,
 } from '../systems/effects.ts';
 import { cooldownFramesOf, fireSkill, skillOf, tryActivateSkill } from './activation.ts';
 
@@ -87,24 +90,71 @@ describe('Stone Gaze (Snake)', () => {
 });
 
 describe('Moon Leap (Rabbit)', () => {
-  it('needs the ground', () => {
+  it('works in the air too', () => {
     const state = liveMatch('rabbit', 'ox');
     state.players[0].skillCooldownFrames = 0;
     state.players[0].isAirborne = true;
-    expect(tryActivateSkill(state, 0)).toBe(false);
+    expect(tryActivateSkill(state, 0)).toBe(true);
   });
 
-  it('jumps 1.2× higher with 0.8× gravity until landing', () => {
+  it('is an 8 s buff that holds the cooldown, without jumping by itself', () => {
     const state = liveMatch('rabbit', 'ox');
     fireSkill(state, 0);
-    expect(state.players[0].isAirborne).toBe(true);
-    expect(state.players[0].vy).toBeCloseTo(-15.8 * 1.2, 12);
-    expect(gravityScaleOf(state, 0)).toBe(0.8);
-    expect(gravityScaleOf(state, 1)).toBe(1);
-    endEffectsOnLanding(state, 1);
-    expect(gravityScaleOf(state, 0)).toBe(0.8);
-    endEffectsOnLanding(state, 0);
-    expect(gravityScaleOf(state, 0)).toBe(1);
+    expect(state.players[0]).toMatchObject({ isAirborne: false, vy: 0 });
+    expect(state.effects).toEqual([
+      {
+        kind: 'moonLeap',
+        owner: 0,
+        framesLeft: 480,
+        jumpScale: 1.2,
+        spikeSpeedScale: 1.25,
+        spikeDropBoost: 4,
+        slamFromAboveNetPx: 0,
+        slamDropPerPx: 0.06,
+        slamMaxDrop: 8,
+      },
+    ]);
+    expect(holdsCooldownOf(state, 0)).toBe(true);
+    expect(holdsCooldownOf(state, 1)).toBe(false);
+    for (let i = 0; i < 480; i++) countDownEffects(state, 'livePlay');
+    expect(holdsCooldownOf(state, 0)).toBe(false);
+  });
+
+  it('makes the owner’s jumps 1.2× higher at take-off', () => {
+    const state = liveMatch('rabbit', 'ox');
+    expect(jumpScaleOf(state, 0)).toBe(1);
+    fireSkill(state, 0);
+    expect(jumpScaleOf(state, 0)).toBe(1.2);
+    expect(jumpScaleOf(state, 1)).toBe(1);
+  });
+
+  it('makes the owner’s spikes faster and steeper', () => {
+    const state = liveMatch('rabbit', 'ox');
+    fireSkill(state, 0);
+    state.ball.y = NET_TOP_Y;
+    const boost = spikeBoostOf(state, 0);
+    expect(boost).toEqual({ speedScale: 1.25, dropBoost: 4 });
+    expect(spikeBoostOf(state, 1)).toEqual({ speedScale: 1, dropBoost: 0 });
+
+    const rabbit = state.players[0];
+    const aim = { x: 0, up: false, down: false } as const;
+    const plain = spikeVelocity(rabbit, aim);
+    const heavy = spikeVelocity(rabbit, aim, boost);
+    expect(heavy.vx).toBeCloseTo(plain.vx * 1.25, 12);
+    expect(heavy.vy).toBeCloseTo(plain.vy * 1.25 + 4, 12);
+  });
+
+  it('slams steeper the higher above the net, up to a cap', () => {
+    const state = liveMatch('rabbit', 'ox');
+    fireSkill(state, 0);
+    const dropAt = (aboveNet: number): number => {
+      state.ball.y = NET_TOP_Y - aboveNet;
+      return spikeBoostOf(state, 0).dropBoost;
+    };
+    expect(dropAt(-30)).toBe(4);
+    expect(dropAt(0)).toBe(4);
+    expect(dropAt(70)).toBeCloseTo(4 + 70 * 0.06, 12);
+    expect(dropAt(400)).toBe(12);
   });
 });
 

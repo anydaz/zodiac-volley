@@ -5,9 +5,12 @@ import type { MatchText } from './match-text';
 import type { Vfx } from './vfx';
 
 // Screen shake per event, in px (prototype). Bigger = more violent.
-const SHAKE_PX = { spike: 10, stomp: 14, petrify: 6, point: 6 } as const;
+const SHAKE_PX = { spike: 10, heavySpike: 14, stomp: 14, petrify: 6, point: 6 } as const;
 const SHOUT_COLOR = '#ffe14d';
 const PETRIFIED_COLOR = '#d0d0d0';
+
+const hasMoonLeap = (state: SimState, side: Side): boolean =>
+  state.effects.some((e) => e.kind === 'moonLeap' && e.owner === side);
 
 /** Where text pops up over a player's head. */
 function overHead(state: SimState, side: Side): { x: number; y: number } {
@@ -23,10 +26,14 @@ export function showEventVisuals(
   text: MatchText,
 ): void {
   switch (event.type) {
-    case 'spike':
-      vfx.shake(SHAKE_PX.spike);
+    case 'spike': {
+      // Moon Leap spikes are heavier: a bigger shake and moon dust with the sparks.
+      const isHeavy = hasMoonLeap(state, event.side);
+      vfx.shake(isHeavy ? SHAKE_PX.heavySpike : SHAKE_PX.spike);
       vfx.sparks(state.ball.x, state.ball.y);
+      if (isHeavy) vfx.moonPuff(state.ball.x, state.ball.y);
       break;
+    }
     case 'skillCast': {
       const at = overHead(state, event.side);
       vfx.popup(at.x, at.y, text.skillShout(state.players[event.side].character), SHOUT_COLOR);

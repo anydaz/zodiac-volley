@@ -78,7 +78,7 @@ export type SkillModule<P> = {
   activate(ctx: SkillCtx, params: P): void; // after wind-up completes
   tick?(ctx: SkillCtx, params: P): void; // every frame while active
   onBallStep?(ctx: SkillCtx, params: P): void; // modify ball after physics
-  canActivate?(ctx: SkillCtx, params: P): boolean; // e.g. Moon Leap needs ground
+  canActivate?(ctx: SkillCtx, params: P): boolean; // extra conditions beyond cooldown
 };
 ```
 

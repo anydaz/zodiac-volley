@@ -15,7 +15,7 @@ import {
 import { Button, isHeld, NO_INPUT, type InputFrame } from '../input.ts';
 import { clamp, len, sign } from '../math.ts';
 import { nextChance, nextInt, nextRange, seedRng } from '../rng.ts';
-import { ballAccelXOf } from '../systems/effects.ts';
+import { ballAccelXOf, jumpScaleOf, spikeBoostOf } from '../systems/effects.ts';
 import { spikeVelocity, towardNetOf } from '../systems/ball.ts';
 import type { PlayerState, RngState, Side, SimState } from '../types.ts';
 
@@ -90,8 +90,8 @@ export function predictLandingX(state: SimState, levelY: number): number {
   return x;
 }
 
-/** Would a jump now (optionally scaled, like Moon Leap) meet the ball near the top of the arc? */
-function jumpWouldMeet(state: SimState, p: PlayerState, jumpScale = 1, gravityScale = 1): boolean {
+/** Would a jump now (optionally scaled, like under Moon Leap) meet the ball near the top of the arc? */
+function jumpWouldMeet(state: SimState, p: PlayerState, jumpScale = 1): boolean {
   const { radius, jumpVelocity } = physicsOf(p.character);
   const bvx = state.ball.vx;
   let { x: bx, y: by, vy: bvy } = state.ball;
@@ -101,7 +101,7 @@ function jumpWouldMeet(state: SimState, p: PlayerState, jumpScale = 1, gravitySc
     bvy += BALL_GRAVITY;
     bx += bvx;
     by += bvy;
-    pvy += PLAYER_GRAVITY * gravityScale;
+    pvy += PLAYER_GRAVITY;
     py += pvy;
     if (py > GROUND_Y) return false;
     if (k > 6 && len(bx - p.x, by - (py - radius)) < radius + 18) return true;
@@ -111,7 +111,7 @@ function jumpWouldMeet(state: SimState, p: PlayerState, jumpScale = 1, gravitySc
 
 /** Would a spike with `aim` clear the net and land in the opponent's court? */
 function spikeLandsIn(state: SimState, p: PlayerState, aim: SpikeAim): boolean {
-  const v = spikeVelocity(p, aim);
+  const v = spikeVelocity(p, aim, spikeBoostOf(state, p.side));
   const windAccel = ballAccelXOf(state) ?? 0;
   const netX = state.net.x;
   let { x, y } = state.ball;
@@ -156,11 +156,13 @@ function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
         nextChance(brain, SKILL_CHANCE_PER_FRAME.stoneGaze)
       );
     case 'moonLeap':
+      // Buff up when a higher jump would meet the ball: it's going for a steep spike.
       return (
         !p.isAirborne &&
+        brain.goesForSpike &&
         ballOnMySide &&
-        ball.vy > -2 &&
-        jumpWouldMeet(state, p, skill.jumpScale, skill.gravityScale) &&
+        Math.abs(p.x - state.net.x) < SPIKE_MAX_DISTANCE_FROM_NET &&
+        jumpWouldMeet(state, p, skill.jumpScale) &&
         nextChance(brain, SKILL_CHANCE_PER_FRAME.moonLeap)
       );
     case 'stormWind': {
@@ -223,13 +225,15 @@ export function cpuInput(state: SimState, side: Side, brain: CpuBrain): InputFra
   let skillPressed = false;
   if (phase.kind === 'play') {
     const ballOnMySide = onSide(state, side, ball.x);
+    // Under Moon Leap jumps go higher: plan with the real jump, or it jumps over the ball.
+    const jumpScale = jumpScaleOf(state, side);
     if (
       !p.isAirborne &&
       brain.goesForSpike &&
       ballOnMySide &&
       Math.abs(p.x - netX) < SPIKE_MAX_DISTANCE_FROM_NET &&
-      ball.vy > -2 &&
-      jumpWouldMeet(state, p)
+      (jumpScale > 1 || ball.vy > -2) &&
+      jumpWouldMeet(state, p, jumpScale)
     ) {
       up = true;
     }

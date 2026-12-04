@@ -3,7 +3,7 @@ import type { Emit, SimEvent } from './events.ts';
 import { startRound } from './match.ts';
 import { Button, NO_INPUT } from './input.ts';
 import { updateDeadBall, updateLiveBall } from './systems/ball.ts';
-import { countDownEffects } from './systems/effects.ts';
+import { countDownEffects, holdsCooldownOf } from './systems/effects.ts';
 import { intentOf, type Intent } from './systems/intent.ts';
 import { updateNet } from './systems/net.ts';
 import { updatePlayer } from './systems/player.ts';
@@ -57,7 +57,8 @@ export function step(prev: SimState, inputs: FrameInputs): StepResult {
       break;
     case 'play':
       for (const p of state.players) {
-        if (p.skillCooldownFrames > 0 && p.castFrames === 0) p.skillCooldownFrames -= 1;
+        const isHeld = p.castFrames > 0 || holdsCooldownOf(state, p.side);
+        if (p.skillCooldownFrames > 0 && !isHeld) p.skillCooldownFrames -= 1;
       }
       countDownEffects(state, 'livePlay');
       updateLiveBall(state, intents, emit);

@@ -96,7 +96,13 @@ function hashEffect(h: Hasher, e: ActiveEffect): void {
       h.number(e.accel);
       break;
     case 'moonLeap':
-      h.number(e.gravityScale);
+      h.number(e.framesLeft);
+      h.number(e.jumpScale);
+      h.number(e.spikeSpeedScale);
+      h.number(e.spikeDropBoost);
+      h.number(e.slamFromAboveNetPx);
+      h.number(e.slamDropPerPx);
+      h.number(e.slamMaxDrop);
       break;
     default:
       assertNever(e);

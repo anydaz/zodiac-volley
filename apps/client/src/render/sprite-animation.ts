@@ -41,7 +41,7 @@ const APEX_SPEED = 3;
 
 /**
  * Jump frames show rise, apex and fall (art.md): picked from vertical speed, not time, so the
- * art matches the arc whatever its height (Moon Leap floats much longer).
+ * art matches the arc whatever its height (Moon Leap jumps go higher).
  */
 export function jumpFrameIndex(vy: number, frameCount: number): number {
   const last = frameCount - 1;

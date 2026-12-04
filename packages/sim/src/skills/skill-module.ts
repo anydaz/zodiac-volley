@@ -10,7 +10,7 @@ export type SkillCtx = {
 /** One animal's skill. Adding an animal adds a module; `step` never changes. */
 export type SkillModule<K extends SkillId> = {
   readonly id: K;
-  /** Extra conditions beyond cooldown, stone and wind-up (e.g. Moon Leap needs the ground). */
+  /** Extra conditions beyond cooldown, stone and wind-up. */
   canActivate?(ctx: SkillCtx, spec: SpecOf<K>): boolean;
   /** Runs when the wind-up ends (or at once if there is none). */
   fire(ctx: SkillCtx, spec: SpecOf<K>): void;
@@ -33,11 +33,17 @@ export type EffectModule<K extends EffectKind> = {
    * the last frame still applies), `livePlay` only during a rally (counted first), or `never`.
    */
   readonly countdown: 'everyFrame' | 'livePlay' | 'never';
-  /** Removed when its owner touches the ground. */
-  readonly endsWhenOwnerLands?: boolean;
+  /** The owner's skill cooldown doesn't tick while this effect lasts. */
+  readonly holdsOwnerCooldown?: boolean;
+  /** Survives the end of a rally (other effects end when the court resets). */
+  readonly keepsBetweenRallies?: boolean;
   netPull?(effect: EffectOf<K>): NetPull;
   /** Added to the ball's vx each live frame before it moves. */
   ballAccelX?(effect: EffectOf<K>): number;
-  /** Multiplies the owner's gravity. */
-  ownerGravityScale?(effect: EffectOf<K>): number;
+  /** Multiplies the owner's jump take-off. */
+  ownerJumpScale?(effect: EffectOf<K>): number;
+  /** Makes the owner's spikes heavier, hit with the ball at `ballY`. */
+  spikeBoost?(effect: EffectOf<K>, ballY: number): SpikeBoost;
 };
+
+export type SpikeBoost = { readonly speedScale: number; readonly dropBoost: number };

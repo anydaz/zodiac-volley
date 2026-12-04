@@ -10,6 +10,7 @@ import {
 import { NO_INPUT } from './input.ts';
 import { seedRng } from './rng.ts';
 import { initialCooldownFramesOf, skillOf } from './skills/activation.ts';
+import { endRallyEffects } from './systems/effects.ts';
 import type { MatchConfig, PlayerState, Side, SimState } from './types.ts';
 
 /** A player standing at their start position with everything reset. */
@@ -35,7 +36,8 @@ export function createPlayer(side: Side, character: CharacterId): PlayerState {
 
 /**
  * Resets players, net, effects and ball for the next rally, served by `state.servingSide`.
- * Skill cooldowns and held buttons carry over; positions and everything else reset.
+ * Skill cooldowns, held buttons and effects that outlast a rally (Moon Leap) carry over;
+ * positions and everything else reset.
  */
 export function startRound(state: SimState): void {
   state.players = [
@@ -43,7 +45,7 @@ export function startRound(state: SimState): void {
     carryOver(state.players[1], createPlayer(1, state.players[1].character)),
   ];
   state.net = { x: NET_CENTER_X };
-  state.effects = [];
+  endRallyEffects(state);
   state.ball = {
     x: state.players[state.servingSide].x,
     y: SERVE_BALL_Y,

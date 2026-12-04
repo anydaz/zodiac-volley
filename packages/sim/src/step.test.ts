@@ -267,15 +267,39 @@ describe('skills in a match', () => {
     expect(hold(gazed, 10, inputOf(Up, Right)).players[0].x).toBe(110);
   });
 
-  it('give Moon Leap a higher, floatier jump that ends on landing', () => {
+  it('make the Rabbit jump higher, at normal gravity, while Moon Leap lasts', () => {
     const s = liveMatch('rabbit', 'ox');
     parkBall(s);
     s.players[0].skillCooldownFrames = 0;
-    const leap = hold(s, 1, inputOf(Skill));
-    expect(leap.effects).toEqual([{ kind: 'moonLeap', owner: 0, gravityScale: 0.8 }]);
-    const normal = hold(liveMatch('rabbit', 'ox'), 20, inputOf(Up));
-    expect(hold(leap, 19).players[0].y).toBeLessThan(normal.players[0].y);
-    expect(hold(leap, 120).effects).toEqual([]);
+    const buffed = hold(s, 1, inputOf(Skill));
+    const plain = liveMatch('rabbit', 'ox');
+    parkBall(plain);
+    const jumpVelocity = physicsOf('rabbit').jumpVelocity;
+    expect(hold(buffed, 1, inputOf(Up)).players[0].vy).toBeCloseTo(jumpVelocity * 1.2 + 0.75, 12);
+    expect(hold(plain, 1, inputOf(Up)).players[0].vy).toBeCloseTo(jumpVelocity + 0.75, 12);
+  });
+
+  it('hold the Rabbit’s cooldown until Moon Leap ends', () => {
+    const s = liveMatch('rabbit', 'ox');
+    parkBall(s);
+    s.players[0].skillCooldownFrames = 0;
+    let state = hold(s, 1, inputOf(Skill));
+    expect(state.players[0].skillCooldownFrames).toBe(18 * 60);
+    // Keep the rally live: the parked ball would land and end it.
+    const live = (frames: number): void => {
+      for (let i = 0; i < frames; i++) {
+        parkBall(state);
+        state = hold(state, 1);
+      }
+    };
+    // 8 s = 480 frames, counting the one it was cast on.
+    live(478);
+    expect(state.effects).toHaveLength(1);
+    live(1);
+    expect(state.effects).toEqual([]);
+    expect(state.players[0].skillCooldownFrames).toBe(18 * 60);
+    live(10);
+    expect(state.players[0].skillCooldownFrames).toBe(18 * 60 - 10);
   });
 
   it('push the ball with Storm Wind, capped at 14 px per frame', () => {

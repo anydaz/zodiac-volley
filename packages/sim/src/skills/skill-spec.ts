@@ -20,10 +20,23 @@ export type SkillSpec =
     }
   | {
       readonly id: 'moonLeap';
+      /** Counted from when the buff ends. */
       readonly cooldownSec: number;
       readonly windupFrames: number;
+      /** How long the buff lasts, in live play; it carries over to the next rally. */
+      readonly durationSec: number;
+      /** Jump take-off while the buff lasts, as a multiple of the normal jump. */
       readonly jumpScale: number;
-      readonly gravityScale: number;
+      /** Spikes during the buff: speed multiplier, then extra downward speed (px per frame). */
+      readonly spikeSpeedScale: number;
+      readonly spikeDropBoost: number;
+      /**
+       * Slam: more drop the higher above the net the ball is hit, from this height (px above
+       * the net top), per px, up to a cap. The buff's higher jump is what reaches it.
+       */
+      readonly slamFromAboveNetPx: number;
+      readonly slamDropPerPx: number;
+      readonly slamMaxDrop: number;
     }
   | {
       readonly id: 'stormWind';

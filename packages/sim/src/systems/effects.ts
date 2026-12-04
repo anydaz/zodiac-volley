@@ -1,5 +1,5 @@
 import { effectModuleOf } from '../skills/registry.ts';
-import type { NetPull } from '../skills/skill-module.ts';
+import type { NetPull, SpikeBoost } from '../skills/skill-module.ts';
 import type { Side, SimState } from '../types.ts';
 
 /** Where skills hold the net this frame; the latest cast wins. `null` = back to the centre. */
@@ -25,13 +25,42 @@ export function ballAccelXOf(state: SimState): number | null {
   return accel;
 }
 
-/** Gravity multiplier for `side` from effects they own. */
-export function gravityScaleOf(state: SimState, side: Side): number {
+/** True if an effect `side` owns holds their skill cooldown (it waits for the effect to end). */
+export function holdsCooldownOf(state: SimState, side: Side): boolean {
+  return state.effects.some(
+    (effect) => effect.owner === side && effectModuleOf(effect).holdsOwnerCooldown === true,
+  );
+}
+
+/** Jump take-off multiplier for `side` from effects they own. */
+export function jumpScaleOf(state: SimState, side: Side): number {
   let scale = 1;
   for (const effect of state.effects) {
-    if (effect.owner === side) scale *= effectModuleOf(effect).ownerGravityScale?.(effect) ?? 1;
+    if (effect.owner === side) scale *= effectModuleOf(effect).ownerJumpScale?.(effect) ?? 1;
   }
   return scale;
+}
+
+/**
+ * How effects `side` owns make a spike heavier, hit with the ball where it is now; no boost
+ * is `{ 1, 0 }`.
+ */
+export function spikeBoostOf(state: SimState, side: Side): SpikeBoost {
+  let speedScale = 1;
+  let dropBoost = 0;
+  for (const effect of state.effects) {
+    if (effect.owner !== side) continue;
+    const boost = effectModuleOf(effect).spikeBoost?.(effect, state.ball.y);
+    if (!boost) continue;
+    speedScale *= boost.speedScale;
+    dropBoost += boost.dropBoost;
+  }
+  return { speedScale, dropBoost };
+}
+
+/** Ends the effects that don't outlast a rally (the court resets for the next one). */
+export function endRallyEffects(state: SimState): void {
+  state.effects = state.effects.filter((e) => effectModuleOf(e).keepsBetweenRallies === true);
 }
 
 /** Counts down effects with this timing and removes the ones that run out. */
@@ -41,11 +70,4 @@ export function countDownEffects(state: SimState, timing: 'everyFrame' | 'livePl
     effect.framesLeft -= 1;
     return effect.framesLeft > 0;
   });
-}
-
-/** Removes effects that end when `side` lands. */
-export function endEffectsOnLanding(state: SimState, side: Side): void {
-  state.effects = state.effects.filter(
-    (effect) => effect.owner !== side || !effectModuleOf(effect).endsWhenOwnerLands,
-  );
 }

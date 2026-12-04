@@ -96,10 +96,16 @@ export type ActiveEffect =
       readonly accel: number;
     }
   | {
-      /** Rabbit: lower gravity for the owner until they land. */
+      /** Rabbit: a buff with higher jumps and steeper spikes. Holds the owner's cooldown. */
       kind: 'moonLeap';
       readonly owner: Side;
-      readonly gravityScale: number;
+      framesLeft: number;
+      readonly jumpScale: number;
+      readonly spikeSpeedScale: number;
+      readonly spikeDropBoost: number;
+      readonly slamFromAboveNetPx: number;
+      readonly slamDropPerPx: number;
+      readonly slamMaxDrop: number;
     };
 
 /** Match flow. Menus, character select and pause live in the client, not the sim. */

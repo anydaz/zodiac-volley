@@ -18,7 +18,17 @@ function busyState(phase: MatchPhase = { kind: 'point', framesLeft: 40, scorer: 
   s.effects = [
     { kind: 'plow', owner: 0, framesLeft: 100, targetX: 200, slideSpeed: 8.5 },
     { kind: 'stormWind', owner: 1, framesLeft: 50, dir: -1, accel: 0.13 },
-    { kind: 'moonLeap', owner: 0, gravityScale: 0.8 },
+    {
+      kind: 'moonLeap',
+      owner: 0,
+      framesLeft: 40,
+      jumpScale: 1.2,
+      spikeSpeedScale: 1.25,
+      spikeDropBoost: 4,
+      slamFromAboveNetPx: 0,
+      slamDropPerPx: 0.06,
+      slamMaxDrop: 8,
+    },
   ];
   s.score = [3, 11];
   s.servingSide = 1;

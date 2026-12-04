@@ -43,6 +43,8 @@ export type Vfx = {
   dust: (x: number) => void;
   /** One sparkle drifting down behind a Moon Leap. */
   moonTrail: (x: number, y: number) => void;
+  /** Moon Leap heavy spike: a burst of moon sparkles. */
+  moonPuff: (x: number, y: number) => void;
   /** Text rising over a player. */
   popup: (x: number, y: number, text: string, color: string) => void;
   /** Stone Gaze glare from `owner` to the opponent. */
@@ -122,6 +124,14 @@ export function createVfx(layers: Layers, font: PixelFont): Vfx {
       }
     },
     moonTrail: (x, y) => spawn(x, y, 0, 0.5, 25, '#fffac8'),
+    moonPuff: (x, y) => {
+      for (let i = 0; i < 10; i++) {
+        // Mostly sideways and down, with the ball.
+        const angle = Math.PI * (0.05 + Math.random() * 0.9);
+        const speed = 1.5 + Math.random() * 2.5;
+        spawn(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, 24, '#fffac8');
+      }
+    },
     popup: (x, y, text, color) => {
       const slot = popups.find((p) => p.life <= 0) ?? popups[0];
       if (!slot) return;

@@ -46,11 +46,18 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
     stats: { speed: 4, power: 3, size: 2 },
     skill: {
       id: 'moonLeap',
-      cooldownSec: 15,
+      cooldownSec: 18,
       windupFrames: 0,
-      // Higher jumpScale / lower gravityScale = a higher, floatier leap.
+      durationSec: 8,
+      // Higher jumps, at normal gravity: ~240 px instead of ~166 for the Rabbit.
       jumpScale: 1.2,
-      gravityScale: 0.8,
+      // Higher = heavier spikes: faster, and steeper with more drop.
+      spikeSpeedScale: 1.25,
+      spikeDropBoost: 4,
+      // Slam: buffed spikes are hit ~70 px above the net (median), up to ~130.
+      slamFromAboveNetPx: 0,
+      slamDropPerPx: 0.06,
+      slamMaxDrop: 8,
     },
   },
   dragon: {

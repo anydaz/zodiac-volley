@@ -8,7 +8,7 @@ import { createPlayerView, type SpriteChoice } from './player-view';
 import type { Scene } from './scene';
 import { createVfx } from './vfx';
 
-/** Moon Leap leaves a sparkle every this many frames. */
+/** While Moon Leap lasts, the Rabbit leaves a sparkle every this many frames. */
 const MOON_TRAIL_EVERY_FRAMES = 3;
 
 export type MatchView = {

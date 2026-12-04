@@ -58,7 +58,7 @@ Prototype formulas (in `STAT` in `prototype/zodiac-volley.html`):
 | 🐀 Rat     | 5     | 3     | 1    | Tiny, quick, high jumper | Decoy          | 20s      |
 | 🐂 Ox      | 1     | 3     | 5    | Slow wall                | Plow the Field | 30s      |
 | 🐅 Tiger   | 2     | 4     | 3    | Heavy hitter             | Tiger Claw     | 18s      |
-| 🐇 Rabbit  | 4     | 3     | 2    | Jumper                   | Moon Leap      | 15s      |
+| 🐇 Rabbit  | 4     | 3     | 2    | Jumper                   | Moon Leap      | 18s      |
 | 🐉 Dragon  | 3     | 3     | 3    | All-rounder              | Storm Wind     | 22s      |
 | 🐍 Snake   | 4     | 2     | 3    | Slippery                 | Stone Gaze     | 25s      |
 | 🐎 Horse   | 5     | 2     | 2    | Fastest runner           | Gallop         | 15s      |
@@ -97,8 +97,18 @@ _Folklore:_ ferocity and strength.
 
 ### 🐇 Rabbit — Moon Leap (Self)
 
-One super-high jump for a steep spike.
-_Folklore:_ the Jade Rabbit on the moon.
+For 8s the Rabbit jumps higher and spikes heavier: faster, and the higher above the net, the
+steeper.
+
+- Jumps take off 1.2× faster at normal gravity (~240 px instead of ~166), so they're higher
+  without floating.
+- Spikes: ×1.25 speed and extra drop, which grows with height above the net up to a cap.
+- Usable on the ground or in the air. Activating doesn't jump by itself.
+- The 8s count only during live play, and the buff carries over to the next rally: a point
+  doesn't end it. The 18s cooldown starts when it ends.
+- Tried and dropped: the first version (one floaty super jump: height didn't change the spike,
+  and CPU matches showed it was worth less than no skill), and a double jump with a sideways hop.
+  _Folklore:_ the Jade Rabbit on the moon.
 
 ### 🐉 Dragon — Storm Wind (Ball)
 
@@ -185,7 +195,9 @@ Decided along the way:
 
 - **Separate skill key**: P1 `X`, P2 `Right Shift` or `/`.
 - Skills can only be used during a live rally (not during the serve countdown).
-- Moon Leap must be used on the ground.
+- Moon Leap is an 8s buff (higher jumps + heavier spikes, steeper from higher up), usable
+  anywhere. The first version, a floaty super jump from the ground, was too weak; a double jump
+  was tried and dropped.
 - The Ox's net moves toward the Ox (see Ox skill above).
 
 Next steps:
