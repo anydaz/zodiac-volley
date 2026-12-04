@@ -95,8 +95,8 @@ function spriteBody(animations: CharacterAnimations, facing: 1 | -1): HopperBody
  */
 export function createTitleView(scene: Scene, spriteFor: SpriteChoice): TitleView {
   const hoppers = HOPPERS.map((h) => {
-    const shadow = createShadow();
-    scene.layers.players.addChild(shadow);
+    const shadow = createShadow(scene.shadowFrames);
+    scene.layers.players.addChild(shadow.view);
     return {
       ...h,
       shadow,
@@ -132,7 +132,7 @@ export function createTitleView(scene: Scene, spriteFor: SpriteChoice): TitleVie
     },
     destroy: () => {
       for (const h of hoppers) {
-        h.shadow.destroy();
+        h.shadow.view.destroy();
         h.body?.destroy();
       }
     },

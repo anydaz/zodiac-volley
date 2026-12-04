@@ -43,15 +43,16 @@ tools/aseprite/export-ui.sh             # export art/ui/*.aseprite → apps/clie
 ## Court
 
 The beach court is pixel art at the same 2× scale (the 800×500 world is 400×250 art px), drawn by
-[`tools/aseprite/art/court.lua`](../../tools/aseprite/art/court.lua) into four files in `art/court/`:
+[`tools/aseprite/art/court.lua`](../../tools/aseprite/art/court.lua) into these files in `art/court/`:
 
 | File       | Size (art px)    | What                                                                        |
 | ---------- | ---------------- | --------------------------------------------------------------------------- |
-| `backdrop` | 400×250          | Sky, sun, hills, sea and sand. Sea starts at y 186, sand at y 220           |
+| `backdrop` | 400×250          | Sky, sun, hills, sea and sand (lit band, ripples). Sea y 186, sand y 220    |
 | `clouds`   | 48×20, 3 frames  | Big, medium and small cloud. The game drifts them, smaller = slower         |
 | `foam`     | 32×3             | One tileable wave line. The game scrolls three rows of it over the sea      |
 | `net`      | 9×80             | The pole, anchored at its bottom centre on the sand. It slides with the net |
 | `ball`     | 22×22, 12 frames | The ball turned in 30° steps. The game picks the frame from its spin        |
+| `shadow`   | 44×10, 21 frames | Ground shadows 4 to 44 px wide in 2 px steps. Picked by size and height     |
 
 Colours are named at the top of `court.lua`. Speckles and bushes use a fixed seed, so redrawing
 gives the same image. Like the characters, `draw-court.sh --force` replaces hand edits.

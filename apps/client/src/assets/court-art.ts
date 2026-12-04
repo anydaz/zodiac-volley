@@ -10,6 +10,8 @@ import foamData from './court/foam.json';
 import foamImageUrl from './court/foam.png';
 import netData from './court/net.json';
 import netImageUrl from './court/net.png';
+import shadowData from './court/shadow.json';
+import shadowImageUrl from './court/shadow.png';
 import { loadSheet } from './load-sheet';
 
 // Court exports come from tools/aseprite/draw-court.sh / export-court.sh; never edit by hand.
@@ -26,6 +28,8 @@ export type CourtArt = {
   readonly net: Texture;
   /** The ball spun in 12 even steps of a full turn (30° each), clockwise. */
   readonly ball: readonly Texture[];
+  /** Ground shadows, 4 to 44 art px wide in 2 px steps. */
+  readonly shadows: readonly Texture[];
 };
 
 const first = (frames: readonly Texture[], source: string): Texture => {
@@ -35,12 +39,13 @@ const first = (frames: readonly Texture[], source: string): Texture => {
 };
 
 export async function loadCourtArt(): Promise<CourtArt> {
-  const [backdrop, clouds, foam, net, ball] = await Promise.all([
+  const [backdrop, clouds, foam, net, ball, shadows] = await Promise.all([
     loadSheet(backdropData as unknown, backdropImageUrl, 'court/backdrop.json'),
     loadSheet(cloudsData as unknown, cloudsImageUrl, 'court/clouds.json'),
     loadSheet(foamData as unknown, foamImageUrl, 'court/foam.json'),
     loadSheet(netData as unknown, netImageUrl, 'court/net.json'),
     loadSheet(ballData as unknown, ballImageUrl, 'court/ball.json'),
+    loadSheet(shadowData as unknown, shadowImageUrl, 'court/shadow.json'),
   ]);
   return {
     backdrop: first(backdrop.frames, 'backdrop'),
@@ -48,5 +53,6 @@ export async function loadCourtArt(): Promise<CourtArt> {
     foam: first(foam.frames, 'foam'),
     net: first(net.frames, 'net'),
     ball: ball.frames,
+    shadows: shadows.frames,
   };
 }

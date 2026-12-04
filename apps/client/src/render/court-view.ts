@@ -13,8 +13,13 @@ const WAVE_ROWS = [
   { y: 403, speed: 0.45 },
   { y: 421, speed: 0.6 },
 ] as const;
-/** Furrows the Ox's Plow leaves in the sand (a darker sand speckle colour). */
-const FURROW_COLOR = '#dcb86e';
+/**
+ * Furrows the Ox's Plow leaves in the sand: art-px row of each groove's top, shaded inside with
+ * a sunlit lip below (sand colours from court.lua).
+ */
+const FURROW_ROWS = [226, 232, 238, 244] as const;
+const FURROW_SHADE = '#c79f58';
+const FURROW_LIP = '#f8e2a4';
 
 type Cloud = { view: Sprite; speed: number; x: number };
 
@@ -99,8 +104,12 @@ export function createCourtView(art: CourtArt): CourtView {
       if (Math.abs(netX - NET_CENTER_X) <= 1) return;
       const from = snap(Math.min(netX, NET_CENTER_X));
       const width = snap(Math.abs(netX - NET_CENTER_X));
-      for (let i = 0; i < 4; i++) furrows.rect(from, GROUND_Y + 8 + i * 12, width, 4);
-      furrows.fill(FURROW_COLOR);
+      for (const row of FURROW_ROWS) furrows.rect(from, row * SPRITE_SCALE, width, SPRITE_SCALE);
+      furrows.fill(FURROW_SHADE);
+      for (const row of FURROW_ROWS) {
+        furrows.rect(from, (row + 1) * SPRITE_SCALE, width, SPRITE_SCALE);
+      }
+      furrows.fill(FURROW_LIP);
     },
     destroy: () => root.destroy({ children: true }),
   };

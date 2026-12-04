@@ -10,11 +10,10 @@ import {
 import { Container, Graphics } from 'pixi.js';
 
 import type { CharacterAnimations } from '../assets/load-character';
-import type { PixelFont } from '../assets/pixel-font';
-import type { AnimalArt } from './animal-art';
 import { createPixelText } from './pixel-text';
 import type { MatchText } from './match-text';
 import { createSpriteBody, createVectorBody, type PlayerBody } from './player-body';
+import type { Scene } from './scene';
 import { createShadow, placeShadow } from './shadow';
 
 const { GROUND_Y } = constants;
@@ -32,8 +31,7 @@ const hasMoonLeap = (state: SimState, side: Side): boolean =>
 
 /** One player: shadow, skill glows, the animal and the petrify countdown. */
 export function createPlayerView(
-  art: AnimalArt,
-  font: PixelFont,
+  scene: Scene,
   layer: Container,
   player: PlayerState,
   text: MatchText,
@@ -42,10 +40,11 @@ export function createPlayerView(
   const { side, character } = player;
   const radius = hitboxRadius(character);
   const root = new Container();
-  const shadow = createShadow();
+  const { art, font } = scene;
+  const shadow = createShadow(scene.shadowFrames);
   const glow = new Graphics().circle(0, 0, 1).fill('#ffffff');
   const stoneTimer = createPixelText(font, { color: '#dddddd' });
-  root.addChild(shadow, glow, stoneTimer.root);
+  root.addChild(shadow.view, glow, stoneTimer.root);
   layer.addChild(root);
 
   // The body is rebuilt when the sprite choice changes (dev toggle F3), between frames.

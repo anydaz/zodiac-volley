@@ -14,6 +14,8 @@ export type Scene = {
   readonly art: AnimalArt;
   /** The ball's spin frames (court art). */
   readonly ballFrames: readonly Texture[];
+  /** Ground shadow sizes (court art), for `createShadow`. */
+  readonly shadowFrames: readonly Texture[];
   /** The HUD pixel font. */
   readonly font: PixelFont;
   /** Visual ticks so far: 60 per second, also on menus and while paused. */
@@ -36,6 +38,7 @@ export function createScene(stage: Container, courtArt: CourtArt, font: PixelFon
     court,
     art,
     ballFrames: courtArt.ball,
+    shadowFrames: courtArt.shadows,
     font,
     get tick() {
       return tick;

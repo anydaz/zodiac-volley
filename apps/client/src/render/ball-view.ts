@@ -58,8 +58,12 @@ function drawMarker(): Graphics {
  * The jade-and-gold ball as pixel art (court art `ball`): it spins by swapping between 12
  * pre-drawn frames, so its pixels stay on the art grid. Trail and marker are pixel shapes too.
  */
-export function createBallView(layer: Container, frames: readonly Texture[]): BallView {
-  const shadow = createShadow();
+export function createBallView(
+  layer: Container,
+  frames: readonly Texture[],
+  shadowFrames: readonly Texture[],
+): BallView {
+  const shadow = createShadow(shadowFrames);
   const trail = new Graphics();
   const ball = new Sprite(frames[0]);
   ball.anchor.set(0.5);
@@ -67,7 +71,7 @@ export function createBallView(layer: Container, frames: readonly Texture[]): Ba
   ball.roundPixels = true;
   // Shown instead of the ball while it's above the top of the screen.
   const marker = drawMarker();
-  layer.addChild(shadow, trail, ball, marker);
+  layer.addChild(shadow.view, trail, ball, marker);
 
   const trailPoints: { x: number; y: number }[] = [];
   let rotation = 0;
@@ -82,7 +86,7 @@ export function createBallView(layer: Container, frames: readonly Texture[]): Ba
       } else trailPoints.shift();
     },
     draw: (b) => {
-      shadow.visible = b.y > -R;
+      shadow.view.visible = b.y > -R;
       placeShadow(shadow, b.x, GROUND_Y - b.y, R);
 
       trail.clear();
@@ -104,7 +108,7 @@ export function createBallView(layer: Container, frames: readonly Texture[]): Ba
       if (frame && ball.texture !== frame) ball.texture = frame;
     },
     destroy: () => {
-      for (const child of [shadow, trail, ball, marker]) child.destroy();
+      for (const child of [shadow.view, trail, ball, marker]) child.destroy();
     },
   };
 }

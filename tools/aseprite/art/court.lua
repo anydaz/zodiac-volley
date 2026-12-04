@@ -7,6 +7,7 @@
 --   foam      32x3     one tileable wave line (scrolled in rows over the sea)
 --   net       9x80     the pole, anchored at its bottom centre on the sand (it slides)
 --   ball      22x22    12 frames: the jade-and-gold ball spun in 30 degree steps
+--   shadow    44x10    21 frames: ground shadows 4 to 44 art px wide
 -- Layout matches the old vector court (court-view.ts): sea from y 186, sand from y 220.
 --
 -- Script params: dir (output folder for the .aseprite files).
@@ -32,7 +33,11 @@ local HEX = {
   cloudShade = "#dcefff",
   cloudEdge = "#c4e3f7",
   sand = "#f3d58c",
+  sandLight = "#f8e2a4",
+  sandShade = "#eacb7f",
   sandEdge = "#e4c070",
+  shadow = "#5a3c14",
+  shadowRim = "#8a6a3a",
   speckDark = "#dcb86e",
   speckDeep = "#c79f58",
   speckLight = "#fbe7b0",
@@ -186,11 +191,35 @@ do
     img:drawPixel(gx + 1, gy, C.foam)
   end
 
-  -- sand: darker lip, then speckles
+  -- sand: a darker lip under the sea, a sunlit band, a darker foreground, then wind ripples
+  -- and speckles
+  local DRY_LIGHT, SHADE_FROM = GROUND + 6, GROUND + 20
   for y = GROUND, H - 1 do
-    for x = 0, W - 1 do img:drawPixel(x, y, y <= GROUND + 1 and C.sandEdge or C.sand) end
+    for x = 0, W - 1 do
+      local c = C.sand
+      if y <= GROUND + 1 then c = C.sandEdge
+      elseif y >= DRY_LIGHT and y < DRY_LIGHT + 7 then
+        -- dithered at both edges
+        local edge = math.min(y - DRY_LIGHT, DRY_LIGHT + 6 - y)
+        if edge >= 1 or bayer(x, y) < 0.5 then c = C.sandLight end
+      elseif y >= SHADE_FROM then
+        if bayer(x, y) < math.min(0.5, (y - SHADE_FROM + 1) / 10) then c = C.sandShade end
+      end
+      img:drawPixel(x, y, c)
+    end
   end
-  for _ = 1, 320 do
+  -- wind ripples: shallow arcs, lit on top and shaded underneath
+  for _ = 1, 30 do
+    local rx = math.floor(rand() * (W - 8))
+    local ry = GROUND + 5 + math.floor(rand() * (H - GROUND - 7))
+    local len = 4 + math.floor(rand() * 4)
+    for i = 0, len - 1 do
+      local lift = (i > 0 and i < len - 1) and 1 or 0
+      img:drawPixel(rx + i, ry - lift, C.sandLight)
+      img:drawPixel(rx + i, ry - lift + 1, C.speckDark)
+    end
+  end
+  for _ = 1, 280 do
     local x, y = math.floor(rand() * W), GROUND + 3 + math.floor(rand() * (H - GROUND - 3))
     local r = rand()
     img:drawPixel(x, y, (r < 0.65 and C.speckDark) or (r < 0.85 and C.speckDeep) or C.speckLight)
@@ -327,6 +356,40 @@ do
   local tag = s:newTag(1, FRAMES)
   tag.name = "spin"
   save(s, "ball")
+end
+
+-- ------------------------------------------------------------------ shadow
+-- One flat ellipse per even width, 4 to 44 art px (frame i is 2 + 2i wide), about 0.22 as tall,
+-- centred in a 44x10 frame. The game picks the frame by size and height and draws it
+-- see-through; a paler 1 px rim softens the edge on the bigger ones.
+do
+  local W, H, MIN, MAX = 44, 10, 4, 44
+  local frames = (MAX - MIN) // 2 + 1
+  local s = newFile(W, H, frames)
+  for f = 1, frames do
+    local w = MIN + (f - 1) * 2
+    local h = math.max(2, 2 * math.floor(w * 0.22 / 2 + 0.5))
+    local a, b = w / 2, h / 2
+    local function inside(x, y)
+      local dx, dy = (x + 0.5 - W / 2) / a, (y + 0.5 - H / 2) / b
+      return dx * dx + dy * dy <= 1
+    end
+    local img = Image(W, H, ColorMode.RGB)
+    for y = 0, H - 1 do
+      for x = 0, W - 1 do
+        if inside(x, y) then
+          local rim = not (inside(x - 1, y) and inside(x + 1, y) and inside(x, y - 1) and inside(x, y + 1))
+          -- small shadows stay one colour
+          img:drawPixel(x, y, (rim and w >= 12) and C.shadowRim or C.shadow)
+        end
+      end
+    end
+    s:newCel(s.layers[1], f, img, Point(0, 0))
+  end
+  s.layers[1].name = "shadow"
+  local tag = s:newTag(1, frames)
+  tag.name = "sizes"
+  save(s, "shadow")
 end
 
 print("drew court art into " .. dir)
