@@ -37,6 +37,12 @@ Art work also needs [Aseprite](https://www.aseprite.org/) (see the [art guide](d
 CI runs format, lint, typecheck, test, build and the visual test on every push to `main` and every
 pull request.
 
+Every pull request also deploys the client to its own Cloudflare Pages preview
+(`pr-<number>.<project>.pages.dev`), linked in a PR comment. Setup, once: create a Pages project
+(direct upload), then add the repo secrets `CLOUDFLARE_API_TOKEN` (permission: Cloudflare Pages
+Edit) and `CLOUDFLARE_ACCOUNT_ID`, and the variable `CLOUDFLARE_PAGES_PROJECT` if the project
+isn't called `zodiac-volley`. Without the secrets the workflow builds and skips the deploy.
+
 Visual baselines are per platform: `darwin` locally, `linux` in CI. To regenerate the Linux ones,
 run the CI workflow manually with **update visual baselines** ticked.
 

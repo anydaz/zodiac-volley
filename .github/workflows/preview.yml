@@ -1,0 +1,67 @@
+name: Preview
+
+# PLAN P2.9: every pull request gets its own Cloudflare Pages deployment of the client,
+# linked in a PR comment. Needs the repo secrets CLOUDFLARE_API_TOKEN (Pages: Edit) and
+# CLOUDFLARE_ACCOUNT_ID; the Pages project name comes from the CLOUDFLARE_PAGES_PROJECT
+# variable (default zodiac-volley). Without the secrets (forks, not set up yet) the job
+# builds and skips the deploy.
+
+on:
+  pull_request:
+
+concurrency:
+  group: preview-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    name: Deploy client preview
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      deployments: write
+      pull-requests: write
+    env:
+      HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+      PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'zodiac-volley' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @zodiac/client build
+
+      - name: Deploy to Cloudflare Pages
+        id: deploy
+        if: env.HAS_CLOUDFLARE == 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          # One stable alias per PR: pr-<number>.<project>.pages.dev
+          command: >-
+            pages deploy apps/client/dist
+            --project-name=${{ env.PAGES_PROJECT }}
+            --branch=pr-${{ github.event.pull_request.number }}
+            --commit-hash=${{ github.event.pull_request.head.sha }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Comment the preview link
+        if: env.HAS_CLOUDFLARE == 'true'
+        uses: marocchino/sticky-pull-request-comment@v3
+        with:
+          header: preview
+          message: |
+            **Client preview:** ${{ steps.deploy.outputs.pages-deployment-alias-url || steps.deploy.outputs.deployment-url }}
+
+            This commit: ${{ steps.deploy.outputs.deployment-url }} (`${{ github.event.pull_request.head.sha }}`)
+
+      - name: Note the skipped deploy
+        if: env.HAS_CLOUDFLARE != 'true'
+        run: echo "::notice::Cloudflare secrets not available; built the client but skipped the preview deploy."
