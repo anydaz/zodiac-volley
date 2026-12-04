@@ -10,6 +10,10 @@ export type NetConfig = {
   readonly snapshotCount: number;
   /** How often peers exchange state hashes to detect desyncs (P3.5). */
   readonly hashIntervalFrames: number;
+  /** Frames of lead over the remote that time sync tolerates before slowing down (P3.4). */
+  readonly syncToleranceFrames: number;
+  /** While ahead, skip one tick per this many: lower = catches up faster, more visible. */
+  readonly syncSkipIntervalFrames: number;
 };
 
 export const DEFAULT_NET_CONFIG: NetConfig = {
@@ -17,4 +21,6 @@ export const DEFAULT_NET_CONFIG: NetConfig = {
   maxRollbackFrames: 8,
   snapshotCount: 16,
   hashIntervalFrames: secToFrames(0.5),
+  syncToleranceFrames: 1,
+  syncSkipIntervalFrames: 20,
 };

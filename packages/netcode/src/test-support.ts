@@ -8,6 +8,8 @@ import {
   type SimState,
 } from '@zodiac/sim';
 
+import type { NetMessage, Transport } from './transport.ts';
+
 /** A short match between two different animals, for tests. */
 export const TEST_CONFIG: MatchConfig = { seed: 1234, characters: ['ox', 'rabbit'], winScore: 3 };
 
@@ -33,4 +35,32 @@ export function referenceState(config: MatchConfig, frames: number, delayFrames:
     state = step(state, [delayed(0, state.frame), delayed(1, state.frame)]).state;
   }
   return state;
+}
+
+/** Two transports joined by a link that delivers every message `delayTicks` ticks later. */
+export type TestLink = {
+  readonly transports: readonly [Transport, Transport];
+  /** Moves the link's clock on by one tick. */
+  advance: () => void;
+};
+
+/** A perfect link with a fixed one-way delay: no loss, no jitter (FakeTransport adds those). */
+export function createTestLink(delayTicks: number): TestLink {
+  let now = 0;
+  const queues: { dueTick: number; message: NetMessage }[][] = [[], []];
+  const transport = (from: 0 | 1): Transport => ({
+    send: (message) => queues[from === 0 ? 1 : 0]?.push({ dueTick: now + delayTicks, message }),
+    receive: () => {
+      const queue = queues[from] ?? [];
+      const due = queue.filter((m) => m.dueTick <= now).map((m) => m.message);
+      queues[from] = queue.filter((m) => m.dueTick > now);
+      return due;
+    },
+  });
+  return {
+    transports: [transport(0), transport(1)],
+    advance: () => {
+      now += 1;
+    },
+  };
 }

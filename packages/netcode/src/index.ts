@@ -7,5 +7,15 @@ export {
   type LocalInputBuffer,
 } from './input-buffer.ts';
 export { DEFAULT_NET_CONFIG, type NetConfig } from './net-config.ts';
+export {
+  createPeerSession,
+  MAX_INPUTS_PER_MESSAGE,
+  type PeerSession,
+  type PeerSessionOptions,
+  type TickOutcome,
+  type TickResult,
+} from './peer-session.ts';
 export { createRollbackSim, type AdvanceResult, type RollbackSim } from './rollback.ts';
 export { createSnapshotRing, type SnapshotRing } from './snapshot-ring.ts';
+export { createTimeSync, type TimeSync } from './time-sync.ts';
+export type { InputMessage, NetMessage, Transport } from './transport.ts';
