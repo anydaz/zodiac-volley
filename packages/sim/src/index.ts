@@ -23,6 +23,8 @@ export {
   NO_INPUT,
   type InputFrame,
 } from './input.ts';
+export { cloneState } from './clone.ts';
+export { hashState } from './hash.ts';
 export { createMatch } from './match.ts';
 export { clamp, len, moveToward, sign, type Sign } from './math.ts';
 export {
