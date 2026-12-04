@@ -1,0 +1,48 @@
+import type { SimEvent } from '@zodiac/sim';
+
+import { assertNever } from '../lib/assert-never';
+import type { SoundId } from './sounds';
+
+const NONE: readonly SoundId[] = [];
+
+/** The sounds a sim event makes (prototype `sfx` calls). */
+export function soundsForEvent(event: SimEvent): readonly SoundId[] {
+  switch (event.type) {
+    case 'bump':
+      return ['hit'];
+    case 'spike':
+      return ['spike'];
+    case 'jump':
+      return ['jump'];
+    case 'dive':
+      return ['dive'];
+    case 'bounce':
+    case 'deflect':
+      return ['wall'];
+    case 'point':
+      return ['point'];
+    case 'matchOver':
+      return ['win'];
+    case 'skillCast':
+      // Instant skills make their sound when they fire, on the same frame.
+      return event.windupFrames > 0 ? ['cast'] : NONE;
+    case 'skillFire':
+      switch (event.skill) {
+        case 'plow':
+          return ['stomp'];
+        case 'stoneGaze':
+          return ['beam', 'stone'];
+        case 'moonLeap':
+          return ['moon'];
+        case 'stormWind':
+          return ['wind'];
+        default:
+          return assertNever(event.skill);
+      }
+    case 'rallyStart':
+    case 'roundStart':
+      return NONE;
+    default:
+      return assertNever(event);
+  }
+}

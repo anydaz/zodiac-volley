@@ -1,0 +1,43 @@
+/** One synthesised beep: an oscillator with a gain envelope and optional pitch slide. */
+export type Tone = {
+  readonly freqHz: number;
+  readonly durationSec: number;
+  readonly wave: OscillatorType;
+  /** Peak gain before the master volume. */
+  readonly gain: number;
+  /** Pitch change over the tone, Hz (exponential ramp). */
+  readonly slideHz: number;
+  readonly delaySec: number;
+};
+
+const tone = (
+  freqHz: number,
+  durationSec: number,
+  wave: OscillatorType = 'square',
+  gain = 0.07,
+  slideHz = 0,
+  delaySec = 0,
+): Tone => ({ freqHz, durationSec, wave, gain, slideHz, delaySec });
+
+/**
+ * The prototype's sound effects, as data. Short synthesised tones until real audio files
+ * exist (then they move to the asset manifest as .ogg + .m4a).
+ */
+export const SOUNDS = {
+  hit: [tone(540, 0.07, 'square', 0.06, 120)],
+  spike: [tone(160, 0.28, 'sawtooth', 0.09, -100), tone(1100, 0.14, 'square', 0.05, -700)],
+  jump: [tone(280, 0.12, 'triangle', 0.08, 260)],
+  dive: [tone(220, 0.16, 'triangle', 0.08, -120)],
+  wall: [tone(330, 0.05, 'triangle', 0.05)],
+  point: [tone(660, 0.1), tone(880, 0.16, 'square', 0.07, 0, 0.11)],
+  win: [523, 659, 784, 1047].map((f, i) => tone(f, 0.18, 'square', 0.07, 0, i * 0.14)),
+  select: [tone(700, 0.05, 'square', 0.05)],
+  cast: [tone(440, 0.25, 'sine', 0.08, 440)],
+  stomp: [tone(90, 0.35, 'sawtooth', 0.12, -40), tone(60, 0.4, 'square', 0.08, -20, 0.05)],
+  beam: [tone(900, 0.3, 'sine', 0.06, -500)],
+  stone: [tone(200, 0.2, 'square', 0.08, -150), tone(120, 0.25, 'triangle', 0.08, -60, 0.05)],
+  moon: [tone(500, 0.4, 'sine', 0.08, 700)],
+  wind: [tone(300, 0.6, 'sawtooth', 0.04, 200)],
+} as const satisfies Record<string, readonly Tone[]>;
+
+export type SoundId = keyof typeof SOUNDS;

@@ -1,6 +1,7 @@
 import { constants } from '@zodiac/sim';
 import { mount } from 'svelte';
 
+import { createAudio } from './audio/audio';
 import { boundCodes } from './input/bindings';
 import { createKeyboard } from './input/keyboard';
 import { connectedGamepads, createLocalInput } from './input/local-input';
@@ -11,6 +12,7 @@ import { createRenderer } from './render/create-renderer';
 import type { MatchText } from './render/match-text';
 import { createMatchView } from './render/match-view';
 import { createScene } from './render/scene';
+import { createAudioSettingsStore } from './state/audio-settings';
 import { createBindingsStore } from './state/bindings';
 import App from './ui/App.svelte';
 import { matchText } from './ui/strings';
@@ -23,6 +25,14 @@ if (!gameHost || !uiHost) throw new Error('index.html is missing #game or #ui');
 const renderer = await createRenderer(gameHost);
 const scene = createScene(renderer.app.stage);
 mount(App, { target: uiHost, props: { version: '0.0.0' } });
+
+const audioSettings = createAudioSettingsStore(localStorage);
+const audio = createAudio(audioSettings.get());
+audioSettings.subscribe(audio.apply);
+// Until the settings screen (P2.6): M toggles mute, like the prototype.
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'KeyM' && !e.repeat) audioSettings.toggleMute();
+});
 
 const bindings = createBindingsStore(localStorage);
 const keyboard = createKeyboard();
@@ -37,7 +47,7 @@ const match = createOfflineMatch(
 );
 const text: MatchText = matchText(true);
 const view = createMatchView(scene, match.state, text);
-const presenter = createPresenter([view.showEvent]);
+const presenter = createPresenter([view.showEvent, audio.playEvent]);
 
 startGameLoop({
   tick: () => {
