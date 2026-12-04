@@ -6,3 +6,4 @@ prototype/
 art/
 # Aseprite exports are generated
 apps/client/src/assets/sprites/
+.impeccable/hook.cache.json

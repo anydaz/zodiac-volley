@@ -6,9 +6,7 @@
       {
         "rule": "border-accent-on-rounded",
         "value": "*",
-        "files": [
-          "apps/client/storybook-static/assets/Color-P2DH5WMN-CZwPhyHC.js"
-        ],
+        "files": ["apps/client/storybook-static/assets/Color-P2DH5WMN-CZwPhyHC.js"],
         "createdAt": "2026-12-03T16:59:44.868Z",
         "reason": "Claude triage: generated Storybook build output (Storybook's own vendor UI bundle, gitignored), not project design code"
       }

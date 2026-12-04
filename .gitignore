@@ -33,3 +33,6 @@ Thumbs.db
 
 # local tool output
 .playwright-mcp/
+
+# Local design-hook cache
+.impeccable/hook.cache.json
