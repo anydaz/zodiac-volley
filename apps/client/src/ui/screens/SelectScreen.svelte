@@ -26,7 +26,7 @@
 
 <section class="screen">
   <div class="scrim"></div>
-  <div class="heading"><Headline size={34} tone="gold" level={1}>{t.heading}</Headline></div>
+  <div class="heading"><Headline scale={3} tone="gold" level={1}>{t.heading}</Headline></div>
   <div class="cards">
     {#each CHARACTER_IDS as id, index (id)}
       <CharacterCard
@@ -72,10 +72,8 @@
     right: 0;
     margin: 0;
     text-align: center;
-    font-size: 14px;
-    font-weight: 700;
+    font-size: var(--text-2);
     color: var(--color-white);
-    -webkit-text-stroke: 0.2em var(--color-ink);
-    paint-order: stroke fill;
+    text-shadow: var(--outline-pixel);
   }
 </style>

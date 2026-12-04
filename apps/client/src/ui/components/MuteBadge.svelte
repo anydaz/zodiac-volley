@@ -14,8 +14,7 @@
     padding: 2px var(--space-3);
     border-radius: var(--radius-pill);
     background: var(--color-panel);
-    font-size: 13px;
-    font-weight: 700;
+    font-size: var(--text-1);
     color: var(--color-white);
   }
 </style>

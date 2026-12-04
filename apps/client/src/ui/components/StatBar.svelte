@@ -22,8 +22,7 @@
 
   .label {
     width: 32px;
-    font-size: 11px;
-    font-weight: 700;
+    font-size: var(--text-1);
     color: var(--color-card-muted);
   }
 

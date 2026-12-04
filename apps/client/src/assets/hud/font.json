@@ -1,11 +1,11 @@
 {
   "frames": {
     "font_0": {
-      "frame": { "x": 0, "y": 0, "w": 126, "h": 120 },
+      "frame": { "x": 0, "y": 0, "w": 126, "h": 168 },
       "rotated": false,
       "trimmed": false,
-      "spriteSourceSize": { "x": 0, "y": 0, "w": 126, "h": 120 },
-      "sourceSize": { "w": 126, "h": 120 },
+      "spriteSourceSize": { "x": 0, "y": 0, "w": 126, "h": 168 },
+      "sourceSize": { "w": 126, "h": 168 },
       "duration": 100
     }
   },
@@ -14,7 +14,7 @@
     "version": "1.3.18.6-arm64",
     "image": "font.png",
     "format": "RGBA8888",
-    "size": { "w": 126, "h": 120 },
+    "size": { "w": 126, "h": 168 },
     "scale": "1",
     "frameTags": [],
     "slices": [
@@ -305,8 +305,112 @@
         "keys": [{ "frame": 0, "bounds": { "x": 42, "y": 48, "w": 7, "h": 11 } }]
       },
       {
+        "name": "U+0028",
+        "keys": [{ "frame": 0, "bounds": { "x": 50, "y": 48, "w": 4, "h": 11 } }]
+      },
+      {
+        "name": "U+0029",
+        "keys": [{ "frame": 0, "bounds": { "x": 55, "y": 48, "w": 4, "h": 11 } }]
+      },
+      {
+        "name": "U+005B",
+        "keys": [{ "frame": 0, "bounds": { "x": 60, "y": 48, "w": 4, "h": 11 } }]
+      },
+      {
+        "name": "U+005D",
+        "keys": [{ "frame": 0, "bounds": { "x": 65, "y": 48, "w": 4, "h": 11 } }]
+      },
+      {
+        "name": "U+002B",
+        "keys": [{ "frame": 0, "bounds": { "x": 70, "y": 48, "w": 5, "h": 11 } }]
+      },
+      {
+        "name": "U+003D",
+        "keys": [{ "frame": 0, "bounds": { "x": 76, "y": 48, "w": 5, "h": 11 } }]
+      },
+      {
+        "name": "U+003B",
+        "keys": [{ "frame": 0, "bounds": { "x": 82, "y": 48, "w": 3, "h": 11 } }]
+      },
+      {
+        "name": "U+005C",
+        "keys": [{ "frame": 0, "bounds": { "x": 0, "y": 60, "w": 7, "h": 11 } }]
+      },
+      {
+        "name": "U+0060",
+        "keys": [{ "frame": 0, "bounds": { "x": 8, "y": 60, "w": 4, "h": 11 } }]
+      },
+      {
+        "name": "U+005F",
+        "keys": [{ "frame": 0, "bounds": { "x": 13, "y": 60, "w": 6, "h": 11 } }]
+      },
+      {
+        "name": "U+0022",
+        "keys": [{ "frame": 0, "bounds": { "x": 20, "y": 60, "w": 5, "h": 11 } }]
+      },
+      {
+        "name": "U+0025",
+        "keys": [{ "frame": 0, "bounds": { "x": 26, "y": 60, "w": 7, "h": 11 } }]
+      },
+      {
+        "name": "U+0023",
+        "keys": [{ "frame": 0, "bounds": { "x": 34, "y": 60, "w": 7, "h": 11 } }]
+      },
+      {
+        "name": "U+0026",
+        "keys": [{ "frame": 0, "bounds": { "x": 42, "y": 60, "w": 7, "h": 11 } }]
+      },
+      {
+        "name": "U+002A",
+        "keys": [{ "frame": 0, "bounds": { "x": 50, "y": 60, "w": 7, "h": 11 } }]
+      },
+      {
+        "name": "U+003C",
+        "keys": [{ "frame": 0, "bounds": { "x": 58, "y": 60, "w": 5, "h": 11 } }]
+      },
+      {
+        "name": "U+003E",
+        "keys": [{ "frame": 0, "bounds": { "x": 64, "y": 60, "w": 5, "h": 11 } }]
+      },
+      {
+        "name": "U+2013",
+        "keys": [{ "frame": 0, "bounds": { "x": 70, "y": 60, "w": 6, "h": 11 } }]
+      },
+      {
+        "name": "U+2014",
+        "keys": [{ "frame": 0, "bounds": { "x": 77, "y": 60, "w": 7, "h": 11 } }]
+      },
+      {
+        "name": "U+2019",
+        "keys": [{ "frame": 0, "bounds": { "x": 85, "y": 60, "w": 4, "h": 11 } }]
+      },
+      {
+        "name": "U+2026",
+        "keys": [{ "frame": 0, "bounds": { "x": 90, "y": 60, "w": 7, "h": 11 } }]
+      },
+      {
+        "name": "U+2191",
+        "keys": [{ "frame": 0, "bounds": { "x": 98, "y": 60, "w": 7, "h": 11 } }]
+      },
+      {
+        "name": "U+2193",
+        "keys": [{ "frame": 0, "bounds": { "x": 106, "y": 60, "w": 7, "h": 11 } }]
+      },
+      {
+        "name": "U+25B6",
+        "keys": [{ "frame": 0, "bounds": { "x": 0, "y": 72, "w": 6, "h": 11 } }]
+      },
+      {
+        "name": "U+2713",
+        "keys": [{ "frame": 0, "bounds": { "x": 7, "y": 72, "w": 7, "h": 11 } }]
+      },
+      {
+        "name": "U+00D7",
+        "keys": [{ "frame": 0, "bounds": { "x": 15, "y": 72, "w": 7, "h": 11 } }]
+      },
+      {
         "name": "U+0020",
-        "keys": [{ "frame": 0, "bounds": { "x": 50, "y": 48, "w": 5, "h": 11 } }]
+        "keys": [{ "frame": 0, "bounds": { "x": 23, "y": 72, "w": 5, "h": 11 } }]
       }
     ]
   }

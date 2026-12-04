@@ -1,7 +1,24 @@
 /* Palette, type and spacing for the Svelte UI (frontend.md → Styling). Components use only
    these variables. Colours follow the in-game art: ink outline, gold highlight. */
+@font-face {
+  /* Built from the HUD pixel font by tools/aseprite/export-hud.sh: never edit by hand. */
+  font-family: 'Zodiac Pixel';
+  src: url('../assets/hud/pixel-font.otf') format('opentype');
+  font-display: block;
+}
+
 :root {
-  --font-game: system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font-game: 'Zodiac Pixel', system-ui, sans-serif;
+  /* Pixel font sizes: 1 font px is 1, 2, 3… stage px. Use only these (or Headline's scale),
+     so every glyph pixel is the same size. The HUD draws at 2. */
+  --text-1: 10px;
+  --text-2: 20px;
+  --text-3: 30px;
+  /* The HUD's 1 font px ink outline around pixel text. */
+  --outline-pixel:
+    -0.1em -0.1em 0 var(--color-ink), 0 -0.1em 0 var(--color-ink), 0.1em -0.1em 0 var(--color-ink),
+    -0.1em 0 0 var(--color-ink), 0.1em 0 0 var(--color-ink), -0.1em 0.1em 0 var(--color-ink),
+    0 0.1em 0 var(--color-ink), 0.1em 0.1em 0 var(--color-ink);
 
   --color-ink: #2b2b4a;
   --color-gold: #ffe14d;
@@ -20,7 +37,6 @@
   --color-scrim-heavy: rgb(20 25 40 / 0.82);
   --color-focus: #ffe14d;
 
-  --outline-text: 0.16em;
   --radius-card: 14px;
   --radius-pill: 999px;
   --radius-control: 8px;

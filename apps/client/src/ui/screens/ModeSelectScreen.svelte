@@ -11,7 +11,7 @@
 </script>
 
 <section class="screen">
-  <Headline size={44} tone="gold" level={1}>{t.heading}</Headline>
+  <Headline scale={4} tone="gold" level={1}>{t.heading}</Headline>
   <div class="menu">
     <MenuList label={t.heading}>
       <MenuButton label={t.vsCpu} onclick={() => onchoose('cpu')} isDefault />
@@ -36,10 +36,8 @@
   }
   .hint {
     margin: var(--space-4) 0 0;
-    font-size: 16px;
-    font-weight: 700;
+    font-size: var(--text-2);
     color: var(--color-white);
-    -webkit-text-stroke: 0.2em var(--color-ink);
-    paint-order: stroke fill;
+    text-shadow: var(--outline-pixel);
   }
 </style>

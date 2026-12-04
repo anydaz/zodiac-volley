@@ -12,7 +12,7 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
   ox: {
     name: 'Ox',
     skillName: 'Plow the Field',
-    skillDescription: 'Stomp! The net slides toward you: your court ¼, theirs ¾ for 4s.',
+    skillDescription: 'Stomp! The net slides toward you: your court 1/4, theirs 3/4 for 4s.',
   },
   snake: {
     name: 'Snake',

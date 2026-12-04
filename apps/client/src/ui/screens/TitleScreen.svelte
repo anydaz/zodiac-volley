@@ -10,7 +10,7 @@
 </script>
 
 <section class="screen">
-  <div class="logo"><Headline size={64} tone="gold" level={1}>{t.logo}</Headline></div>
+  <div class="logo"><Headline scale={6} tone="gold" level={1}>{t.logo}</Headline></div>
   <p class="tagline">{t.tagline}</p>
   <div class="menu">
     <MenuList label={t.logo}>
@@ -32,35 +32,31 @@
   }
 
   .logo {
-    animation: sway 3.5s ease-in-out infinite alternate;
+    animation: bob 1.6s steps(2, jump-none) infinite alternate;
   }
-  @keyframes sway {
-    from {
-      rotate: -1.2deg;
-    }
+  /* Whole font px only (the logo is at 6 stage px per font px). */
+  @keyframes bob {
     to {
-      rotate: 1.2deg;
+      translate: 0 -6px;
     }
   }
 
   .tagline,
   .hint {
     margin: 0;
-    font-weight: 700;
     color: var(--color-white);
-    -webkit-text-stroke: 0.2em var(--color-ink);
-    paint-order: stroke fill;
+    text-shadow: var(--outline-pixel);
   }
   .tagline {
     margin-top: var(--space-3);
-    font-size: 15px;
+    font-size: var(--text-2);
   }
   .menu {
     margin-top: 34px;
   }
   .hint {
     margin-top: var(--space-4);
-    font-size: 16px;
+    font-size: var(--text-2);
   }
 
   @media (prefers-reduced-motion: reduce) {

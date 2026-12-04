@@ -116,8 +116,7 @@
     border-radius: var(--radius-pill);
     background: var(--color-p1);
     color: var(--color-white);
-    font-size: 13px;
-    font-weight: 800;
+    font-size: var(--text-1);
     z-index: 1;
   }
   .badge.right {
@@ -149,8 +148,7 @@
 
   .name {
     margin-top: var(--space-2);
-    font-size: 22px;
-    font-weight: 800;
+    font-size: var(--text-2);
   }
 
   .stats {
@@ -162,15 +160,13 @@
 
   .skill {
     margin-top: var(--space-3);
-    font-size: 14px;
-    font-weight: 800;
+    font-size: var(--text-1);
   }
 
   .description {
     margin-top: var(--space-1);
-    font-size: 11.5px;
-    font-weight: 600;
-    line-height: 15px;
+    font-size: var(--text-1);
+    line-height: 12px;
     color: var(--color-card-muted);
   }
 

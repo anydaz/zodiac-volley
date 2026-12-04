@@ -23,7 +23,7 @@
 </script>
 
 <section class="screen" aria-live="polite">
-  <div class="message"><Headline size={56} tone="gold" level={1}>{message}</Headline></div>
+  <div class="message"><Headline scale={5} tone="gold" level={1}>{message}</Headline></div>
   <p class="score">{t.score(score[0], score[1])}</p>
   <div class="menu">
     <MenuList label={message}>
@@ -44,20 +44,19 @@
     padding-top: 136px;
   }
   .message {
-    animation: pulse 0.7s ease-in-out infinite alternate;
+    animation: bob 0.7s steps(2, jump-none) infinite alternate;
   }
-  @keyframes pulse {
+  /* Whole font px only (the message is at 5 stage px per font px). */
+  @keyframes bob {
     to {
-      scale: 1.04;
+      translate: 0 -5px;
     }
   }
   .score {
     margin: var(--space-2) 0 0;
-    font-size: 26px;
-    font-weight: 800;
+    font-size: var(--text-3);
     color: var(--color-white);
-    -webkit-text-stroke: 0.18em var(--color-ink);
-    paint-order: stroke fill;
+    text-shadow: var(--outline-pixel);
   }
   .menu {
     margin-top: var(--space-5);

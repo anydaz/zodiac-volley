@@ -35,22 +35,17 @@
     border-radius: var(--radius-pill);
     background: transparent;
     cursor: pointer;
-    font-size: 24px;
-    font-weight: 800;
+    font-size: var(--text-2);
     color: var(--color-white);
-    -webkit-text-stroke: var(--outline-text) var(--color-ink);
-    paint-order: stroke fill;
+    text-shadow: var(--outline-pixel);
     white-space: pre;
-    transition:
-      font-size 80ms ease-out,
-      background-color 80ms ease-out;
+    transition: background-color 80ms ease-out;
   }
 
   .item:focus {
     outline: none;
     background: var(--color-panel);
     color: var(--color-gold);
-    font-size: 28px;
   }
 
   .item:focus::before {
@@ -59,7 +54,7 @@
     left: var(--space-5);
     top: 50%;
     translate: 0 -50%;
-    font-size: 20px;
+    font-size: var(--text-2);
   }
 
   .item:focus-visible {

@@ -10,7 +10,7 @@
 </script>
 
 <section class="screen" aria-label={t.heading}>
-  <Headline size={52} level={1}>{t.heading}</Headline>
+  <Headline scale={5} level={1}>{t.heading}</Headline>
   <div class="menu">
     <MenuList label={t.heading}>
       <MenuButton label={t.resume} onclick={onresume} isDefault />
@@ -37,10 +37,8 @@
   }
   .hint {
     margin: var(--space-4) 0 0;
-    font-size: 18px;
-    font-weight: 800;
+    font-size: var(--text-2);
     color: var(--color-white);
-    -webkit-text-stroke: 0.2em var(--color-ink);
-    paint-order: stroke fill;
+    text-shadow: var(--outline-pixel);
   }
 </style>

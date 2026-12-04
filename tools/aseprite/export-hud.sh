@@ -36,3 +36,6 @@ for file in "${files[@]}"; do
     >/dev/null
   echo "exported $name → ${OUT#"$ROOT"/}/$name.{png,json}"
 done
+
+# The menus (Svelte UI) use the same font as a web font.
+node "$ROOT/tools/pixel-font/src/cli.ts"

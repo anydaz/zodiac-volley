@@ -61,6 +61,9 @@ glyph is a slice named by its code point (`U+0041`). The game tints the fills an
 (4× for scores and the big message). A test checks that every match string has its glyphs: add
 any new character to `font.lua` and run `draw-hud.sh --force`. The skill rings are drawn in code on
 the same art-pixel grid and show the head of the idle sprite (`hudHead` in `character-art.ts`).
+`export-hud.sh` also builds the menus' web font, `assets/hud/pixel-font.otf`, from the same export
+(`tools/pixel-font`: each pixel becomes a square, 100 units per pixel, so CSS `font-size: 10px` is
+1 stage px per pixel).
 
 ## Scale and frame
 

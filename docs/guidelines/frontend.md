@@ -95,6 +95,10 @@ Allowed imports:
 ## Styling
 
 - CSS custom properties for the palette and spacing in one `theme.css`; no hard-coded colors in components.
+- All UI text is in the pixel font (`Zodiac Pixel`, built from the HUD font). Sizes are only
+  `--text-1/2/3` (1, 2, 3 stage px per font px) or `Headline`'s whole-number `scale`, so pixels stay
+  even. Outline text with `text-shadow: var(--outline-pixel)`, not `-webkit-text-stroke`. Animate
+  text in whole font px (stepped), never rotate or scale it.
 - Svelte scoped styles; no global CSS beyond reset + theme.
 
 ## Performance budgets

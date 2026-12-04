@@ -39,7 +39,7 @@
 <svelte:window {onkeydowncapture} />
 
 <section class="screen">
-  <div class="heading"><Headline size={34} tone="gold" level={1}>{t.heading}</Headline></div>
+  <div class="heading"><Headline scale={3} tone="gold" level={1}>{t.heading}</Headline></div>
 
   <div class="panel">
     <div class="sound">
@@ -132,8 +132,7 @@
   }
   h2 {
     margin: 0 0 var(--space-3);
-    font-size: 16px;
-    font-weight: 800;
+    font-size: var(--text-2);
     color: var(--color-gold);
   }
   .field {
@@ -141,8 +140,7 @@
     flex-direction: column;
     gap: var(--space-1);
     margin-bottom: var(--space-3);
-    font-size: 14px;
-    font-weight: 700;
+    font-size: var(--text-1);
   }
   .field.check {
     flex-direction: row;
@@ -165,21 +163,20 @@
   }
   .note {
     margin: var(--space-4) 0 0;
-    font-size: 12px;
-    line-height: 1.5;
+    font-size: var(--text-1);
+    line-height: 1.4;
   }
   table {
     width: 100%;
     border-collapse: collapse;
-    font-size: 13px;
+    font-size: var(--text-1);
   }
   th {
     text-align: left;
-    font-weight: 700;
     padding: 3px var(--space-2) 3px 0;
   }
   thead th {
-    font-size: 12px;
+    font-size: var(--text-1);
     color: var(--color-gold);
   }
   td {
@@ -193,8 +190,7 @@
     border: 1px solid rgb(255 255 255 / 0.35);
     border-radius: var(--radius-control);
     background: rgb(255 255 255 / 0.1);
-    font-size: 13px;
-    font-weight: 700;
+    font-size: var(--text-1);
     cursor: pointer;
   }
   .key:hover,

@@ -86,6 +86,8 @@
     transform-origin: 0 0;
     overflow: hidden;
     font-family: var(--font-game);
+    /* The pixel font has one weight: never fake bold or slanted pixels. */
+    font-synthesis: none;
     pointer-events: auto;
     user-select: none;
   }
