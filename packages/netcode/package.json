@@ -1,0 +1,22 @@
+{
+  "name": "@zodiac/netcode",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Rollback netcode around @zodiac/sim. No WebSocket, Colyseus or DOM.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zodiac/sim": "workspace:*"
+  },
+  "devDependencies": {
+    "@zodiac/config": "workspace:*",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "name": "@zodiac/protocol",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Messages shared by client and server.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "devDependencies": {
+    "@zodiac/config": "workspace:*",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "name": "@zodiac/server",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Matchmaker, input relay and referee (Colyseus). Not a physics host.",
+  "scripts": {
+    "test": "vitest run",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@zodiac/protocol": "workspace:*"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@zodiac/config": "workspace:*",
+    "typescript": "~6.0.3",
+    "vitest": "^5.1.2"
+  }
+}
