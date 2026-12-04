@@ -1,4 +1,5 @@
 import {
+  FRAMES_PER_SECOND,
   hashState,
   type InputFrame,
   type MatchConfig,
@@ -45,6 +46,22 @@ export type TickResult = {
   readonly outcome: TickOutcome;
 };
 
+/** How the connection is doing, for the debug overlay (P3.7) and later metrics (P6.2). */
+export type PeerStats = {
+  /** Smoothed round trip in ms; 0 until measured. */
+  readonly pingMs: number;
+  /** Frames re-simulated over the last second. */
+  readonly rollbackFramesPerSecond: number;
+  /** Deepest single rollback this match. */
+  readonly maxRollbackFrames: number;
+  /** Ticks held still because the remote's inputs were too far behind (P3.3). */
+  readonly stalls: number;
+  /** Ticks skipped by time sync (P3.4). */
+  readonly skips: number;
+  /** How far ahead of the remote we run (negative = behind), as both peers agree. */
+  readonly advantageFrames: number;
+};
+
 export type PeerSessionOptions = {
   readonly config: MatchConfig;
   readonly localSide: Side;
@@ -70,6 +87,7 @@ export type PeerSession = {
   readonly rttFrames: number;
   /** Newest checkpoint frame whose hash both peers agreed on; -1 before any. */
   readonly verifiedFrame: number;
+  readonly stats: PeerStats;
   /**
    * Set once the peers' hashes differ: the session stops stepping and the caller should end the
    * match and log the report. Its `remoteSnapshot` fills in when the remote's copy arrives.
@@ -105,6 +123,21 @@ export function createPeerSession({
   let desyncSendsLeft = DESYNC_RESEND_TICKS;
   // A remote snapshot that arrived before we noticed the mismatch ourselves.
   let earlyRemoteSnapshot: DesyncMessage | null = null;
+  // Frames re-simulated in each of the last second's ticks, and their sum.
+  const recentRollbacks: number[] = new Array<number>(FRAMES_PER_SECOND).fill(0);
+  let recentRollbackSum = 0;
+  let maxRollbackFrames = 0;
+  let stalls = 0;
+  let skips = 0;
+
+  const count = (result: TickResult): void => {
+    const slot = tickCount % recentRollbacks.length;
+    recentRollbackSum += result.rollbackFrames - (recentRollbacks[slot] ?? 0);
+    recentRollbacks[slot] = result.rollbackFrames;
+    maxRollbackFrames = Math.max(maxRollbackFrames, result.rollbackFrames);
+    if (result.outcome === 'stalled') stalls += 1;
+    if (result.outcome === 'skipped') skips += 1;
+  };
 
   const onInput = (message: InputMessage): void => {
     remoteAckFrame = Math.max(remoteAckFrame, message.ackFrame);
@@ -212,6 +245,7 @@ export function createPeerSession({
   };
 
   const finish = (result: TickResult): TickResult => {
+    count(result);
     checkStates();
     if (desync === null) {
       send();
@@ -250,6 +284,16 @@ export function createPeerSession({
     },
     get verifiedFrame() {
       return detector.verifiedFrame;
+    },
+    get stats() {
+      return {
+        pingMs: (rttFrames * 1000) / FRAMES_PER_SECOND,
+        rollbackFramesPerSecond: recentRollbackSum,
+        maxRollbackFrames,
+        stalls,
+        skips,
+        advantageFrames: timeSync.advantageFrames,
+      };
     },
     get desync() {
       return desync;

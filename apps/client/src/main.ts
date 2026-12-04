@@ -12,10 +12,12 @@ import { createKeyboard } from './input/keyboard';
 import { connectedGamepads, createLocalInput } from './input/local-input';
 import { exposeDebugHandle } from './lib/debug-handle';
 import { parseFakeNetFlag } from './net/fake-net-flag';
+import { netStatsLines } from './net/net-stats-text';
 import { createGameSession } from './loop/game-session';
 import { startGameLoop } from './loop/game-loop';
 import { createRenderer } from './render/create-renderer';
 import { createDebugOverlay, type DebugOverlay } from './render/debug-overlay';
+import { createNetOverlay } from './render/net-overlay';
 import type { SpriteChoice } from './render/player-view';
 import type { Portrait } from './lib/portrait';
 import { renderPortraits } from './render/portraits';
@@ -102,6 +104,9 @@ const session = createGameSession(
     go({ name: 'title' });
   },
 );
+// Rollback stats during fake-network matches (P3.7); F4 hides and shows them.
+const netOverlay = createNetOverlay(scene.layers.hud, font);
+let isNetOverlayOn = true;
 
 // The title animals use the match sprites: show them once the sheets are in, so the vector
 // placeholders never flash up first.
@@ -244,6 +249,9 @@ window.addEventListener('keydown', (e) => {
       debugOverlay.destroy();
       debugOverlay = null;
     } else debugOverlay = createDebugOverlay(scene.layers.debug);
+  } else if (e.code === 'F4' && fakeNetwork !== null) {
+    e.preventDefault();
+    isNetOverlayOn = !isNetOverlayOn;
   } else if (import.meta.env.DEV && e.code === 'F3') {
     e.preventDefault();
     isSpritePreview = !isSpritePreview;
@@ -310,6 +318,12 @@ const loop = startGameLoop({
     titleView?.draw();
     session.draw();
     debugOverlay?.draw(session.state);
+    const netTest = session.netTest;
+    netOverlay.draw(
+      isNetOverlayOn && netTest
+        ? netStatsLines(netTest.local.stats, netTest.network.conditions)
+        : null,
+    );
     renderer.render();
   },
 });

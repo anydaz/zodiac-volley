@@ -38,6 +38,26 @@ describe('createPeerSession', () => {
       link.advance();
     }
     expect(sessions[0].rttFrames).toBeCloseTo(8, 0);
+    expect(sessions[0].stats.pingMs).toBeCloseTo((8 * 1000) / 60, -1);
+  });
+
+  it('counts rollbacks and stalls', () => {
+    const { link, sessions } = peers(12);
+    const [a, b] = sessions;
+    let rolledBack = 0;
+    for (let tick = 0; tick < 240; tick++) {
+      rolledBack += a.tick(scriptedInput(0, a.state.frame)).rollbackFrames;
+      b.tick(scriptedInput(1, b.state.frame));
+      link.advance();
+    }
+    const stats = a.stats;
+    expect(rolledBack).toBeGreaterThan(0);
+    expect(stats.maxRollbackFrames).toBeGreaterThan(0);
+    expect(stats.maxRollbackFrames).toBeLessThanOrEqual(DEFAULT_NET_CONFIG.maxRollbackFrames);
+    expect(stats.rollbackFramesPerSecond).toBeGreaterThan(0);
+    expect(stats.rollbackFramesPerSecond).toBeLessThanOrEqual(rolledBack);
+    // Inputs arrive 12 − 2 (input delay) = 10 frames late: past the 8-frame window.
+    expect(stats.stalls).toBeGreaterThan(0);
   });
 
   it('slows the peer that started first until both run within a frame', () => {

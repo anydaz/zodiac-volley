@@ -26,6 +26,7 @@ export {
   MAX_INPUTS_PER_MESSAGE,
   type PeerSession,
   type PeerSessionOptions,
+  type PeerStats,
   type TickOutcome,
   type TickResult,
 } from './peer-session.ts';
