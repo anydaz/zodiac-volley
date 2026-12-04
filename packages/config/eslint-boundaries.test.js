@@ -93,6 +93,12 @@ describe('package boundaries', () => {
     expect(await violations(filePath, `${line}\n\nexport const y = x;\n`)).toEqual([]);
   });
 
+  it('lets sim tooling outside src/ use Node, but not sim code', async () => {
+    const code = "import { writeFileSync } from 'node:fs';\n\nexport const w = writeFileSync;\n";
+    expect(await violations('packages/sim/scripts/record.ts', code)).toEqual([]);
+    expect(await violations('packages/sim/src/record.ts', code)).toContain('no-restricted-imports');
+  });
+
   it('still bans default exports in sim', async () => {
     expect(await violations(SIM, 'export default 1;\n')).toContain('no-restricted-syntax');
   });

@@ -15,9 +15,10 @@ export const NO_DEFAULT_EXPORT = {
   message: 'Use a named export.',
 };
 
-const SIM = 'packages/sim/**/*.ts';
-const NETCODE = 'packages/netcode/**/*.ts';
-const PROTOCOL = 'packages/protocol/**/*.ts';
+// Shipped code only: tooling outside src/ (e.g. packages/sim/scripts) may use Node.
+const SIM = 'packages/sim/src/**/*.ts';
+const NETCODE = 'packages/netcode/src/**/*.ts';
+const PROTOCOL = 'packages/protocol/src/**/*.ts';
 const CLIENT = 'apps/client/**/*.{ts,svelte}';
 const SERVER = 'apps/server/**/*.ts';
 const TESTS = '**/*.test.ts';

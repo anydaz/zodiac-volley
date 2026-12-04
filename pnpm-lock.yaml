@@ -330,6 +330,9 @@ importers:
 
   packages/sim:
     devDependencies:
+      '@types/node':
+        specifier: ^26.6.11
+        version: 26.6.11
       '@zodiac/config':
         specifier: workspace:*
         version: link:../config

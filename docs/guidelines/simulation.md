@@ -101,8 +101,10 @@ export type SkillModule<P> = {
 ## Tests that must exist
 
 - Unit tests for each system and each skill.
-- **Golden replays**: checked-in input logs (`fixtures/*.replay.json`) with expected final hash.
-  If a gameplay change intentionally alters them, regenerate them in the same PR and say so.
+- **Golden replays**: checked-in input logs (`fixtures/*.replay.json`) with expected final hash,
+  plus CPU-vs-CPU match hashes (`fixtures/cpu-matches.json`, also checked in a real browser by
+  `apps/client/e2e/sim-determinism.spec.ts`). If a gameplay change intentionally alters them,
+  regenerate them in the same PR (`pnpm --filter @zodiac/sim fixtures:record`) and say so.
 - **Fuzz determinism**: N random-input matches run twice → identical hashes.
 - **Clone safety**: `step(clone(s))` never mutates `s`.
 - Netcode: two peers via `FakeTransport` under latency/loss end with identical hashes.

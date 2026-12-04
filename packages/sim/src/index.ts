@@ -5,7 +5,12 @@ export {
   type CpuBrain,
   type SpikeAim,
 } from './ai/cpu.ts';
-export { playCpuMatch, type CpuMatchResult } from './ai/cpu-match.ts';
+export {
+  parseCpuMatchFixtures,
+  playCpuMatch,
+  type CpuMatchFixture,
+  type CpuMatchResult,
+} from './ai/cpu-match.ts';
 export {
   CHARACTER_IDS,
   CHARACTERS,
@@ -45,6 +50,14 @@ export {
   type RngOwner,
 } from './rng.ts';
 export { ignoreEvents, type SimEvent, type SimEventBody } from './events.ts';
+export {
+  encodeInputs,
+  parseReplay,
+  playReplay,
+  recordReplay,
+  type InputRun,
+  type Replay,
+} from './replay.ts';
 export { step, type StepResult } from './step.ts';
 export { cooldownFramesOf, skillOf } from './skills/activation.ts';
 export type { SkillId, SkillSpec } from './skills/skill-spec.ts';
