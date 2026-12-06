@@ -1,4 +1,4 @@
-import type { PlayerState, SimState } from '@zodiac/sim';
+import { ownerMotionOf, type PlayerState, type SimState } from '@zodiac/sim';
 
 import type { AnimationName } from '../assets/animations';
 import { facingOf, isRunning } from './player-motion';
@@ -8,6 +8,12 @@ export function animationFor(p: PlayerState, state: SimState): AnimationName {
   const phase = state.phase;
   if (phase.kind === 'over') return phase.winner === p.side ? 'win' : 'lose';
   if (p.castFrames > 0) return 'skill';
+  // Blazing Dash: a lunge pose, toward the net or away; the spike pose once hit is pressed.
+  const dash = p.stoneFrames > 0 ? null : ownerMotionOf(state, p.side);
+  if (dash) {
+    if (p.spikeFrames > 0) return 'spike';
+    return dash.vx * facingOf(p.side) >= 0 ? 'dive-forward' : 'dive-back';
+  }
   // Diving toward the net (the way the art faces) is a forward dive; away from it, a back dive.
   if (p.dive) return p.dive.dir === facingOf(p.side) ? 'dive-forward' : 'dive-back';
   if (p.isAirborne) return p.spikeFrames > 0 ? 'spike' : 'jump';

@@ -1,5 +1,5 @@
 {
-  "$comment": "Art data per character. size must match packages/sim characters (checked by the asset lint). Each palette slot is a ramp: [light, base, shade]. Slot order is fixed (see spec.json paletteSlots) so the renderer can palette-swap (e.g. Stone Gaze). Optional frames: frame count per tag (new-character.sh), within spec.json ranges.",
+  "$comment": "Art data per character. size must match packages/sim characters (checked by the asset lint). Each palette slot is a ramp: [light, base, shade]. Slot order is fixed (see spec.json paletteSlots) so the renderer can palette-swap (e.g. Stone Gaze). Optional frames: frame count per tag (new-character.sh), within spec.json ranges. artOnly: true = art made ahead of the sim roster (Sprite Lab only, not selectable); remove it when the animal joins packages/sim.",
   "characters": [
     {
       "id": "ox",
@@ -81,6 +81,77 @@
         "dark": ["#946255", "#5a1410", "#491620"],
         "accent": ["#f7d37e", "#f2c14e", "#ac8748"],
         "cheek": ["#f7b090", "#f28b6a", "#ac645a"]
+      },
+      "frames": {
+        "idle": 4,
+        "run": 6,
+        "jump": 3,
+        "spike": 4,
+        "dive-forward": 3,
+        "dive-back": 3,
+        "skill": 3,
+        "win": 4,
+        "lose": 3
+      }
+    },
+    {
+      "id": "rat",
+      "name": "Rat",
+      "size": 1,
+      "artOnly": true,
+      "palette": {
+        "body": ["#a3968a", "#827468", "#5c5052"],
+        "belly": ["#e4d9cb", "#d3c5b3", "#958a86"],
+        "dark": ["#776a60", "#3a302d", "#2d2528"],
+        "accent": ["#f4b8bc", "#ea929e", "#a76779"],
+        "cheek": ["#f3c3bf", "#eda9ab", "#a97986"]
+      },
+      "frames": {
+        "idle": 4,
+        "run": 6,
+        "jump": 3,
+        "spike": 4,
+        "dive-forward": 3,
+        "dive-back": 3,
+        "skill": 3,
+        "win": 4,
+        "lose": 3
+      }
+    },
+    {
+      "id": "horse",
+      "name": "Horse",
+      "size": 2,
+      "palette": {
+        "body": ["#dc9a62", "#c27440", "#8c4e30"],
+        "belly": ["#f6dbb5", "#efc797", "#ae896c"],
+        "dark": ["#7d5546", "#45281b", "#36201f"],
+        "accent": ["#7b4936", "#57301f", "#3d2320"],
+        "cheek": ["#f3cdb0", "#e8b48f", "#a77d6d"]
+      },
+      "frames": {
+        "idle": 4,
+        "run": 6,
+        "jump": 3,
+        "spike": 4,
+        "dive-forward": 3,
+        "dive-back": 3,
+        "skill": 3,
+        "win": 4,
+        "lose": 3
+      }
+    },
+    {
+      "id": "goat",
+      "name": "Goat",
+      "size": 4,
+      "artOnly": true,
+      "palette": {
+        "body": ["#fbf4e0", "#eee0bf", "#b2a48e"],
+        "belly": ["#fffbf2", "#f9f2e2", "#bcb2a6"],
+        "dark": ["#8e8072", "#4c4136", "#3a3130"],
+        "accent": ["#cbbda5", "#a2917a", "#6e6257"],
+        "cheek": ["#eee2d0", "#dccab2", "#9e8f80"]
       },
       "frames": {
         "idle": 4,

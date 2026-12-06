@@ -88,13 +88,20 @@ export type LocalInputBuffer = InputBuffer & {
  *
  * Delay trades input lag for fewer rollbacks: with `d` frames of delay, a remote peer gets each
  * input `d` frames before it's needed, so up to `d` frames of one-way latency cost nothing.
+ *
+ * `log` (our inputs from frame 0, when resuming a match) comes first and wins: it may have been
+ * recorded with another delay, and the opponent has already played those inputs.
  */
-export function createLocalInputBuffer(delayFrames: number): LocalInputBuffer {
+export function createLocalInputBuffer(
+  delayFrames: number,
+  log: readonly InputFrame[] = [],
+): LocalInputBuffer {
   if (!Number.isInteger(delayFrames) || delayFrames < 0) {
     throw new RangeError(`Input delay must be a whole number of frames ≥ 0, got ${delayFrames}`);
   }
   const buffer = createInputBuffer();
-  for (let frame = 0; frame < delayFrames; frame++) buffer.add(frame, NO_INPUT);
+  for (const [frame, input] of log.entries()) buffer.add(frame, input);
+  for (let frame = log.length; frame < delayFrames; frame++) buffer.add(frame, NO_INPUT);
 
   return {
     ...buffer,

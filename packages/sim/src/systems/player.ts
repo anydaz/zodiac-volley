@@ -1,25 +1,21 @@
 import { physicsOf } from '../characters/stats.ts';
-import {
-  DIVE_FRAMES,
-  GROUND_Y,
-  NET_HALF_WIDTH,
-  PLAYER_EDGE_MARGIN,
-  PLAYER_GRAVITY,
-  SPIKE_WINDOW_FRAMES,
-  WORLD_WIDTH,
-} from '../constants.ts';
+import { DIVE_FRAMES, GROUND_Y, PLAYER_GRAVITY, SPIKE_WINDOW_FRAMES } from '../constants.ts';
 import type { Emit } from '../events.ts';
 import { clamp } from '../math.ts';
 import { fireSkill, tryActivateSkill } from '../skills/activation.ts';
 import type { Side, SimState } from '../types.ts';
-import { jumpScaleOf } from './effects.ts';
+import { feetRangeX } from './court.ts';
+import { canSpikeFromGroundOf, jumpScaleOf, ownerMotionOf } from './effects.ts';
 import { NO_INTENT, type Intent } from './intent.ts';
 
 // Dive speed curve: fast at the start, easing out. Higher = longer dives.
 const DIVE_SPEED_SCALE = 1.5;
 const DIVE_SPEED_FLOOR = 0.15;
 
-/** One frame for one player: timers, skill, run / dive / jump / spike, gravity, court bounds. */
+/**
+ * One frame for one player: timers, skill, then a skill's forced move (a dash) or their own
+ * run / dive / jump / spike and gravity, then court bounds.
+ */
 export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: Emit): void {
   const p = state.players[side];
   const physics = physicsOf(p.character);
@@ -37,7 +33,19 @@ export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: 
   }
   if (act.skillPressed) tryActivateSkill(state, side, emit);
 
-  if (p.dive !== null) {
+  // A statue doesn't dash; the dash's frames still run out.
+  const motion = p.stoneFrames > 0 ? null : ownerMotionOf(state, side);
+  const canSpikeFromGround = canSpikeFromGroundOf(state, side);
+
+  if (motion !== null) {
+    p.dive = null;
+    p.x += motion.vx;
+    p.y = Math.min(p.y + motion.vy, GROUND_Y);
+    // Falls from rest when the dash ends in the air.
+    p.vy = 0;
+    p.isAirborne = p.y < GROUND_Y;
+    if (act.hitPressed && p.spikeFrames === 0) p.spikeFrames = SPIKE_WINDOW_FRAMES;
+  } else if (p.dive !== null) {
     p.dive.framesLeft -= 1;
     const ease = p.dive.framesLeft / DIVE_FRAMES + DIVE_SPEED_FLOOR;
     p.x += p.dive.dir * physics.runSpeed * DIVE_SPEED_SCALE * ease;
@@ -50,6 +58,9 @@ export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: 
         p.isAirborne = true;
         // The winner's celebration hops after the match are silent.
         if (state.phase.kind !== 'over') emit({ type: 'jump', side });
+      } else if (act.hitPressed && canSpikeFromGround) {
+        // Dash combo: hit arms a spike from the ground.
+        if (p.spikeFrames === 0) p.spikeFrames = SPIKE_WINDOW_FRAMES;
       } else if (act.hitPressed && act.x !== 0 && state.phase.kind === 'play') {
         p.dive = { framesLeft: DIVE_FRAMES, dir: act.x };
         emit({ type: 'dive', side });
@@ -59,21 +70,20 @@ export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: 
     }
   }
 
-  if (p.isAirborne) {
+  if (p.isAirborne && motion === null) {
     p.vy += PLAYER_GRAVITY;
     p.y += p.vy;
     if (p.y >= GROUND_Y) {
       p.y = GROUND_Y;
       p.vy = 0;
       p.isAirborne = false;
-      p.spikeFrames = 0;
+      // Landing ends a spike, unless a dash combo keeps it armed.
+      if (!canSpikeFromGround) p.spikeFrames = 0;
     }
   }
-  if (p.spikeFrames > 0) p.spikeFrames -= 1;
+  // An armed spike waits for the dash to reach the ball.
+  if (p.spikeFrames > 0 && motion === null) p.spikeFrames -= 1;
 
-  const margin = physics.radius * PLAYER_EDGE_MARGIN;
-  const netX = state.net.x;
-  const min = side === 0 ? margin : netX + NET_HALF_WIDTH + margin;
-  const max = side === 0 ? netX - NET_HALF_WIDTH - margin : WORLD_WIDTH - margin;
-  p.x = clamp(p.x, min, max);
+  const range = feetRangeX(state, p);
+  p.x = clamp(p.x, range.min, range.max);
 }

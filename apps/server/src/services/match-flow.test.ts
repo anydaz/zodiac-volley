@@ -4,6 +4,7 @@ import {
   decodeInputRuns,
   encodeInputPacket,
   Msg,
+  PROTOCOL_VERSION,
   type InputPacket,
   type ProtocolCharacterId,
   type Seat,
@@ -122,7 +123,11 @@ describe('match flow', () => {
   it('seats two players, then opens character select', () => {
     const h = harness();
     expect(h.enter()).toBe(0);
-    expect(h.last(0, Msg.RoomWelcome)).toEqual({ seat: 0, protocolVersion: 1, code: null });
+    expect(h.last(0, Msg.RoomWelcome)).toEqual({
+      seat: 0,
+      protocolVersion: PROTOCOL_VERSION,
+      code: null,
+    });
     expect(h.flow.phase).toBe('lobby');
     expect(h.isJoinable).toBe(true);
     expect(h.enter()).toBe(1);

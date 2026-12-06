@@ -1,0 +1,26 @@
+# Production game server on its VPS. Installed by deploy.sh.
+[Unit]
+Description=Zodiac Volley game server (Colyseus)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=zodiac
+WorkingDirectory=/opt/zodiac-volley
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=2567
+Environment=ALLOWED_ORIGINS=https://zodiac-volley.pages.dev
+Environment=SHUTDOWN_DRAIN_MS=240000
+# Node runs the TypeScript sources directly. deploy.sh installs this Node next to the app, so
+# the VPS's system Node (used by other apps) stays as it is.
+ExecStart=/opt/zodiac-volley/.node/bin/node apps/server/src/main.ts
+# On stop, running matches get SHUTDOWN_DRAIN_MS to finish (main.ts), plus its 10 s grace.
+KillSignal=SIGTERM
+TimeoutStopSec=270
+Restart=on-failure
+RestartSec=5
+MemoryMax=384M
+
+[Install]
+WantedBy=multi-user.target

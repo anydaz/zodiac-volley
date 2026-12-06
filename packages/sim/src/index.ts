@@ -23,6 +23,7 @@ export {
   hitboxCentreAboveFeet,
   hitboxRadius,
   physicsOf,
+  radiusOf,
   type CharacterPhysics,
 } from './characters/stats.ts';
 export * as constants from './constants.ts';
@@ -59,7 +60,8 @@ export {
   type Replay,
 } from './replay.ts';
 export { step, type StepResult } from './step.ts';
-export { cooldownFramesOf, skillOf } from './skills/activation.ts';
+export { cooldownFramesOf, skillConditionMet, skillOf } from './skills/activation.ts';
+export { ownerMotionOf } from './systems/effects.ts';
 export type { SkillId, SkillSpec } from './skills/skill-spec.ts';
 export { FRAMES_PER_SECOND, secToFrames } from './time.ts';
 export type {

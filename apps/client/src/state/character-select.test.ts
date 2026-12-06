@@ -1,3 +1,4 @@
+import { CHARACTER_IDS } from '@zodiac/sim';
 import { describe, expect, it } from 'vitest';
 
 import {
@@ -12,6 +13,9 @@ import {
   tickSelect,
   type SelectState,
 } from './character-select';
+
+/** Index of the last animal in the roster. */
+const LAST = CHARACTER_IDS.length - 1;
 
 const ticks = (s: SelectState, n: number, random = () => 0.6) => {
   let state = s;
@@ -30,7 +34,7 @@ describe('character select', () => {
   it('moves the cursor and wraps around the roster', () => {
     let s = createSelect('versus', [0, 1]);
     s = moveCursor(s, 0, -1);
-    expect(s.cursors[0].index).toBe(3);
+    expect(s.cursors[0].index).toBe(LAST);
     s = moveCursor(s, 1, 1);
     expect(s.cursors[1].index).toBe(2);
   });
@@ -67,8 +71,8 @@ describe('character select', () => {
     const rolled = ticks(s, CPU_ROLL_TICKS, () => 0.99);
     s = rolled.state;
     expect(rolled.rolls).toBe(CPU_ROLL_TICKS / CPU_ROLL_STEP_TICKS);
-    expect(s.cursors[1]).toEqual({ index: 3, isLocked: true });
-    expect(ticks(s, START_DELAY_TICKS + 1).picked).toEqual(['ox', 'dragon']);
+    expect(s.cursors[1]).toEqual({ index: LAST, isLocked: true });
+    expect(ticks(s, START_DELAY_TICKS + 1).picked).toEqual(['ox', CHARACTER_IDS[LAST]]);
   });
 
   it('lets the player back out while the CPU is still rolling, not after', () => {

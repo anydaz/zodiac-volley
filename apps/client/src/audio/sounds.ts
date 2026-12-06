@@ -38,6 +38,7 @@ export const SOUNDS = {
   stone: [tone(200, 0.2, 'square', 0.08, -150), tone(120, 0.25, 'triangle', 0.08, -60, 0.05)],
   moon: [tone(500, 0.4, 'sine', 0.08, 700)],
   wind: [tone(300, 0.6, 'sawtooth', 0.04, 200)],
+  dash: [tone(180, 0.25, 'sawtooth', 0.08, 900), tone(90, 0.3, 'square', 0.05, -40, 0.05)],
 } as const satisfies Record<string, readonly Tone[]>;
 
 export type SoundId = keyof typeof SOUNDS;

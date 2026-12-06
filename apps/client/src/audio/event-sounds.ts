@@ -36,6 +36,8 @@ export function soundsForEvent(event: SimEvent): readonly SoundId[] {
           return ['moon'];
         case 'stormWind':
           return ['wind'];
+        case 'blazingDash':
+          return ['dash'];
         default:
           return assertNever(event.skill);
       }

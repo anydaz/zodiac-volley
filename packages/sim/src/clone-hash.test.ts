@@ -29,6 +29,7 @@ function busyState(phase: MatchPhase = { kind: 'point', framesLeft: 40, scorer: 
       slamDropPerPx: 0.06,
       slamMaxDrop: 8,
     },
+    { kind: 'blazingDash', owner: 1, framesLeft: 20, comboFrames: 14, vx: -18.5, vy: -6.25 },
   ];
   s.score = [3, 11];
   s.servingSide = 1;

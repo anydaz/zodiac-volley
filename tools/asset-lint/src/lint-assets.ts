@@ -24,12 +24,24 @@ const ids = (dir: string, ext: string): string[] =>
         .sort()
     : [];
 
-/** Checks characters.json against the sim roster: same animals, same size stat. */
+/**
+ * Checks characters.json against the sim roster: same animals, same size stat. Animals marked
+ * `artOnly` are drawn ahead of their sim entry (shown in the Sprite Lab only) and must not be
+ * in the roster yet; drop the flag when they join it.
+ */
 export function lintCharacterSizes(characters: readonly CharacterArt[]): string[] {
   const problems: string[] = [];
-  for (const { id, size } of characters) {
+  for (const { id, size, artOnly } of characters) {
     if (!isCharacterId(id)) {
-      problems.push(`${id}: in characters.json but not in the sim roster (packages/sim)`);
+      if (!artOnly) {
+        problems.push(
+          `${id}: in characters.json but not in the sim roster (packages/sim); mark it artOnly if its art comes first`,
+        );
+      }
+    } else if (artOnly) {
+      problems.push(
+        `${id}: in the sim roster but marked artOnly in characters.json (remove the flag)`,
+      );
     } else if (CHARACTERS[id].stats.size !== size) {
       problems.push(
         `${id}: characters.json size ${size} ≠ sim size ${CHARACTERS[id].stats.size} (the hitbox guide would be wrong)`,
