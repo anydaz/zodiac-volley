@@ -22,6 +22,11 @@ import { createColyseusTransport, type ColyseusTransport } from './colyseus-tran
 /** Matchmaking name of the server's match room. */
 const MATCH_ROOM = 'match';
 
+/** How often we measure the round trip to the server while in a room. */
+const PING_INTERVAL_MS = 1000;
+/** Round trips kept; the input delay of the next match is chosen from them. */
+const PING_SAMPLES = 10;
+
 /** Why online play stopped, for the UI. */
 export type OnlineError = ErrorCode | 'unreachable' | 'connection-lost';
 
@@ -75,6 +80,8 @@ export type OnlineConnection = {
   leave: () => void;
   /** The netcode transport of the current room, or `null` when not in one. */
   readonly transport: ColyseusTransport | null;
+  /** Recent round trips to the server in ms, newest last; empty until the first returns. */
+  readonly pingSamplesMs: readonly number[];
   readonly view: OnlineView;
 };
 
@@ -89,6 +96,28 @@ export function createOnlineConnection(serverUrl: string, events: OnlineEvents):
   let room: Room | null = null;
   let transport: ColyseusTransport | null = null;
   let isLeaving = false;
+  const pingSamplesMs: number[] = [];
+  let pingTimer: ReturnType<typeof setInterval> | null = null;
+
+  const stopPinging = (): void => {
+    if (pingTimer !== null) clearInterval(pingTimer);
+    pingTimer = null;
+  };
+
+  /** Measures the round trip now and then, so a match starts with a recent ping. */
+  const startPinging = (r: Room): void => {
+    stopPinging();
+    pingSamplesMs.length = 0;
+    const measure = (): void => {
+      if (!r.connection.isOpen) return;
+      r.ping((ms) => {
+        pingSamplesMs.push(ms);
+        if (pingSamplesMs.length > PING_SAMPLES) pingSamplesMs.shift();
+      });
+    };
+    measure();
+    pingTimer = setInterval(measure, PING_INTERVAL_MS);
+  };
   /** Bumped by every join and leave; a join that finds it changed has been replaced. */
   let joinAttempt = 0;
 
@@ -154,6 +183,7 @@ export function createOnlineConnection(serverUrl: string, events: OnlineEvents):
       setTimeout(() => r.send(Msg.RoomReady, {}), 0);
     });
     r.onLeave(() => {
+      stopPinging();
       room = null;
       transport = null;
       if (isLeaving) return;
@@ -161,6 +191,7 @@ export function createOnlineConnection(serverUrl: string, events: OnlineEvents):
     });
     // Handlers are in place: now the server may talk to us.
     r.send(Msg.RoomReady, {});
+    startPinging(r);
   };
 
   const join = async (how: (client: Client) => Promise<Room>): Promise<void> => {
@@ -187,6 +218,7 @@ export function createOnlineConnection(serverUrl: string, events: OnlineEvents):
   const options = (mode: RoomMode) => ({ protocolVersion: PROTOCOL_VERSION, mode });
 
   const leaveRoom = (): void => {
+    stopPinging();
     joinAttempt++;
     isLeaving = true;
     void room?.leave();
@@ -211,6 +243,9 @@ export function createOnlineConnection(serverUrl: string, events: OnlineEvents):
     },
     get transport() {
       return transport;
+    },
+    get pingSamplesMs() {
+      return pingSamplesMs;
     },
     get view() {
       return view;

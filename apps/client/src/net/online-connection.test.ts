@@ -24,6 +24,8 @@ vi.mock('@colyseus/sdk', () => ({
         onDrop: () => undefined,
         onReconnect: () => undefined,
         onLeave: () => undefined,
+        connection: { isOpen: true },
+        ping: (callback: (ms: number) => void) => callback(42),
       };
       rooms.push(room);
       return new Promise((resolve) => pending.push({ resolve: () => resolve(room) }));

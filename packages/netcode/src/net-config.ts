@@ -1,4 +1,4 @@
-import { secToFrames } from '@zodiac/sim';
+import { FRAMES_PER_SECOND, secToFrames } from '@zodiac/sim';
 
 /** Every netcode tunable in one place (docs/guidelines/simulation.md). */
 export type NetConfig = {
@@ -24,3 +24,24 @@ export const DEFAULT_NET_CONFIG: NetConfig = {
   syncToleranceFrames: 1,
   syncSkipIntervalFrames: 20,
 };
+
+/** The input delay `inputDelayForPing` picks from: 2 frames (33 ms) to 4 (67 ms) of input lag. */
+export const MIN_INPUT_DELAY_FRAMES = 2;
+export const MAX_INPUT_DELAY_FRAMES = 4;
+
+/** Which ping sample sets the delay: the 75th percentile, so ordinary jitter is covered too. */
+const PING_PERCENTILE = 0.75;
+
+/**
+ * The input delay for a player whose round trips to the relay server took `pingSamplesMs`.
+ * An input reaches the opponent after about one round trip (our half plus theirs, through the
+ * server), and each frame of delay hides one frame of that, so fewer predictions go wrong.
+ * Peers may pick different delays; the default when nothing was measured.
+ */
+export function inputDelayForPing(pingSamplesMs: readonly number[]): number {
+  if (pingSamplesMs.length === 0) return DEFAULT_NET_CONFIG.inputDelayFrames;
+  const sorted = [...pingSamplesMs].sort((a, b) => a - b);
+  const pingMs = sorted[Math.floor((sorted.length - 1) * PING_PERCENTILE)] ?? 0;
+  const frames = Math.round((pingMs * FRAMES_PER_SECOND) / 1000);
+  return Math.min(MAX_INPUT_DELAY_FRAMES, Math.max(MIN_INPUT_DELAY_FRAMES, frames));
+}

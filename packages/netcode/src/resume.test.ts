@@ -2,6 +2,7 @@ import { createMatch, hashState, step, type InputFrame } from '@zodiac/sim';
 import { describe, expect, it } from 'vitest';
 
 import { createFakeNetwork, PERFECT_NETWORK } from './fake-transport.ts';
+import { DEFAULT_NET_CONFIG } from './net-config.ts';
 import { createPeerSession, type PeerSession } from './peer-session.ts';
 import { createRollbackSim } from './rollback.ts';
 import { scriptedInput, TEST_CONFIG } from './test-support.ts';
@@ -44,8 +45,22 @@ describe('resuming a match from logged inputs (P4.6)', () => {
     expect(sim.advance(0).isStalled).toBe(false);
   });
 
-  it('refuses a log that contradicts the input delay', () => {
-    expect(() => createRollbackSim(TEST_CONFIG, 0, undefined, [[5], []])).toThrow(/conflict/);
+  it('resumes a log recorded with a smaller input delay than it now uses', () => {
+    // Logged with no delay: frame 0 already has a press, which the opponent has played.
+    const local = Array.from({ length: 30 }, (_, f) => scriptedInput(0, f) || 5);
+    const remote = Array.from({ length: 30 }, (_, f) => scriptedInput(1, f));
+    const net = { ...DEFAULT_NET_CONFIG, inputDelayFrames: 4 };
+    const sim = createRollbackSim(TEST_CONFIG, 0, net, [local, remote]);
+    expect(sim.local.get(0)).toBe(local[0]);
+    expect(sim.state.frame).toBe(30 - 4);
+    expect(hashState(sim.state)).toBe(hashState(replayed([local, remote], 30 - 4)));
+  });
+
+  it('resumes a log shorter than the input delay', () => {
+    const net = { ...DEFAULT_NET_CONFIG, inputDelayFrames: 4 };
+    const sim = createRollbackSim(TEST_CONFIG, 0, net, [[0], []]);
+    expect(sim.local.latestFrame).toBe(3);
+    expect(sim.state.frame).toBe(0);
   });
 
   it('a peer that drops and rejoins finishes in sync with one that stayed', () => {

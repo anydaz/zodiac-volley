@@ -6,6 +6,7 @@ import {
   type InputFrame,
   type SimEvent,
 } from '@zodiac/sim';
+import { DEFAULT_NET_CONFIG, inputDelayForPing } from '@zodiac/netcode';
 import { mount } from 'svelte';
 import { writable } from 'svelte/store';
 
@@ -181,6 +182,11 @@ const connection = createOnlineConnection(serverUrl, {
         localSide: seat,
         transport,
         history,
+        // Chosen per match from our recent pings: more delay, fewer and smaller corrections.
+        net: {
+          ...DEFAULT_NET_CONFIG,
+          inputDelayFrames: inputDelayForPing(connection.pingSamplesMs),
+        },
         onOver: connection.reportResult,
         onDesync: (report) => console.error('Desync with the rival at frame', report.frame, report),
       },
