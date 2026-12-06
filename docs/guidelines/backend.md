@@ -1,6 +1,6 @@
 # Backend Guidelines (`apps/server`, `packages/protocol`, `supabase/`)
 
-Stack: Node (current LTS) · TypeScript · Colyseus · zod · pino · Supabase (Postgres + Auth) · Fly.io.
+Stack: Node (current LTS) · TypeScript · Colyseus · zod · pino · Supabase (Postgres + Auth) · Fly.io (staging) and a VPS (production).
 
 ## What the server does (and doesn't)
 
@@ -93,8 +93,8 @@ repos never contain business rules. This keeps services unit-testable without a 
 - `/healthz` (process up) and `/readyz` (DB reachable) endpoints.
 - Graceful shutdown on `SIGTERM`: stop accepting matches, let running matches finish (with a max timeout), then exit.
 - Stateless across instances except live rooms; anything that must survive a restart goes to Postgres.
-- Staging and production are separate Fly apps and separate Supabase projects.
-- Deploys happen from CI only, on tag; production deploys need staging to be green first.
+- Staging (Fly app) and production (dalang.io VPS) are separate servers and separate Supabase projects.
+- Staging deploys from CI. The production server is deployed on the VPS with `apps/server/deploy/deploy.sh`, then a tag deploys the client; staging must be green first.
 
 ## Testing
 

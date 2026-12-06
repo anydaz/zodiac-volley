@@ -44,28 +44,43 @@ Every pull request also deploys the client to its own Cloudflare Pages preview
 Edit) and `CLOUDFLARE_ACCOUNT_ID`, and the variable `CLOUDFLARE_PAGES_PROJECT` if the project
 isn't called `zodiac-volley`. Without the secrets the workflow builds and skips the deploy.
 
-### Deploys (Fly.io + Cloudflare Pages)
+### Deploys
 
-The game server runs on Fly.io in Singapore, the client on Cloudflare Pages.
+The client runs on Cloudflare Pages. The staging game server runs on Fly.io in Singapore; the
+production one on the dalang.io VPS (shared with RAG-claude) at `https://andydarmawan.com/zodiac`.
 
-| When                                | Server (Fly app)        | Client (Pages)                    |
-| ----------------------------------- | ----------------------- | --------------------------------- |
-| Pull request                        | (uses staging)          | `pr-<number>.<project>.pages.dev` |
-| Push to `main`, CI green            | `zodiac-volley-staging` | `staging.<project>.pages.dev`     |
-| Tag `v*` (`git push origin v0.4.0`) | `zodiac-volley`         | production branch                 |
+| When                                | Server                          | Client (Pages)                    |
+| ----------------------------------- | ------------------------------- | --------------------------------- |
+| Pull request                        | (uses staging)                  | `pr-<number>.<project>.pages.dev` |
+| Push to `main`, CI green            | Fly app `zodiac-volley-staging` | `staging.<project>.pages.dev`     |
+| Tag `v*` (`git push origin v0.4.0`) | VPS, deployed by hand first     | production branch                 |
 
-Server settings are in `apps/server/fly.staging.toml` and `fly.production.toml`, with the image in
-`apps/server/Dockerfile`. Each Fly app runs one machine, because rooms live in memory. On deploy,
-the old machine stops taking new players and lets running matches finish (up to 4 minutes).
+Each server is a single process, because rooms live in memory. On deploy, the old one stops taking
+new players and lets running matches finish (up to 4 minutes). Fly starts the new machine
+alongside it; on the VPS new players wait until the restart is done.
 
-Setup, once:
+Staging settings are in `apps/server/fly.staging.toml`, with the image in `apps/server/Dockerfile`.
+Setup, once: `fly apps create zodiac-volley-staging` and add the repo secret `FLY_API_TOKEN` (an
+org token, or a deploy token for the staging app).
 
-- `fly apps create zodiac-volley-staging` (and `zodiac-volley` if it doesn't exist).
-- Add the repo secret `FLY_API_TOKEN`, either an org token (`fly tokens create org`) or a deploy
-  token for the production app. In the second case, also add `FLY_STAGING_API_TOKEN`
-  (`fly tokens create deploy -a zodiac-volley-staging`).
-- Optional repo variables: `STAGING_SERVER_URL` and `PRODUCTION_SERVER_URL`, if the apps have other
-  names, and `CLOUDFLARE_PRODUCTION_BRANCH` if the Pages project's production branch isn't `main`.
+**Production server (VPS).** The files are in `apps/server/deploy/`: a systemd unit (env vars
+such as `ALLOWED_ORIGINS` are set there), an nginx location and `deploy.sh`. dalang.io forwards
+only port 80 and terminates TLS; nginx sends `/zodiac/*` to the server on `127.0.0.1:2567`.
+WebSockets pass through, and Colyseus' 3-second pings keep idle sockets from being closed.
+The server uses its own Node (in `/opt/zodiac-volley/.node`), so the VPS's system Node stays as is.
+
+```sh
+ssh root@<vps-tailscale-ip>      # access: RAG-claude's deploy/README.md
+cd /opt/zodiac-volley && git pull && apps/server/deploy/deploy.sh
+```
+
+First time: `git clone https://github.com/anydaz/zodiac-volley.git /opt/zodiac-volley`. The
+location is included by RAG-claude's port-80 nginx site (`include /etc/nginx/default-site.d/*.conf`).
+Deploy the server before tagging when the protocol changed. Logs: `journalctl -u zodiac-volley -f`.
+Rollback: `git checkout <sha>` and run `deploy.sh` again.
+
+Optional repo variables: `STAGING_SERVER_URL` and `PRODUCTION_SERVER_URL` if the servers move, and
+`CLOUDFLARE_PRODUCTION_BRANCH` if the Pages project's production branch isn't `main`.
 
 Visual baselines are per platform: `darwin` locally, `linux` in CI. To regenerate the Linux ones,
 run the CI workflow manually with **update visual baselines** ticked.
