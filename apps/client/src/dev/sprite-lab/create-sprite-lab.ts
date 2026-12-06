@@ -1,9 +1,9 @@
-import { hitboxCentreAboveFeet, hitboxRadius } from '@zodiac/sim';
+import { hitboxCentreAboveFeet, hitboxRadius, isCharacterId, radiusOf } from '@zodiac/sim';
 import { Application, Container, Graphics, Text, TextureStyle, type FrameObject } from 'pixi.js';
 
 import { SPRITE_FRAME_PX, SPRITE_SCALE, type AnimationName } from '../../assets/animations';
 import { loadCharacter, type CharacterAnimations } from '../../assets/load-character';
-import type { CharacterId } from '../../assets/manifest';
+import { ART_ONLY_SIZES, type SpriteId } from '../../assets/manifest';
 import {
   createCharacterView,
   type CharacterView,
@@ -13,7 +13,7 @@ import {
 export type LabBackground = 'court' | 'dark' | 'light' | 'checker';
 
 export type SpriteLabOptions = {
-  character: CharacterId;
+  character: SpriteId;
   /** One cell per animation, in this order. */
   animations: readonly AnimationName[];
   /** Multiplier on top of game scale: 1 = exactly as in a match. */
@@ -48,6 +48,15 @@ const GAP_PX = 12;
 const ANCHOR_X_ART_PX = 32;
 const ANCHOR_Y_ART_PX = 60;
 
+/** Sim hitbox (world px) for any sheet; art-only animals use the size stat they will get. */
+function hitboxOf(id: SpriteId, isDiving: boolean): { radius: number; centreAboveFeet: number } {
+  if (isCharacterId(id)) {
+    return { radius: hitboxRadius(id), centreAboveFeet: hitboxCentreAboveFeet(id, isDiving) };
+  }
+  const radius = radiusOf(ART_ONLY_SIZES[id]);
+  return { radius, centreAboveFeet: isDiving ? radius * 0.5 : radius };
+}
+
 const BACKGROUNDS: Record<Exclude<LabBackground, 'checker' | 'court'>, string> = {
   dark: '#1b2330',
   light: '#f4f1ea',
@@ -73,13 +82,13 @@ export async function createSpriteLab(
   });
   host.appendChild(app.canvas);
 
-  const cache = new Map<CharacterId, CharacterAnimations>();
+  const cache = new Map<SpriteId, CharacterAnimations>();
   let scene: Container | undefined;
   let views: { name: AnimationName; view: CharacterView; frames: FrameObject[] }[] = [];
   let sceneKey = '';
   let generation = 0;
 
-  const animationsFor = async (id: CharacterId): Promise<CharacterAnimations> => {
+  const animationsFor = async (id: SpriteId): Promise<CharacterAnimations> => {
     const cached = cache.get(id);
     if (cached) return cached;
     const loaded = await loadCharacter(id);
@@ -149,13 +158,9 @@ export async function createSpriteLab(
 
       const overlay = new Graphics();
       if (o.showHitbox) {
-        const isDiving = name.startsWith('dive');
+        const hitbox = hitboxOf(o.character, name.startsWith('dive'));
         overlay
-          .circle(
-            feetX,
-            feetY - hitboxCentreAboveFeet(o.character, isDiving) * o.zoom,
-            hitboxRadius(o.character) * o.zoom,
-          )
+          .circle(feetX, feetY - hitbox.centreAboveFeet * o.zoom, hitbox.radius * o.zoom)
           .stroke({ color: '#ff00ff', width: 1.5, alpha: 0.9 })
           .moveTo(x, feetY + 0.5)
           .lineTo(x + cellPx, feetY + 0.5)

@@ -21,4 +21,11 @@ describe('lintCharacterSizes', () => {
     expect(problems[0]).toMatch(/^ox: characters\.json size 4 ≠ sim size 5/);
     expect(problems[1]).toMatch(/^cat: .*not in the sim roster/);
   });
+
+  it('accepts artOnly animals the sim does not know yet, and flags the flag on roster animals', () => {
+    expect(lintCharacterSizes([{ id: 'cat', size: 2, palette: {}, artOnly: true }])).toEqual([]);
+    const problems = lintCharacterSizes([{ id: 'ox', size: 5, palette: {}, artOnly: true }]);
+    expect(problems).toHaveLength(1);
+    expect(problems[0]).toMatch(/^ox: .*marked artOnly/);
+  });
 });

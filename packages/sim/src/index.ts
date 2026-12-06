@@ -23,6 +23,7 @@ export {
   hitboxCentreAboveFeet,
   hitboxRadius,
   physicsOf,
+  radiusOf,
   type CharacterPhysics,
 } from './characters/stats.ts';
 export * as constants from './constants.ts';
