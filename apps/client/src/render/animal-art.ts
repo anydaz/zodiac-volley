@@ -137,6 +137,35 @@ const FEATURES: Readonly<Record<CharacterId, Features>> = {
     eyes: 'round',
     cheeks: false,
   },
+  rat: {
+    // Long thin pink tail, round ears, pointed snout: not a Rabbit.
+    tail: (g, c) =>
+      g
+        .moveTo(-18, -16)
+        .quadraticCurveTo(-48, -6, -44, -34)
+        .stroke({ color: c.accent, width: 3, cap: 'round' }),
+    back: (g, c) => {
+      blob(g, -6, -92, 10, 10, c.body, c.dark);
+      blob(g, -6, -92, 5.5, 5.5, c.accent);
+    },
+    front: (g, c) => {
+      blob(g, 16, -94, 10, 10, c.body, c.dark);
+      blob(g, 16, -94, 5.5, 5.5, c.accent);
+      triangle(
+        g,
+        [
+          [22, -64],
+          [40, -56],
+          [22, -48],
+        ],
+        c.body,
+        c.dark,
+      );
+      blob(g, 40, -56, 2.6, 2.2, c.accent);
+    },
+    eyes: 'round',
+    cheeks: true,
+  },
 };
 
 /** What changes an animal's drawing (as opposed to its transform). */

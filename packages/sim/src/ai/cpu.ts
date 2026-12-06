@@ -23,6 +23,7 @@ import {
   spikeBoostOf,
 } from '../systems/effects.ts';
 import { planDash } from '../skills/blazing-dash.ts';
+import { decoyBallsOf } from '../skills/decoy-split.ts';
 import type { SpecOf } from '../skills/skill-spec.ts';
 import { spikeVelocity, towardNetOf } from '../systems/ball.ts';
 import type { PlayerState, RngState, Side, SimState } from '../types.ts';
@@ -43,6 +44,11 @@ export type CpuBrain = {
   goesForSpike: boolean;
   /** Spike aim chosen when it pressed hit, held while the spike window lasts. */
   spikeAim: SpikeAim | null;
+  /**
+   * After an opponent Rat's ball splits: whether this CPU guessed the fake one and chases it.
+   * `null` while no fake is in play.
+   */
+  chasesDecoy: boolean | null;
 };
 
 // Behaviour tuning (prototype). Higher = more aggressive.
@@ -58,7 +64,10 @@ const SKILL_CHANCE_PER_FRAME = {
   moonLeap: 0.5,
   stormWind: 0.12,
   blazingDash: 0.08,
+  decoySplit: 0.1,
 };
+/** The CPU can't tell a Rat's two balls apart either: the chance it chases the fake one. */
+const CHASES_DECOY_CHANCE = 0.5;
 /** The Horse dashes for balls at least this high above the sand (px), so it can spike them. */
 const DASH_MIN_BALL_HEIGHT = 170;
 /** ...and only if it meets the ball this close to the net (px): deep spikes fall short. */
@@ -77,6 +86,7 @@ export function createCpuBrain(matchSeed: number, side: Side): CpuBrain {
     aimOffsetX: 0,
     goesForSpike: true,
     spikeAim: null,
+    chasesDecoy: null,
   };
 }
 
@@ -217,14 +227,34 @@ function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
         dashMeetsNearNet(state, p, skill) &&
         nextChance(brain, SKILL_CHANCE_PER_FRAME.blazingDash)
       );
+    case 'decoySplit':
+      // Arm the trick while the ball rises off its own touch: the wind-up won't cost the return.
+      return ballOnMySide && ball.vy < 0 && nextChance(brain, SKILL_CHANCE_PER_FRAME.decoySplit);
   }
+}
+
+/**
+ * The match as this CPU sees it. After an opponent Rat's split it guesses once which ball is
+ * real; if it guessed the fake, it plays that ball until it pops.
+ */
+function perceivedState(state: SimState, side: Side, brain: CpuBrain): SimState {
+  const fake = decoyBallsOf(state).find((d) => d.owner !== side);
+  if (!fake) {
+    brain.chasesDecoy = null;
+    return state;
+  }
+  brain.chasesDecoy ??= nextChance(brain, CHASES_DECOY_CHANCE);
+  if (!brain.chasesDecoy) return state;
+  const { x, y, vx, vy, isPowered } = fake;
+  return { ...state, ball: { x, y, vx, vy, isPowered } };
 }
 
 /**
  * The CPU's buttons for `side` this frame (port of the prototype CPU). Deterministic: depends
  * only on `state` and `brain`, and advances only the brain's own RNG.
  */
-export function cpuInput(state: SimState, side: Side, brain: CpuBrain): InputFrame {
+export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFrame {
+  const state = perceivedState(actual, side, brain);
   const p = state.players[side];
   const ball = state.ball;
   const phase = state.phase;

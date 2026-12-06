@@ -38,6 +38,10 @@ export const SOUNDS = {
   stone: [tone(200, 0.2, 'square', 0.08, -150), tone(120, 0.25, 'triangle', 0.08, -60, 0.05)],
   moon: [tone(500, 0.4, 'sine', 0.08, 700)],
   wind: [tone(300, 0.6, 'sawtooth', 0.04, 200)],
+  // Rat: a sly little trill when the trick is armed, a poof when the ball splits, a pop for a fake.
+  trick: [tone(700, 0.12, 'triangle', 0.06, 300), tone(1000, 0.12, 'triangle', 0.05, -300, 0.1)],
+  split: [tone(240, 0.25, 'sawtooth', 0.05, -120), tone(900, 0.15, 'sine', 0.05, 400, 0.05)],
+  pop: [tone(1200, 0.08, 'square', 0.06, -800)],
   dash: [tone(180, 0.25, 'sawtooth', 0.08, 900), tone(90, 0.3, 'square', 0.05, -40, 0.05)],
 } as const satisfies Record<string, readonly Tone[]>;
 
