@@ -8,6 +8,7 @@ import type { SpriteChoice } from '../render/player-view';
 import type { Scene } from '../render/scene';
 import { createNetTestMatch, type NetTestMatch } from './net-test-match';
 import { cpuInputSource, createOfflineMatch, type OfflineMatch } from './offline-match';
+import { createOnlineMatch, type OnlineMatch, type OnlineMatchSetup } from './online-match';
 import { createPresenter, type EventSink, type Presenter } from './presenter';
 
 export type SessionSetup = {
@@ -20,6 +21,8 @@ export type SessionSetup = {
    * instead of stepping the sim directly. `null` for a plain offline match.
    */
   readonly network: FakeNetworkConditions | null;
+  /** Against a player on another machine (P4.9); the local player uses every key. */
+  readonly online: Omit<OnlineMatchSetup, 'config'> | null;
 };
 
 export type GameSession = {
@@ -36,11 +39,14 @@ export type GameSession = {
   readonly state: SimState | null;
   /** The running match's two peers if it is a fake-network test, else `null`. */
   readonly netTest: NetTestMatch | null;
+  /** The running match if it is online, else `null`. */
+  readonly online: OnlineMatch | null;
 };
 
 type Running = {
   match: OfflineMatch;
   netTest: NetTestMatch | null;
+  online: OnlineMatch | null;
   view: MatchView;
   presenter: Presenter;
 };
@@ -62,11 +68,14 @@ export function createGameSession(
   };
 
   return {
-    start: ({ config, isVsCpu, text, network }) => {
+    start: ({ config, isVsCpu, text, network, online: onlineSetup }) => {
       stop();
       isPaused = false;
+      const online = onlineSetup
+        ? createOnlineMatch({ ...onlineSetup, config }, () => input.read(0, 'solo'))
+        : null;
       const netTest =
-        isVsCpu && network !== null
+        online === null && isVsCpu && network !== null
           ? createNetTestMatch(
               config,
               { local: () => input.read(0, 'solo'), remote: cpuInputSource(config.seed, 1) },
@@ -75,6 +84,7 @@ export function createGameSession(
             )
           : null;
       const match =
+        online ??
         netTest ??
         createOfflineMatch(
           config,
@@ -83,7 +93,13 @@ export function createGameSession(
             : [() => input.read(0, 'versus'), () => input.read(1, 'versus')],
         );
       const view = createMatchView(scene, match.state, text, spriteFor);
-      running = { match, netTest, view, presenter: createPresenter([view.showEvent, ...sinks]) };
+      running = {
+        match,
+        netTest,
+        online,
+        view,
+        presenter: createPresenter([view.showEvent, ...sinks]),
+      };
     },
     stop,
     setPaused: (paused) => {
@@ -104,6 +120,9 @@ export function createGameSession(
     },
     get netTest() {
       return running?.netTest ?? null;
+    },
+    get online() {
+      return running?.online ?? null;
     },
   };
 }

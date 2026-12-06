@@ -4,18 +4,25 @@
   import type { Readable } from 'svelte/store';
 
   import type { Bindings } from '../input/bindings';
+  import type { OnlineView } from '../net/online-connection';
   import { fitLetterbox, LOGICAL_HEIGHT_PX, LOGICAL_WIDTH_PX } from '../lib/letterbox';
   import type { AudioSettings } from '../state/audio-settings';
   import type { SelectState } from '../state/character-select';
   import type { Screen } from '../state/screen';
   import type { UiActions } from './actions';
   import MuteBadge from './components/MuteBadge.svelte';
+  import OnlineBanner from './components/OnlineBanner.svelte';
   import ModeSelectScreen from './screens/ModeSelectScreen.svelte';
+  import OnlineJoinScreen from './screens/OnlineJoinScreen.svelte';
+  import OnlineMenuScreen from './screens/OnlineMenuScreen.svelte';
+  import OnlineResultsScreen from './screens/OnlineResultsScreen.svelte';
+  import OnlineRoomScreen from './screens/OnlineRoomScreen.svelte';
   import PauseScreen from './screens/PauseScreen.svelte';
   import ResultsScreen from './screens/ResultsScreen.svelte';
   import SelectScreen from './screens/SelectScreen.svelte';
   import SettingsScreen from './screens/SettingsScreen.svelte';
   import TitleScreen from './screens/TitleScreen.svelte';
+  import { STRINGS } from './strings';
   import './theme.css';
 
   type Props = {
@@ -24,9 +31,20 @@
     audio: Readable<AudioSettings>;
     bindings: Readable<Bindings>;
     portraits: Readable<Partial<Record<CharacterId, Portrait>>>;
+    online: Readable<OnlineView>;
+    onlineCursor: Readable<number>;
     actions: UiActions;
   };
-  let { screen, select, audio, bindings, portraits, actions }: Props = $props();
+  let { screen, select, audio, bindings, portraits, online, onlineCursor, actions }: Props =
+    $props();
+
+  // Online match trouble, shown over the court.
+  const banner = $derived.by(() => {
+    if ($screen.name !== 'match' || $screen.mode !== 'online') return null;
+    if ($online.status === 'reconnecting') return STRINGS.online.reconnecting;
+    if (!$online.isOpponentConnected) return STRINGS.online.rivalDropped;
+    return null;
+  });
 
   let viewportWidth = $state(LOGICAL_WIDTH_PX);
   let viewportHeight = $state(LOGICAL_HEIGHT_PX);
@@ -64,6 +82,29 @@
       onpickagain={actions.pickAgain}
       onmenu={actions.quitToMenu}
     />
+  {:else if $screen.name === 'online'}
+    <OnlineMenuScreen
+      onquickmatch={actions.quickMatch}
+      oncreate={actions.createRoom}
+      onjoin={actions.openJoin}
+      onback={actions.back}
+    />
+  {:else if $screen.name === 'onlineJoin'}
+    <OnlineJoinScreen onjoin={actions.joinRoom} onback={actions.back} />
+  {:else if $screen.name === 'onlineRoom'}
+    <OnlineRoomScreen
+      view={$online}
+      cursor={$onlineCursor}
+      portraits={$portraits}
+      onpick={actions.pickOnlineCard}
+      onleave={actions.leaveOnline}
+    />
+  {:else if $screen.name === 'onlineResults'}
+    <OnlineResultsScreen
+      view={$online}
+      onrematch={actions.onlineRematch}
+      onmenu={actions.leaveOnline}
+    />
   {:else if $screen.name === 'settings'}
     <SettingsScreen
       audio={$audio}
@@ -75,6 +116,7 @@
       onback={actions.back}
     />
   {/if}
+  {#if banner}<OnlineBanner message={banner} />{/if}
   {#if $audio.isMuted}<MuteBadge />{/if}
 </div>
 

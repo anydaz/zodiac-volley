@@ -5,6 +5,8 @@ export type DebugHandle = {
   readonly screen: string;
   /** The running match, or `null` on menus. */
   readonly state: SimState | null;
+  /** Online status and room, as the online screens see them. */
+  readonly online: object;
 };
 
 /** True in `vite dev` and in the e2e build; production builds drop the handle entirely. */

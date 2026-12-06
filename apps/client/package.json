@@ -15,7 +15,9 @@
     "test:visual:update": "playwright test --update-snapshots"
   },
   "dependencies": {
+    "@colyseus/sdk": "^0.18.10",
     "@zodiac/netcode": "workspace:*",
+    "@zodiac/protocol": "workspace:*",
     "@zodiac/sim": "workspace:*",
     "pixi.js": "^8.23.0",
     "svelte": "^5.60.0"

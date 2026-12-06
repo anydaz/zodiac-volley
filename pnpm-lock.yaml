@@ -203,9 +203,15 @@ importers:
 
   apps/client:
     dependencies:
+      '@colyseus/sdk':
+        specifier: ^0.18.10
+        version: 0.18.10(@colyseus/core@0.18.30)(typescript@6.0.3)(zod@4.6.7)
       '@zodiac/netcode':
         specifier: workspace:*
         version: link:../../packages/netcode
+      '@zodiac/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
       '@zodiac/sim':
         specifier: workspace:*
         version: link:../../packages/sim

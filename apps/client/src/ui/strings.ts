@@ -39,11 +39,21 @@ export function sideName(side: Side, isVsCpu: boolean): string {
 
 /** Text drawn inside a match (the renderer's `MatchText`). */
 export function matchText(isVsCpu: boolean) {
+  return withScoreText((scorer) =>
+    isVsCpu && scorer === 0 ? 'You score!' : `${sideName(scorer, isVsCpu)} scores!`,
+  );
+}
+
+/** Match text online: we play `seat`, the other side is the rival. */
+export function onlineMatchText(seat: Side) {
+  return withScoreText((scorer) => (scorer === seat ? 'You score!' : 'Rival scores!'));
+}
+
+function withScoreText(pointScored: (scorer: Side) => string) {
   return {
     firstTo: (winScore: number) => `First to ${winScore}`,
     ready: 'Ready?',
-    pointScored: (scorer: Side) =>
-      isVsCpu && scorer === 0 ? 'You score!' : `${sideName(scorer, isVsCpu)} scores!`,
+    pointScored,
     characterName: (id: CharacterId) => CHARACTER_TEXT[id].name,
     skillName: (id: CharacterId) => CHARACTER_TEXT[id].skillName,
     skillShout: (id: CharacterId) => `${CHARACTER_TEXT[id].skillName}!`,
@@ -70,7 +80,58 @@ export const STRINGS = {
     heading: 'Choose a mode',
     vsCpu: '1 Player  vs  CPU',
     versus: '2 Players',
+    online: 'Online',
     back: 'Back',
+  },
+  online: {
+    heading: 'Online',
+    quickMatch: 'Quick match',
+    createRoom: 'Create private room',
+    joinRoom: 'Join with code',
+    back: 'Back',
+    joinHeading: 'Join a friend',
+    codeLabel: 'Room code',
+    codeHint: '6 letters and numbers',
+    join: 'Join',
+    connecting: 'Connecting…',
+    searching: 'Looking for an opponent…',
+    shareCode: 'Share this code with a friend',
+    waitingFriend: 'Waiting for your friend to join…',
+    you: 'YOU',
+    rival: 'RIVAL',
+    timeLeft: (seconds: number) => `${seconds}s to choose`,
+    rivalPicking: 'Rival is choosing…',
+    rivalReady: 'Rival is ready',
+    getReady: 'Get ready!',
+    selectHint: 'A / D or ← → to choose · Enter to confirm · Esc to leave',
+    leave: 'Leave',
+    reconnecting: 'Connection lost · reconnecting…',
+    rivalDropped: 'Rival lost connection · waiting…',
+    youWin: 'You win!',
+    youLose: 'You lose!',
+    noContest: 'No contest',
+    reasons: {
+      score: '',
+      forfeit: 'Your rival left the match',
+      disconnect: 'Your rival lost connection',
+      desync: 'The match went out of sync',
+    },
+    rematch: 'Rematch',
+    rematchSent: 'Waiting for rival…',
+    rivalWantsRematch: 'Rival wants a rematch!',
+    rivalLeft: 'Your rival has left',
+    mainMenu: 'Main menu',
+    errors: {
+      'protocol-mismatch': 'A new version is out. Please refresh the page.',
+      'room-full': 'That room is already full.',
+      'room-not-found': 'No room with that code.',
+      'invalid-message': 'Something went wrong in the match.',
+      'wrong-phase': 'Something went wrong in the match.',
+      'rate-limited': 'Too many tries. Wait a minute and try again.',
+      'server-restarting': 'The server is restarting. Try again in a moment.',
+      unreachable: 'Can’t reach the game server.',
+      'connection-lost': 'Lost the connection to the server.',
+    },
   },
   select: {
     heading: 'Choose your animal',

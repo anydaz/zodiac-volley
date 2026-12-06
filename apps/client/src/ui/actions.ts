@@ -18,4 +18,14 @@ export type UiActions = {
   readonly setMuted: (isMuted: boolean) => void;
   readonly rebind: (slot: PlayerSlot, action: Action, code: string) => void;
   readonly resetControls: () => void;
+  // Online (P4.9)
+  readonly quickMatch: () => void;
+  readonly createRoom: () => void;
+  readonly openJoin: () => void;
+  readonly joinRoom: (code: string) => void;
+  /** A card was clicked on the online select screen: point at it and lock in. */
+  readonly pickOnlineCard: (index: number) => void;
+  /** Leaves the online room (a forfeit mid-match) for the online menu. */
+  readonly leaveOnline: () => void;
+  readonly onlineRematch: () => void;
 };

@@ -16,6 +16,7 @@
     <MenuList label={t.heading}>
       <MenuButton label={t.vsCpu} onclick={() => onchoose('cpu')} isDefault />
       <MenuButton label={t.versus} onclick={() => onchoose('versus')} />
+      <MenuButton label={t.online} onclick={() => onchoose('online')} />
       <MenuButton label={t.back} onclick={onback} />
     </MenuList>
   </div>
