@@ -3,6 +3,7 @@ import {
   hashState,
   type InputFrame,
   type MatchConfig,
+  type PerSide,
   type Side,
   type SimEvent,
   type SimState,
@@ -67,6 +68,11 @@ export type PeerSessionOptions = {
   readonly localSide: Side;
   readonly transport: Transport;
   readonly net?: NetConfig;
+  /**
+   * Rejoining a running match (P4.6): every input the server logged, by side. The session
+   * replays them and carries on from there.
+   */
+  readonly history?: PerSide<readonly InputFrame[]>;
 };
 
 /** One peer of an online match: rollback sim plus the message exchange with the other peer. */
@@ -93,6 +99,11 @@ export type PeerSession = {
    * match and log the report. Its `remoteSnapshot` fills in when the remote's copy arrives.
    */
   readonly desync: DesyncReport | null;
+  /**
+   * The remote rejoined with a fresh session (P4.6): its tick count restarted, so forget the
+   * newest tick seen, or its messages would all look stale to time sync.
+   */
+  remoteRestarted: () => void;
 };
 
 const tickResult = (
@@ -106,8 +117,9 @@ export function createPeerSession({
   localSide,
   transport,
   net = DEFAULT_NET_CONFIG,
+  history,
 }: PeerSessionOptions): PeerSession {
-  const sim = createRollbackSim(config, localSide, net);
+  const sim = createRollbackSim(config, localSide, net, history ?? null);
   const timeSync = createTimeSync(net);
   // Ticks so far, including stalled, skipped and polled ones: the session's own clock.
   let tickCount = 0;
@@ -118,7 +130,9 @@ export function createPeerSession({
   let rttFrames = 0;
   let hasRtt = false;
   const detector = createDesyncDetector();
-  let nextCheckpointFrame = net.hashIntervalFrames;
+  // A resumed match checks from its first checkpoint still ahead (older states are gone).
+  let nextCheckpointFrame =
+    (Math.floor((sim.confirmedFrame + 1) / net.hashIntervalFrames) + 1) * net.hashIntervalFrames;
   let desync: DesyncReport | null = null;
   let desyncSendsLeft = DESYNC_RESEND_TICKS;
   // A remote snapshot that arrived before we noticed the mismatch ourselves.
@@ -297,6 +311,10 @@ export function createPeerSession({
     },
     get desync() {
       return desync;
+    },
+    remoteRestarted: () => {
+      newestRemoteTick = -1;
+      newestRemoteTickReceivedAt = tickCount;
     },
   };
 }

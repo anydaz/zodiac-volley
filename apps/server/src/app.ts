@@ -3,6 +3,7 @@ import type { AddressInfo } from 'node:net';
 import {
   createEndpoint,
   createRouter,
+  defineRoom,
   defineServer,
   matchMaker,
   ServerError,
@@ -15,6 +16,14 @@ import { healthResponse } from './http/health.ts';
 import { waitForRoomsToDrain, type DrainOutcome } from './lib/drain.ts';
 import { colyseusLogger, type Logger } from './lib/logger.ts';
 import { isOriginAllowed } from './lib/origin.ts';
+import { createRateLimiter } from './lib/rate-limit.ts';
+import { createMatchRoomClass, MATCH_ROOM } from './rooms/match-room.ts';
+import { DEFAULT_FLOW_SETTINGS, type FlowSettings } from './services/match-flow.ts';
+
+/** Matchmaking calls (search, create, join, reconnect) allowed per IP per minute. */
+const MATCHMAKING_PER_MINUTE = 30;
+/** Private-code lookups allowed per IP per minute: slows down guessing codes (P4.8). */
+const CODE_LOOKUPS_PER_MINUTE = 10;
 
 export type GameServer = {
   /** Starts accepting connections; resolves with the bound port (useful with port 0). */
@@ -30,19 +39,31 @@ export type GameServer = {
 export type GameServerDeps = {
   readonly config: Config;
   readonly logger: Logger;
-  /** Room types by matchmaking name (P4.3 adds the match room). */
+  /** Room types by matchmaking name; defaults to the match room. */
   readonly rooms?: Readonly<Record<string, RegisteredHandler>>;
+  /** Match room timings; tests shorten them. */
+  readonly flowSettings?: FlowSettings;
 };
 
 /**
  * Builds the Colyseus server with its HTTP routes. Colyseus keeps the matchmaker in module
  * state, so there is one game server per process (and per test file).
  */
-export function createGameServer({ config, logger, rooms = {} }: GameServerDeps): GameServer {
+export function createGameServer({
+  config,
+  logger,
+  rooms,
+  flowSettings = DEFAULT_FLOW_SETTINGS,
+}: GameServerDeps): GameServer {
   let isDraining = false;
   let shutdownPromise: Promise<DrainOutcome> | null = null;
 
-  configureMatchmaking(config, () => isDraining);
+  configureMatchmaking(config, logger, () => isDraining);
+
+  // Quick match is first come, first served: the oldest waiting room fills first (P4.5).
+  const matchRoom = defineRoom(createMatchRoomClass({ logger, settings: flowSettings }))
+    .filterBy(['mode'])
+    .sortBy({ createdAt: 1 });
 
   const transport = new WebSocketTransport({
     beforeUpgrade: (request) => {
@@ -60,7 +81,7 @@ export function createGameServer({ config, logger, rooms = {} }: GameServerDeps)
   });
 
   const server = defineServer({
-    rooms: { ...rooms },
+    rooms: { ...(rooms ?? { [MATCH_ROOM]: matchRoom }) },
     routes,
     transport,
     // main.ts owns signals: Colyseus' own handler would close running matches at once.
@@ -80,7 +101,12 @@ export function createGameServer({ config, logger, rooms = {} }: GameServerDeps)
     shutdown: () => {
       shutdownPromise ??= (async () => {
         isDraining = true;
-        // TODO(P4.5): rooms still waiting for an opponent should close now instead of draining.
+        // Rooms without a match in play close now; the others finish their match first.
+        for (const listing of await matchMaker.query({})) {
+          const room = matchMaker.getLocalRoomById(listing.roomId) as
+            { drain?: () => void } | undefined;
+          room?.drain?.();
+        }
         const activeRooms = (): number => matchMaker.stats.local.roomCount;
         logger.info(
           { activeRooms: activeRooms(), drainMs: config.shutdownDrainMs },
@@ -106,8 +132,10 @@ export function createGameServer({ config, logger, rooms = {} }: GameServerDeps)
  * Colyseus' matchmaking controller is module state with no options for these, so they're
  * patched here: CORS limited to the allowed origins, and no new seats while draining.
  */
-function configureMatchmaking(config: Config, isDraining: () => boolean): void {
+function configureMatchmaking(config: Config, logger: Logger, isDraining: () => boolean): void {
   const { controller } = matchMaker;
+  const calls = createRateLimiter(MATCHMAKING_PER_MINUTE, 60_000);
+  const codeLookups = createRateLimiter(CODE_LOOKUPS_PER_MINUTE, 60_000);
 
   // Browsers preflight the JSON matchmaking POST. Colyseus merges its defaults (which allow any
   // origin) under getCorsHeaders(), so the default allow header has to go too.
@@ -125,7 +153,13 @@ function configureMatchmaking(config: Config, isDraining: () => boolean): void {
   const invoke = controller.invokeMethod.bind(controller);
   controller.invokeMethod = async (method, roomName, clientOptions, authOptions) => {
     if (isDraining() && method !== 'reconnect') {
-      throw new ServerError(503, 'server is shutting down');
+      throw new ServerError(503, 'server-restarting');
+    }
+    const ip = authOptions?.ip ?? 'unknown';
+    const now = Date.now();
+    if (!calls.hit(ip, now) || (method === 'joinById' && !codeLookups.hit(ip, now))) {
+      logger.warn({ ip, method }, 'matchmaking rate limit hit');
+      throw new ServerError(429, 'rate-limited');
     }
     return invoke(method, roomName, clientOptions, authOptions);
   };

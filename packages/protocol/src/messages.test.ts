@@ -21,7 +21,9 @@ describe('message names', () => {
       ...Object.keys(clientMessageSchemas),
       ...Object.keys(serverMessageSchemas),
     ]);
-    for (const name of Object.values(Msg)) expect(withSchema).toContain(name);
+    for (const name of Object.values(Msg)) {
+      if (name !== Msg.NetInput) expect(withSchema).toContain(name);
+    }
   });
 });
 
@@ -73,7 +75,9 @@ describe('parseServerMessage', () => {
   it('accepts a room state with an empty seat still to fill', () => {
     const state = {
       phase: 'lobby',
-      players: [{ seat: 0, character: null, isLocked: false, isConnected: true }],
+      players: [
+        { seat: 0, character: null, isLocked: false, isConnected: true, wantsRematch: false },
+      ],
       selectTimeLeftMs: null,
     };
     expect(parseServerMessage(Msg.RoomState, state).ok).toBe(true);
@@ -92,8 +96,47 @@ describe('parseServerMessage', () => {
 
 describe('parseJoinOptions', () => {
   it('needs an integer protocol version', () => {
-    expect(parseJoinOptions({ protocolVersion: 1 }).ok).toBe(true);
+    expect(parseJoinOptions({ protocolVersion: 1, mode: 'quick' }).ok).toBe(true);
+    expect(parseJoinOptions({ protocolVersion: 1, mode: 'ranked' }).ok).toBe(false);
     expect(parseJoinOptions({}).ok).toBe(false);
-    expect(parseJoinOptions({ protocolVersion: '1' }).ok).toBe(false);
+    expect(parseJoinOptions({ protocolVersion: '1', mode: 'quick' }).ok).toBe(false);
+  });
+});
+
+describe('room codes', () => {
+  it('are six characters without look-alikes', () => {
+    expect(
+      parseServerMessage(Msg.RoomWelcome, { seat: 0, protocolVersion: 1, code: 'K7PQ2M' }).ok,
+    ).toBe(true);
+    for (const code of ['K7PQ2', 'K7PQ2MM', 'K7PQ0M', 'k7pq2m', 'K7PQ1M']) {
+      expect(parseServerMessage(Msg.RoomWelcome, { seat: 0, protocolVersion: 1, code }).ok).toBe(
+        false,
+      );
+    }
+  });
+});
+
+describe('match:resume', () => {
+  it('carries both input logs as runs', () => {
+    const resume = {
+      seed: 7,
+      characters: ['ox', 'dragon'],
+      winScore: 7,
+      startFrame: 0,
+      inputs: [
+        [
+          [120, 0],
+          [3, 17],
+        ],
+        [[123, 0]],
+      ],
+    };
+    expect(parseServerMessage(Msg.MatchResume, resume).ok).toBe(true);
+    expect(parseServerMessage(Msg.MatchResume, { ...resume, inputs: [[[0, 1]], []] }).ok).toBe(
+      false,
+    );
+    expect(parseServerMessage(Msg.MatchResume, { ...resume, inputs: [[[1, 64]], []] }).ok).toBe(
+      false,
+    );
   });
 });

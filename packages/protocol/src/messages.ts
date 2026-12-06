@@ -1,18 +1,22 @@
 import { z } from 'zod';
 
+import { MAX_INPUT_BITS } from './input-codec.ts';
 import type { Result } from './result.ts';
 
 /**
  * Every JSON message name, `noun:verb`. Never reuse a name with a different shape: add a new name
- * or bump `PROTOCOL_VERSION`. Input packets are binary (`input-codec.ts`), not listed here.
+ * or bump `PROTOCOL_VERSION`. `net:input` carries binary input packets (`input-codec.ts`) and
+ * has no JSON schema; every other name does.
  */
 export const Msg = {
   // Client → server
+  RoomReady: 'room:ready',
   SelectCharacter: 'select:character',
   SelectLock: 'select:lock',
   MatchResult: 'match:result',
   MatchRematch: 'match:rematch',
   // Client → server, relayed to the opponent
+  NetInput: 'net:input',
   NetDesync: 'net:desync',
   // Server → client
   RoomWelcome: 'room:welcome',
@@ -21,6 +25,8 @@ export const Msg = {
   MatchCountdown: 'match:countdown',
   MatchStart: 'match:start',
   MatchEnd: 'match:end',
+  MatchResume: 'match:resume',
+  OpponentStatus: 'opponent:status',
 } as const;
 
 export type MsgName = (typeof Msg)[keyof typeof Msg];
@@ -54,17 +60,39 @@ export const ERROR_CODES = [
   'invalid-message',
   'wrong-phase',
   'rate-limited',
+  'server-restarting',
 ] as const;
 export const errorCodeSchema = z.enum(ERROR_CODES);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;
 
 /** Options a client passes when joining a room. `protocolVersion` is checked first. */
+/** Quick match pairs strangers; a private room is joined by its code. */
+export const ROOM_MODES = ['quick', 'private'] as const;
+export const roomModeSchema = z.enum(ROOM_MODES);
+export type RoomMode = z.infer<typeof roomModeSchema>;
+
+/** Private room codes: 6 characters with no look-alikes (no 0/O, 1/I/L). */
+export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
+export const ROOM_CODE_LENGTH = 6;
+export const roomCodeSchema = z
+  .string()
+  .length(ROOM_CODE_LENGTH)
+  .regex(new RegExp(`^[${ROOM_CODE_ALPHABET}]+$`));
+
 export const joinOptionsSchema = z.strictObject({
   protocolVersion: z.int(),
+  mode: roomModeSchema,
 });
 export type JoinOptions = z.infer<typeof joinOptionsSchema>;
 
 // ---- Client → server ----
+
+/**
+ * Sent once the client's handlers are in place, after every join and reconnect. The server sends
+ * a seat nothing before it: messages sent during the join would arrive before the handlers.
+ */
+export const roomReadySchema = z.strictObject({});
+export type RoomReady = z.infer<typeof roomReadySchema>;
 
 export const selectCharacterSchema = z.strictObject({ character: characterIdSchema });
 export type SelectCharacter = z.infer<typeof selectCharacterSchema>;
@@ -98,10 +126,12 @@ export type NetDesync = z.infer<typeof netDesyncSchema>;
 
 // ---- Server → client ----
 
-/** Sent once after joining: which side of the court this client plays. */
+/** Answer to `room:ready`: which side of the court this client plays. */
 export const roomWelcomeSchema = z.strictObject({
   seat: seatSchema,
   protocolVersion: z.int(),
+  /** The code to share for a private room; `null` in quick match. */
+  code: roomCodeSchema.nullable(),
 });
 export type RoomWelcome = z.infer<typeof roomWelcomeSchema>;
 
@@ -110,6 +140,8 @@ export const roomPlayerSchema = z.strictObject({
   character: characterIdSchema.nullable(),
   isLocked: z.boolean(),
   isConnected: z.boolean(),
+  /** Finished phase: this player asked for a rematch. */
+  wantsRematch: z.boolean(),
 });
 export type RoomPlayer = z.infer<typeof roomPlayerSchema>;
 
@@ -154,7 +186,31 @@ export const matchEndSchema = z.strictObject({
 });
 export type MatchEnd = z.infer<typeof matchEndSchema>;
 
+/** The opponent dropped (and may come back within `reconnectWindowMs`) or came back. */
+export const opponentStatusSchema = z.strictObject({
+  isConnected: z.boolean(),
+  /** How long the server holds their seat; `null` when connected. */
+  reconnectWindowMs: durationMs.nullable(),
+});
+export type OpponentStatus = z.infer<typeof opponentStatusSchema>;
+
+/** One side's inputs run-length encoded: `[frames, input]` = `input` held for that many frames. */
+export const inputRunsSchema = z
+  .array(z.tuple([z.int().min(1).max(0xffff_ffff), z.int().min(0).max(MAX_INPUT_BITS)]))
+  .max(1_000_000);
+export type InputRuns = z.infer<typeof inputRunsSchema>;
+
+/**
+ * Sent to a player who rejoins a running match (P4.6): the match start plus every input the
+ * server logged, by seat. The client replays them and carries on.
+ */
+export const matchResumeSchema = matchStartSchema.extend({
+  inputs: z.tuple([inputRunsSchema, inputRunsSchema]),
+});
+export type MatchResume = z.infer<typeof matchResumeSchema>;
+
 const clientSchemas = {
+  [Msg.RoomReady]: roomReadySchema,
   [Msg.SelectCharacter]: selectCharacterSchema,
   [Msg.SelectLock]: selectLockSchema,
   [Msg.MatchResult]: matchResultSchema,
@@ -169,6 +225,8 @@ const serverSchemas = {
   [Msg.MatchCountdown]: matchCountdownSchema,
   [Msg.MatchStart]: matchStartSchema,
   [Msg.MatchEnd]: matchEndSchema,
+  [Msg.MatchResume]: matchResumeSchema,
+  [Msg.OpponentStatus]: opponentStatusSchema,
   [Msg.NetDesync]: netDesyncSchema,
 } as const;
 
@@ -181,6 +239,7 @@ export type ClientMessage<N extends ClientMessageName> = z.infer<(typeof clientS
 export type ServerMessage<N extends ServerMessageName> = z.infer<(typeof serverSchemas)[N]>;
 
 // Typed as mapped types so indexing with a generic name keeps its payload type.
+
 /** Schemas of messages clients send, by name. The server validates every one with these. */
 export const clientMessageSchemas: {
   readonly [N in ClientMessageName]: z.ZodType<ClientMessage<N>>;

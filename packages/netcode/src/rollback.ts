@@ -5,6 +5,7 @@ import {
   type FrameInputs,
   type InputFrame,
   type MatchConfig,
+  type PerSide,
   type Side,
   type SimEvent,
   type SimState,
@@ -74,11 +75,16 @@ export type RollbackSim = {
 
 const otherSide = (side: Side): Side => (side === 0 ? 1 : 0);
 
-/** A rollback simulation of the match `config` as seen by the player on `localSide`. */
+/**
+ * A rollback simulation of the match `config` as seen by the player on `localSide`. With
+ * `history` (each side's inputs from frame 0, as the server logged them), it resumes a match
+ * after a reconnect (P4.6): the logs are replayed and the present moved as far as they allow.
+ */
 export function createRollbackSim(
   config: MatchConfig,
   localSide: Side,
   net: NetConfig = DEFAULT_NET_CONFIG,
+  history: PerSide<readonly InputFrame[]> | null = null,
 ): RollbackSim {
   if (net.snapshotCount <= net.maxRollbackFrames) {
     throw new RangeError(
@@ -110,6 +116,20 @@ export function createRollbackSim(
     state = result.state;
     for (const event of result.events) events.push(event);
   };
+
+  if (history !== null) {
+    addHistory(local, history[localSide], 'local');
+    addHistory(remote, history[remoteSide], 'remote');
+    // Where the present would be had we never left: our next input lands on the frame after our
+    // log. The remote's log can trail ours; don't run further ahead of it than a rollback can
+    // reach (the stall rule), or a late remote input couldn't be corrected.
+    const present = Math.min(
+      local.latestFrame + 1 - local.delayFrames,
+      remote.confirmedThrough + net.maxRollbackFrames,
+    );
+    const ignored: SimEvent[] = [];
+    while (state.frame < present) simulate(ignored);
+  }
 
   const rollbackInto = (events: SimEvent[]): number => {
     if (rollbackFrom === null) return 0;
@@ -161,9 +181,21 @@ export function createRollbackSim(
       if (state.frame - remote.confirmedThrough > net.maxRollbackFrames) {
         return { events, rollbackFrames, isStalled: true };
       }
-      local.schedule(state.frame, localInput);
+      // After a resume our logged inputs can already reach past the delay; those stand.
+      if (local.get(state.frame + local.delayFrames) === undefined) {
+        local.schedule(state.frame, localInput);
+      }
       simulate(events);
       return { events, rollbackFrames, isStalled: false };
     },
   };
+}
+
+function addHistory(buffer: InputBuffer, log: readonly InputFrame[], whose: string): void {
+  for (const [frame, input] of log.entries()) {
+    const result = buffer.add(frame, input);
+    if (result === 'conflict' || result === 'outOfRange') {
+      throw new Error(`Resume: ${whose} input for frame ${frame} was ${result}`);
+    }
+  }
 }
