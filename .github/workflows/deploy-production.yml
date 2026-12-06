@@ -24,8 +24,10 @@ jobs:
   checks:
     name: CI
     uses: ./.github/workflows/ci.yml
+    # ci.yml's update-baselines job asks for contents: write. It never runs here (it needs a
+    # workflow_dispatch input), but GitHub refuses to start the run unless the caller grants it.
     permissions:
-      contents: read
+      contents: write
 
   client:
     name: Deploy client to Cloudflare Pages (production)
