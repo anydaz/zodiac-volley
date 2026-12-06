@@ -1,4 +1,4 @@
-import type { CharacterId } from '@zodiac/sim';
+import type { SpriteId } from './manifest';
 
 /** The five colour slots every animal is drawn with (art.md → Palette; prototype `pal`). */
 export type AnimalPalette = {
@@ -19,8 +19,11 @@ export type CharacterArt = {
   readonly barColor: string;
 };
 
-/** Visual identity per animal. Gameplay numbers are in `@zodiac/sim`; names in `ui/strings`. */
-export const CHARACTER_ART: Readonly<Record<CharacterId, CharacterArt>> = {
+/**
+ * Visual identity per animal, art-only ones included. Gameplay numbers are in `@zodiac/sim`;
+ * names in `ui/strings`.
+ */
+export const CHARACTER_ART: Readonly<Record<SpriteId, CharacterArt>> = {
   ox: {
     emoji: '🐂',
     hudHead: { x: 34, y: 25 },
@@ -68,6 +71,42 @@ export const CHARACTER_ART: Readonly<Record<CharacterId, CharacterArt>> = {
       cheek: '#f28b6a',
     },
     barColor: '#d8433a',
+  },
+  rat: {
+    emoji: '🐀',
+    hudHead: { x: 37, y: 36 },
+    palette: {
+      body: '#827468',
+      belly: '#d3c5b3',
+      dark: '#3a302d',
+      accent: '#ea929e',
+      cheek: '#eda9ab',
+    },
+    barColor: '#827468',
+  },
+  horse: {
+    emoji: '🐎',
+    hudHead: { x: 38, y: 34 },
+    palette: {
+      body: '#c27440',
+      belly: '#efc797',
+      dark: '#45281b',
+      accent: '#57301f',
+      cheek: '#e8b48f',
+    },
+    barColor: '#c27440',
+  },
+  goat: {
+    emoji: '🐐',
+    hudHead: { x: 38, y: 28 },
+    palette: {
+      body: '#eee0bf',
+      belly: '#f9f2e2',
+      dark: '#4c4136',
+      accent: '#a2917a',
+      cheek: '#dccab2',
+    },
+    barColor: '#a2917a',
   },
 };
 
