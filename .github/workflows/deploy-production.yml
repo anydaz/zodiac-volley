@@ -1,11 +1,11 @@
 name: Deploy production
 
 # PLAN P4.10: pushing a v* tag (e.g. `git tag v0.4.0 && git push origin v0.4.0`) runs the full CI
-# checks on it, then deploys the game server to the Fly app in apps/server/fly.production.toml
-# and the client to the Cloudflare Pages production branch, built against that server.
+# checks on it, then deploys the client to the Cloudflare Pages production branch, built against
+# the production game server. That server runs on the dalang.io VPS and is deployed there by
+# hand first (apps/server/deploy/deploy.sh, see README).
 #
-# Secrets: FLY_API_TOKEN (deploy token for the production app, or an org token),
-# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (the client step is skipped without them).
+# Secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (the deploy step is skipped without them).
 # Variables (optional): PRODUCTION_SERVER_URL, CLOUDFLARE_PAGES_PROJECT,
 # CLOUDFLARE_PRODUCTION_BRANCH (default main).
 
@@ -27,23 +27,9 @@ jobs:
     permissions:
       contents: read
 
-  server:
-    name: Deploy server to Fly (production)
-    needs: checks
-    runs-on: ubuntu-24.04
-    environment: production
-    steps:
-      - uses: actions/checkout@v7
-      - uses: superfly/flyctl-actions/setup-flyctl@master
-      - run: >-
-          flyctl deploy . --config apps/server/fly.production.toml --dockerfile apps/server/Dockerfile
-          --remote-only --ha=false --wait-timeout 10m
-        env:
-          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
-
   client:
     name: Deploy client to Cloudflare Pages (production)
-    needs: server
+    needs: checks
     runs-on: ubuntu-24.04
     environment: production
     permissions:
@@ -62,7 +48,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @zodiac/client build
         env:
-          VITE_SERVER_URL: ${{ vars.PRODUCTION_SERVER_URL || 'https://zodiac-volley.fly.dev' }}
+          VITE_SERVER_URL: ${{ vars.PRODUCTION_SERVER_URL || 'https://andydarmawan.com/zodiac' }}
       # wrangler-action would otherwise `pnpm add wrangler` to the workspace root, which pnpm
       # refuses; it uses a wrangler already on PATH instead.
       - name: Install Wrangler

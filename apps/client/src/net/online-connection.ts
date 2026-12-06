@@ -89,6 +89,8 @@ export function createOnlineConnection(serverUrl: string, events: OnlineEvents):
   let room: Room | null = null;
   let transport: ColyseusTransport | null = null;
   let isLeaving = false;
+  /** Bumped by every join and leave; a join that finds it changed has been replaced. */
+  let joinAttempt = 0;
 
   const update = (changes: Partial<OnlineView>): void => {
     view = { ...view, ...changes };
@@ -163,19 +165,29 @@ export function createOnlineConnection(serverUrl: string, events: OnlineEvents):
 
   const join = async (how: (client: Client) => Promise<Room>): Promise<void> => {
     leaveRoom();
+    const attempt = ++joinAttempt;
     isLeaving = false;
     update({ ...IDLE_VIEW, status: 'connecting' });
     try {
       const { Client } = await import('@colyseus/sdk');
-      attach(await how(new Client(serverUrl)));
+      if (attempt !== joinAttempt) return;
+      const joined = await how(new Client(serverUrl));
+      // Replaced by a newer join or a leave while connecting: give the seat back at once,
+      // or the server keeps a player nobody controls (and may pair someone with them).
+      if (attempt !== joinAttempt) {
+        void joined.leave();
+        return;
+      }
+      attach(joined);
     } catch (error) {
-      update({ status: 'error', error: joinError(error) });
+      if (attempt === joinAttempt) update({ status: 'error', error: joinError(error) });
     }
   };
 
   const options = (mode: RoomMode) => ({ protocolVersion: PROTOCOL_VERSION, mode });
 
   const leaveRoom = (): void => {
+    joinAttempt++;
     isLeaving = true;
     void room?.leave();
     room = null;
