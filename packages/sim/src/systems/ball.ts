@@ -91,7 +91,8 @@ function touchBall(state: SimState, p: PlayerState, intent: Intent, emit: Emit):
     ball.vy = STONE_DEFLECT_UP_SPEED;
     ball.isPowered = false;
     emit({ type: 'deflect', side: p.side });
-  } else if (p.isAirborne && p.spikeFrames > 0) {
+  } else if (p.spikeFrames > 0) {
+    // Armed in the air, or from the ground during a Horse's dash combo.
     const v = spikeVelocity(p, intent, spikeBoostOf(state, p.side));
     ball.vx = v.vx;
     ball.vy = v.vy;

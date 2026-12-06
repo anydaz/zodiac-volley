@@ -45,6 +45,8 @@ export type Vfx = {
   moonTrail: (x: number, y: number) => void;
   /** Moon Leap heavy spike: a burst of moon sparkles. */
   moonPuff: (x: number, y: number) => void;
+  /** Flames left behind a Horse's Blazing Dash; `vx`, `vy` = the dash velocity. */
+  dashFlame: (x: number, y: number, vx: number, vy: number) => void;
   /** Text rising over a player. */
   popup: (x: number, y: number, text: string, color: string) => void;
   /** Stone Gaze glare from `owner` to the opponent. */
@@ -130,6 +132,14 @@ export function createVfx(layers: Layers, font: PixelFont): Vfx {
         const angle = Math.PI * (0.05 + Math.random() * 0.9);
         const speed = 1.5 + Math.random() * 2.5;
         spawn(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, 24, '#fffac8');
+      }
+    },
+    dashFlame: (x, y, vx, vy) => {
+      for (let i = 0; i < 3; i++) {
+        // Thrown back against the dash, spreading a little.
+        const spread = (Math.random() - 0.5) * 2;
+        const color = i === 0 ? '#fff2a8' : i === 1 ? '#ffb347' : '#ff6a2a';
+        spawn(x, y, -vx * 0.15 + spread, -vy * 0.15 + spread - 0.5, 18, color);
       }
     },
     popup: (x, y, text, color) => {

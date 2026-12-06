@@ -3,6 +3,7 @@ import {
   constants,
   cooldownFramesOf,
   FRAMES_PER_SECOND,
+  skillConditionMet,
   type Side,
   type SimState,
 } from '@zodiac/sim';
@@ -23,6 +24,9 @@ const READY_COLOR = '#ffe14d';
 const READY_LIGHT = '#fff2a8';
 const CHARGING_COLOR = '#8fd3ff';
 const CHARGING_LIGHT = '#c4ecff';
+/** Charged, but the skill can't be used right now (e.g. the ball is on the other side). */
+const BLOCKED_COLOR = '#9a9aae';
+const BLOCKED_LIGHT = '#c9c9d6';
 const TRACK_COLOR = '#4a4a72';
 const OUTLINE_COLOR = '#2b2b4a';
 const MESSAGE_Y = 170;
@@ -139,6 +143,7 @@ function createSkillPanel(
     draw: (s: SimState, tick: number) => {
       const cooldown = s.players[side].skillCooldownFrames;
       const isReady = cooldown === 0;
+      const isBlocked = isReady && !skillConditionMet(s, side);
       const charged = 1 - cooldown / fullCooldownFrames;
 
       const idle = spriteFor(character)?.idle;
@@ -147,8 +152,8 @@ function createSkillPanel(
       emoji.visible = !head.visible;
       if (frame && head.texture !== frame.texture) head.texture = frame.texture;
 
-      const showHalo = isReady && tick % READY_BLINK_TICKS < READY_BLINK_TICKS / 2;
-      const key = `${isReady}:${showHalo}:${cells.filter((c) => c.turn < charged).length}`;
+      const showHalo = isReady && !isBlocked && tick % READY_BLINK_TICKS < READY_BLINK_TICKS / 2;
+      const key = `${isReady}:${isBlocked}:${showHalo}:${cells.filter((c) => c.turn < charged).length}`;
       if (key !== drawn) {
         drawn = key;
         ring.clear();
@@ -164,8 +169,13 @@ function createSkillPanel(
         paint('outline', OUTLINE_COLOR);
         paint('outer', TRACK_COLOR, false);
         paint('inner', TRACK_COLOR, false);
-        paint('outer', isReady ? READY_COLOR : CHARGING_COLOR, true);
-        paint('inner', isReady ? READY_LIGHT : CHARGING_LIGHT, true);
+        const [color, light] = isBlocked
+          ? [BLOCKED_COLOR, BLOCKED_LIGHT]
+          : isReady
+            ? [READY_COLOR, READY_LIGHT]
+            : [CHARGING_COLOR, CHARGING_LIGHT];
+        paint('outer', color, true);
+        paint('inner', light, true);
         if (showHalo) paint('halo', READY_COLOR);
       }
 
@@ -173,7 +183,7 @@ function createSkillPanel(
       status.set(
         `${skillName} · ${isReady ? text.skillReady : text.seconds(String(secondsLeft(cooldown)))}`,
       );
-      status.setColor(isReady ? READY_COLOR : '#ffffff');
+      status.setColor(isBlocked ? BLOCKED_LIGHT : isReady ? READY_COLOR : '#ffffff');
     },
   };
 }

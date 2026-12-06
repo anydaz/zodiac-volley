@@ -1,4 +1,4 @@
-import type { CharacterId, Direction, Side } from '@zodiac/sim';
+import { CHARACTER_IDS, type CharacterId, type Direction, type Side } from '@zodiac/sim';
 
 // Every user-facing string, in one place (frontend.md → Svelte UI). Ready for translation.
 
@@ -28,6 +28,12 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
     name: 'Dragon',
     skillName: 'Storm Wind',
     skillDescription: 'A 3s gale blows the ball toward the opponent’s side.',
+  },
+  horse: {
+    name: 'Horse',
+    skillName: 'Blazing Dash',
+    skillDescription:
+      'Ball on your side: dash straight to where it will be. Press hit to spike, even low.',
   },
 };
 
@@ -71,7 +77,7 @@ function withScoreText(pointScored: (scorer: Side) => string) {
 export const STRINGS = {
   title: {
     logo: 'ZODIAC VOLLEY',
-    tagline: '4 of 12 animals',
+    tagline: `${CHARACTER_IDS.length} of 12 animals`,
     play: 'Play',
     settings: 'Settings',
     hint: '↑ ↓ to choose · Enter to start',

@@ -106,6 +106,19 @@ export type ActiveEffect =
       readonly slamFromAboveNetPx: number;
       readonly slamDropPerPx: number;
       readonly slamMaxDrop: number;
+    }
+  | {
+      /**
+       * Horse: a straight-line dash to where the ball will be, then a short combo window. While
+       * `framesLeft > comboFrames` the Horse moves by (vx, vy) each frame instead of its legs;
+       * through the whole effect, hit arms a spike even from the ground.
+       */
+      kind: 'blazingDash';
+      readonly owner: Side;
+      framesLeft: number;
+      readonly comboFrames: number;
+      readonly vx: number;
+      readonly vy: number;
     };
 
 /** Match flow. Menus, character select and pause live in the client, not the sim. */

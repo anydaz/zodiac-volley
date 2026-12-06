@@ -41,11 +41,17 @@ export type ArtOnlyId = Exclude<SpriteId, SimCharacterId>;
  * Size stat of each art-only animal, as in characters.json, so the Sprite Lab can draw its
  * hitbox before the sim knows it. Remove an animal here when it joins the sim roster.
  */
-export const ART_ONLY_SIZES: Readonly<Record<ArtOnlyId, number>> = { rat: 1, horse: 2, goat: 4 };
+export const ART_ONLY_SIZES: Readonly<Record<ArtOnlyId, number>> = { rat: 1, goat: 4 };
 
 /**
  * Characters whose sheets are final art (PLAN A8) and replace the vector placeholders in
  * matches (P2.10). Add one once its art passes the asset lint and review in the Sprite Lab.
  * Dev builds can preview every sheet in matches with F3.
  */
-export const MATCH_READY_SPRITES: readonly SpriteId[] = ['ox', 'snake', 'rabbit', 'dragon'];
+export const MATCH_READY_SPRITES: readonly SpriteId[] = [
+  'ox',
+  'snake',
+  'rabbit',
+  'dragon',
+  'horse',
+];

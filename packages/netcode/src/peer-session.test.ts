@@ -1,14 +1,14 @@
-import { hashState, type Side } from '@zodiac/sim';
+import { cpuInput, createCpuBrain, hashState, type MatchConfig, type Side } from '@zodiac/sim';
 import { describe, expect, it } from 'vitest';
 
 import { DEFAULT_NET_CONFIG } from './net-config.ts';
 import { createPeerSession, type PeerSession, type TickOutcome } from './peer-session.ts';
 import { createTestLink, scriptedInput, TEST_CONFIG } from './test-support.ts';
 
-const peers = (delayTicks: number) => {
+const peers = (delayTicks: number, config: MatchConfig = TEST_CONFIG) => {
   const link = createTestLink(delayTicks);
   const sessions = ([0, 1] as const).map((side: Side) =>
-    createPeerSession({ config: TEST_CONFIG, localSide: side, transport: link.transports[side] }),
+    createPeerSession({ config, localSide: side, transport: link.transports[side] }),
   ) as [PeerSession, PeerSession];
   return { link, sessions };
 };
@@ -28,6 +28,27 @@ describe('createPeerSession', () => {
     const [a, b] = sessions;
     expect(a.state.frame).toBe(b.state.frame);
     expect(a.sim.confirmedFrame).toBe(a.state.frame - 1);
+    expect(hashState(a.state)).toBe(hashState(b.state));
+  });
+
+  it('stays in sync through Horse dashes (a dash is rolled-back state)', () => {
+    const config: MatchConfig = { ...TEST_CONFIG, characters: ['horse', 'horse'] };
+    const { link, sessions } = peers(7, config);
+    // CPU players, so the Horses actually dash; each plays from its own predicted state.
+    const brains = [createCpuBrain(config.seed, 0), createCpuBrain(config.seed, 1)] as const;
+    let dashes = 0;
+    for (let tick = 0; tick < 1800; tick++) {
+      sessions.forEach((s, side) => s.tick(cpuInput(s.state, side as Side, brains[side as Side])));
+      if (sessions[0].state.effects.some((e) => e.kind === 'blazingDash')) dashes++;
+      link.advance();
+    }
+    for (let tick = 0; tick < 20; tick++) {
+      sessions.forEach((s) => s.poll());
+      link.advance();
+    }
+    const [a, b] = sessions;
+    expect(dashes).toBeGreaterThan(0);
+    expect(a.state.frame).toBe(b.state.frame);
     expect(hashState(a.state)).toBe(hashState(b.state));
   });
 

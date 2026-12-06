@@ -1,4 +1,4 @@
-import { hitboxRadius, type SimEvent, type SimState } from '@zodiac/sim';
+import { hitboxRadius, ownerMotionOf, type SimEvent, type SimState } from '@zodiac/sim';
 
 import { createBallView } from './ball-view';
 import { showEventVisuals } from './event-visuals';
@@ -46,6 +46,10 @@ export function createMatchView(
           const p = state.players[effect.owner];
           vfx.moonTrail(p.x, p.y - hitboxRadius(p.character));
         }
+      }
+      for (const p of state.players) {
+        const dash = p.stoneFrames > 0 ? null : ownerMotionOf(state, p.side);
+        if (dash) vfx.dashFlame(p.x, p.y - hitboxRadius(p.character), dash.vx, dash.vy);
       }
       vfx.afterStep(state);
     },
