@@ -2,7 +2,7 @@ name: Deploy production
 
 # PLAN P4.10: pushing a v* tag (e.g. `git tag v0.4.0 && git push origin v0.4.0`) runs the full CI
 # checks on it, then deploys the client to the Cloudflare Pages production branch, built against
-# the production game server. That server runs on the dalang.io VPS and is deployed there by
+# the production game server. That server runs on its own VPS and is deployed there by
 # hand first (apps/server/deploy/deploy.sh, see README).
 #
 # Secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (the deploy step is skipped without them).
@@ -50,7 +50,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --filter @zodiac/client build
         env:
-          VITE_SERVER_URL: ${{ vars.PRODUCTION_SERVER_URL || 'https://andydarmawan.com/zodiac' }}
+          VITE_SERVER_URL: ${{ vars.PRODUCTION_SERVER_URL || 'https://game.andydarmawan.com' }}
       # wrangler-action would otherwise `pnpm add wrangler` to the workspace root, which pnpm
       # refuses; it uses a wrangler already on PATH instead.
       - name: Install Wrangler

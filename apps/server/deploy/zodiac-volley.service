@@ -1,4 +1,4 @@
-# Production game server on the dalang.io VPS. Installed by deploy.sh.
+# Production game server on its VPS. Installed by deploy.sh.
 [Unit]
 Description=Zodiac Volley game server (Colyseus)
 After=network-online.target

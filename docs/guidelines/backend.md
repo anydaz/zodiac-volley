@@ -93,7 +93,7 @@ repos never contain business rules. This keeps services unit-testable without a 
 - `/healthz` (process up) and `/readyz` (DB reachable) endpoints.
 - Graceful shutdown on `SIGTERM`: stop accepting matches, let running matches finish (with a max timeout), then exit.
 - Stateless across instances except live rooms; anything that must survive a restart goes to Postgres.
-- Staging (Fly app) and production (dalang.io VPS) are separate servers and separate Supabase projects.
+- Staging (Fly app) and production (its own VPS) are separate servers and separate Supabase projects.
 - Staging deploys from CI. The production server is deployed on the VPS with `apps/server/deploy/deploy.sh`, then a tag deploys the client; staging must be green first.
 
 ## Testing

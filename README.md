@@ -47,7 +47,7 @@ isn't called `zodiac-volley`. Without the secrets the workflow builds and skips 
 ### Deploys
 
 The client runs on Cloudflare Pages. The staging game server runs on Fly.io in Singapore; the
-production one on the dalang.io VPS (shared with RAG-claude) at `https://andydarmawan.com/zodiac`.
+production one on its own VPS (Sumopod, Tencent Cloud Jakarta) at `https://game.andydarmawan.com`.
 
 | When                                | Server                          | Client (Pages)                    |
 | ----------------------------------- | ------------------------------- | --------------------------------- |
@@ -63,21 +63,24 @@ Staging settings are in `apps/server/fly.staging.toml`, with the image in `apps/
 Setup, once: `fly apps create zodiac-volley-staging` and add the repo secret `FLY_API_TOKEN` (an
 org token, or a deploy token for the staging app).
 
-**Production server (VPS).** The files are in `apps/server/deploy/`: a systemd unit (env vars
-such as `ALLOWED_ORIGINS` are set there), an nginx location and `deploy.sh`. dalang.io forwards
-only port 80 and terminates TLS; nginx sends `/zodiac/*` to the server on `127.0.0.1:2567`.
-WebSockets pass through, and Colyseus' 3-second pings keep idle sockets from being closed.
-The server uses its own Node (in `/opt/zodiac-volley/.node`), so the VPS's system Node stays as is.
+**Production server (VPS).** Players connect straight to it: the DNS record `game` is an A
+record to the VPS's public IP with the Cloudflare proxy **off** (a proxied route added ~35 ms and
+most of the lag spikes). The files are in `apps/server/deploy/`: a systemd unit (env vars such as
+`ALLOWED_ORIGINS` are set there), the nginx site (TLS, WebSocket proxy to `127.0.0.1:2567`) and
+`deploy.sh`. The first run installs nginx and certbot and gets a Let's Encrypt certificate for
+`GAME_HOST` (default `game.andydarmawan.com`; the name must already resolve to the VPS); certbot's
+timer renews it. The server uses its own Node in `/opt/zodiac-volley/.node`. ufw allows 22, 80
+and 443 only.
 
 ```sh
-ssh root@<vps-tailscale-ip>      # access: RAG-claude's deploy/README.md
-cd /opt/zodiac-volley && git pull && apps/server/deploy/deploy.sh
+ssh ubuntu@<vps-ip>
+cd /opt/zodiac-volley && sudo git pull && sudo apps/server/deploy/deploy.sh
 ```
 
-First time: `git clone https://github.com/anydaz/zodiac-volley.git /opt/zodiac-volley`. The
-location is included by RAG-claude's port-80 nginx site (`include /etc/nginx/default-site.d/*.conf`).
-Deploy the server before tagging when the protocol changed. Logs: `journalctl -u zodiac-volley -f`.
-Rollback: `git checkout <sha>` and run `deploy.sh` again.
+First time: `sudo git clone https://github.com/anydaz/zodiac-volley.git /opt/zodiac-volley` and
+`sudo git config --global --add safe.directory /opt/zodiac-volley` (the checkout belongs to the
+`zodiac` user). Deploy the server before tagging when the protocol changed. Logs:
+`journalctl -u zodiac-volley -f`. Rollback: `git checkout <sha>` and run `deploy.sh` again.
 
 Optional repo variables: `STAGING_SERVER_URL` and `PRODUCTION_SERVER_URL` if the servers move, and
 `CLOUDFLARE_PRODUCTION_BRANCH` if the Pages project's production branch isn't `main`.
