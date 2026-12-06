@@ -1,0 +1,81 @@
+name: Deploy staging
+
+# PLAN P4.10: every push to main that passes CI goes to staging: the game server to the Fly app
+# in apps/server/fly.staging.toml, and the client to the Cloudflare Pages branch `staging`
+# (staging.<project>.pages.dev), built against that server.
+#
+# Secrets: FLY_STAGING_API_TOKEN (a deploy token for the staging app; FLY_API_TOKEN is used if
+# it's missing, which works when that is an org token), CLOUDFLARE_API_TOKEN and
+# CLOUDFLARE_ACCOUNT_ID (the client step is skipped without them).
+# Variables (optional): STAGING_SERVER_URL, CLOUDFLARE_PAGES_PROJECT.
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  server:
+    name: Deploy server to Fly (staging)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push')
+    runs-on: ubuntu-24.04
+    environment: staging
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: >-
+          flyctl deploy . --config apps/server/fly.staging.toml --dockerfile apps/server/Dockerfile
+          --remote-only --ha=false --wait-timeout 10m
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_STAGING_API_TOKEN || secrets.FLY_API_TOKEN }}
+
+  client:
+    name: Deploy client to Cloudflare Pages (staging)
+    needs: server
+    runs-on: ubuntu-24.04
+    environment: staging
+    permissions:
+      contents: read
+      deployments: write
+    env:
+      HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+      PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'zodiac-volley' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @zodiac/client build
+        env:
+          VITE_SERVER_URL: ${{ vars.STAGING_SERVER_URL || 'https://zodiac-volley-staging.fly.dev' }}
+      - name: Deploy to Cloudflare Pages
+        if: env.HAS_CLOUDFLARE == 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            pages deploy apps/client/dist --project-name=${{ env.PAGES_PROJECT }}
+            --branch=staging --commit-hash=${{ github.event.workflow_run.head_sha || github.sha }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+      - name: Note the skipped deploy
+        if: env.HAS_CLOUDFLARE != 'true'
+        run: echo "::notice::Cloudflare secrets not available; built the client but skipped the deploy."

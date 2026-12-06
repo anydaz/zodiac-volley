@@ -54,6 +54,19 @@ describe('loadConfig', () => {
     expect(message).toContain('ALLOWED_ORIGINS');
   });
 
+  it('accepts one-subdomain wildcards, even in production', () => {
+    const config = loadConfig({
+      NODE_ENV: 'production',
+      ALLOWED_ORIGINS: 'https://zodiac.pages.dev,https://*.zodiac.pages.dev',
+    });
+    expect(config.allowedOrigins).toEqual([
+      'https://zodiac.pages.dev',
+      'https://*.zodiac.pages.dev',
+    ]);
+    expect(() => loadConfig({ ALLOWED_ORIGINS: 'https://*' })).toThrow(ConfigError);
+    expect(() => loadConfig({ ALLOWED_ORIGINS: 'https://*.example.com/x' })).toThrow(ConfigError);
+  });
+
   it('refuses an origin wildcard in production', () => {
     expect(() => loadConfig({ NODE_ENV: 'production', ALLOWED_ORIGINS: '*' })).toThrow(ConfigError);
     expect(loadConfig({ ALLOWED_ORIGINS: '*' }).allowedOrigins).toEqual(['*']);

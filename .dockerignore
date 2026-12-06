@@ -1,0 +1,13 @@
+# Only the server image is built from this context (apps/server/Dockerfile).
+**/node_modules
+**/dist
+**/*.test.ts
+.git
+.github
+art
+prototype
+tools
+docs
+apps/client
+**/.env
+**/.env.*

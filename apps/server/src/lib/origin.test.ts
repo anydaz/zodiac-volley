@@ -22,6 +22,17 @@ describe('isOriginAllowed', () => {
     expect(isOriginAllowed('', allowed)).toBe(true);
   });
 
+  it('matches one subdomain label for a *. entry', () => {
+    const previews = ['https://*.zodiac.pages.dev'];
+    expect(isOriginAllowed('https://pr-12.zodiac.pages.dev', previews)).toBe(true);
+    expect(isOriginAllowed('https://3f9a1c2e.zodiac.pages.dev', previews)).toBe(true);
+    expect(isOriginAllowed('https://zodiac.pages.dev', previews)).toBe(false);
+    expect(isOriginAllowed('https://a.b.zodiac.pages.dev', previews)).toBe(false);
+    expect(isOriginAllowed('http://pr-12.zodiac.pages.dev', previews)).toBe(false);
+    expect(isOriginAllowed('https://evil.example/.zodiac.pages.dev', previews)).toBe(false);
+    expect(isOriginAllowed('https://evilzodiac.pages.dev', previews)).toBe(false);
+  });
+
   it('allows anything with a wildcard', () => {
     expect(isOriginAllowed('https://anything.example', ['*'])).toBe(true);
   });

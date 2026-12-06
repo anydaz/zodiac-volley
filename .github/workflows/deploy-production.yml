@@ -1,0 +1,78 @@
+name: Deploy production
+
+# PLAN P4.10: pushing a v* tag (e.g. `git tag v0.4.0 && git push origin v0.4.0`) runs the full CI
+# checks on it, then deploys the game server to the Fly app in apps/server/fly.production.toml
+# and the client to the Cloudflare Pages production branch, built against that server.
+#
+# Secrets: FLY_API_TOKEN (deploy token for the production app, or an org token),
+# CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (the client step is skipped without them).
+# Variables (optional): PRODUCTION_SERVER_URL, CLOUDFLARE_PAGES_PROJECT,
+# CLOUDFLARE_PRODUCTION_BRANCH (default main).
+
+on:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: deploy-production
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
+
+  server:
+    name: Deploy server to Fly (production)
+    needs: checks
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - uses: actions/checkout@v7
+      - uses: superfly/flyctl-actions/setup-flyctl@master
+      - run: >-
+          flyctl deploy . --config apps/server/fly.production.toml --dockerfile apps/server/Dockerfile
+          --remote-only --ha=false --wait-timeout 10m
+        env:
+          FLY_API_TOKEN: ${{ secrets.FLY_API_TOKEN }}
+
+  client:
+    name: Deploy client to Cloudflare Pages (production)
+    needs: server
+    runs-on: ubuntu-24.04
+    environment: production
+    permissions:
+      contents: read
+      deployments: write
+    env:
+      HAS_CLOUDFLARE: ${{ secrets.CLOUDFLARE_API_TOKEN != '' && secrets.CLOUDFLARE_ACCOUNT_ID != '' }}
+      PAGES_PROJECT: ${{ vars.CLOUDFLARE_PAGES_PROJECT || 'zodiac-volley' }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter @zodiac/client build
+        env:
+          VITE_SERVER_URL: ${{ vars.PRODUCTION_SERVER_URL || 'https://zodiac-volley.fly.dev' }}
+      - name: Deploy to Cloudflare Pages
+        if: env.HAS_CLOUDFLARE == 'true'
+        uses: cloudflare/wrangler-action@v4
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: >-
+            pages deploy apps/client/dist --project-name=${{ env.PAGES_PROJECT }}
+            --branch=${{ vars.CLOUDFLARE_PRODUCTION_BRANCH || 'main' }} --commit-hash=${{ github.sha }}
+          gitHubToken: ${{ secrets.GITHUB_TOKEN }}
+      - name: Note the skipped deploy
+        if: env.HAS_CLOUDFLARE != 'true'
+        run: echo "::notice::Cloudflare secrets not available; built the client but skipped the deploy."

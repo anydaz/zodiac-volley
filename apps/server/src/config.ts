@@ -2,7 +2,12 @@ import { z } from 'zod';
 
 const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
 
-/** Comma-separated origins, e.g. `https://zodiac.example,https://staging.zodiac.example`. */
+/** `https://*.example.com`: any one subdomain (see lib/origin.ts). */
+const wildcardOrigin = /^https?:\/\/\*(?:\.[a-z0-9-]+)+(?::\d+)?$/;
+
+/**
+ * Comma-separated origins, e.g. `https://zodiac.example,https://*.zodiac.pages.dev`.
+ */
 const originList = z
   .string()
   .transform((raw) =>
@@ -15,9 +20,14 @@ const originList = z
     z.array(
       z.union([
         z.literal('*'),
-        z.url({ protocol: /^https?$/ }).refine((url) => new URL(url).origin === url, {
-          message: 'must be an origin: scheme, host and port only, no path or trailing slash',
-        }),
+        z.string().regex(wildcardOrigin),
+        z
+          .url({ protocol: /^https?$/ })
+          .refine((url) => new URL(url).origin === url && !url.includes('*'), {
+            message:
+              'must be an origin (scheme, host and port only, no path or trailing slash), ' +
+              'or https://*.host for any one subdomain',
+          }),
       ]),
     ),
   );

@@ -44,6 +44,29 @@ Every pull request also deploys the client to its own Cloudflare Pages preview
 Edit) and `CLOUDFLARE_ACCOUNT_ID`, and the variable `CLOUDFLARE_PAGES_PROJECT` if the project
 isn't called `zodiac-volley`. Without the secrets the workflow builds and skips the deploy.
 
+### Deploys (Fly.io + Cloudflare Pages)
+
+The game server runs on Fly.io in Singapore, the client on Cloudflare Pages.
+
+| When                                | Server (Fly app)        | Client (Pages)                    |
+| ----------------------------------- | ----------------------- | --------------------------------- |
+| Pull request                        | (uses staging)          | `pr-<number>.<project>.pages.dev` |
+| Push to `main`, CI green            | `zodiac-volley-staging` | `staging.<project>.pages.dev`     |
+| Tag `v*` (`git push origin v0.4.0`) | `zodiac-volley`         | production branch                 |
+
+Server settings are in `apps/server/fly.staging.toml` and `fly.production.toml`, with the image in
+`apps/server/Dockerfile`. Each Fly app runs one machine, because rooms live in memory. On deploy,
+the old machine stops taking new players and lets running matches finish (up to 4 minutes).
+
+Setup, once:
+
+- `fly apps create zodiac-volley-staging` (and `zodiac-volley` if it doesn't exist).
+- Add the repo secret `FLY_API_TOKEN`, either an org token (`fly tokens create org`) or a deploy
+  token for the production app. In the second case, also add `FLY_STAGING_API_TOKEN`
+  (`fly tokens create deploy -a zodiac-volley-staging`).
+- Optional repo variables: `STAGING_SERVER_URL` and `PRODUCTION_SERVER_URL`, if the apps have other
+  names, and `CLOUDFLARE_PRODUCTION_BRANCH` if the Pages project's production branch isn't `main`.
+
 Visual baselines are per platform: `darwin` locally, `linux` in CI. To regenerate the Linux ones,
 run the CI workflow manually with **update visual baselines** ticked.
 

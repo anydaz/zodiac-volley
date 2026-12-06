@@ -1,0 +1,45 @@
+# Fly.io app for the game server (P4.10). Staging: stops when idle, starts on the next request. Deployed from CI after every green push to main (.github/workflows/deploy-staging.yml). Pages previews and local dev may connect.
+# Manual deploy, from the repo root:
+#   fly deploy . --config apps/server/fly.staging.toml --dockerfile apps/server/Dockerfile --ha=false
+# One machine only: Colyseus keeps rooms and matchmaking in memory, so a second machine would
+# split the player pool.
+
+app = 'zodiac-volley-staging'
+primary_region = 'sin'
+kill_signal = 'SIGTERM'
+# Running matches get up to SHUTDOWN_DRAIN_MS to finish; Fly's own limit is 300 s.
+kill_timeout = '300s'
+
+[deploy]
+  # The new machine takes new players once healthy; the old one drains its running matches.
+  strategy = 'bluegreen'
+
+[env]
+  NODE_ENV = 'production'
+  HOST = '0.0.0.0'
+  PORT = '2567'
+  ALLOWED_ORIGINS = 'https://*.zodiac-volley.pages.dev,http://localhost:5173'
+  SHUTDOWN_DRAIN_MS = '240000'
+
+[http_service]
+  internal_port = 2567
+  force_https = true
+  auto_stop_machines = 'stop'
+  auto_start_machines = true
+  min_machines_running = 0
+
+  [http_service.concurrency]
+    type = 'connections'
+    soft_limit = 400
+    hard_limit = 500
+
+  [[http_service.checks]]
+    method = 'GET'
+    path = '/healthz'
+    grace_period = '15s'
+    interval = '15s'
+    timeout = '2s'
+
+[[vm]]
+  size = 'shared-cpu-1x'
+  memory = '256mb'
