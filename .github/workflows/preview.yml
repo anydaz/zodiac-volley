@@ -40,6 +40,11 @@ jobs:
           # Previews play online against the staging server (P4.10).
           VITE_SERVER_URL: ${{ vars.STAGING_SERVER_URL || 'https://zodiac-volley-staging.fly.dev' }}
 
+      # wrangler-action would otherwise `pnpm add wrangler` to the workspace root, which pnpm
+      # refuses; it uses a wrangler already on PATH instead.
+      - name: Install Wrangler
+        if: env.HAS_CLOUDFLARE == 'true'
+        run: npm install --global wrangler@4
       - name: Deploy to Cloudflare Pages
         id: deploy
         if: env.HAS_CLOUDFLARE == 'true'
