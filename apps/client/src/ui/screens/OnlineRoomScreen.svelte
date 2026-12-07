@@ -3,6 +3,7 @@
 
   import type { Portrait } from '../../lib/portrait';
   import type { OnlineView } from '../../net/online-connection';
+  import CardRow from '../components/CardRow.svelte';
   import CharacterCard, { type CardCursor } from '../components/CharacterCard.svelte';
   import Headline from '../components/Headline.svelte';
   import MenuButton from '../components/MenuButton.svelte';
@@ -74,7 +75,7 @@
       <Headline scale={3} tone="gold" level={1}>{STRINGS.select.heading}</Headline>
     </div>
     <p class="status" role="status">{status}</p>
-    <div class="cards">
+    <CardRow count={CHARACTER_IDS.length}>
       {#each CHARACTER_IDS as id, index (id)}
         <CharacterCard
           {id}
@@ -83,7 +84,7 @@
           onpick={() => onpick(index)}
         />
       {/each}
-    </div>
+    </CardRow>
     <p class="hint">{t.selectHint}</p>
   </section>
 {:else}
@@ -138,15 +139,6 @@
     font-size: var(--text-2);
     color: var(--color-white);
     text-shadow: var(--outline-pixel);
-  }
-  .cards {
-    position: absolute;
-    top: 76px;
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: center;
-    gap: 12px;
   }
   .hint {
     position: absolute;

@@ -25,6 +25,8 @@ Rules:
 - Cooldown only ticks during live play (paused during point celebrations / menus).
 - Each character starts a match with the cooldown **half charged**.
 - A cooldown ring around the portrait in the score display shows when a skill is ready, for both players.
+- Some skills only work with the ball on the caster's side (Horse, Rat). While such a skill is
+  charged but the ball is on the other side, its ring is grey.
 - Every skill has a short **wind-up** (~0.3s animation + sound) so the opponent can see it coming.
 - Skills that affect the opponent should be **visible and dodgeable** where possible.
 
@@ -55,13 +57,13 @@ Prototype formulas (in `STAT` in `prototype/zodiac-volley.html`):
 
 | Animal     | Speed | Power | Size | Feel                     | Skill          | Cooldown |
 | ---------- | ----- | ----- | ---- | ------------------------ | -------------- | -------- |
-| 🐀 Rat     | 5     | 3     | 1    | Tiny, quick, high jumper | Decoy          | 20s      |
+| 🐀 Rat     | 5     | 3     | 1    | Tiny, quick, high jumper | Decoy Split    | 20s      |
 | 🐂 Ox      | 1     | 3     | 5    | Slow wall                | Plow the Field | 30s      |
 | 🐅 Tiger   | 2     | 4     | 3    | Heavy hitter             | Tiger Claw     | 18s      |
 | 🐇 Rabbit  | 4     | 3     | 2    | Jumper                   | Moon Leap      | 18s      |
 | 🐉 Dragon  | 3     | 3     | 3    | All-rounder              | Storm Wind     | 22s      |
 | 🐍 Snake   | 4     | 2     | 3    | Slippery                 | Stone Gaze     | 25s      |
-| 🐎 Horse   | 5     | 2     | 2    | Fastest runner           | Gallop         | 15s      |
+| 🐎 Horse   | 5     | 2     | 2    | Fastest runner           | Blazing Dash   | 15s      |
 | 🐐 Goat    | 2     | 3     | 4    | Defender                 | Mountain Wall  | 20s      |
 | 🐒 Monkey  | 4     | 2     | 3    | Agile trickster          | Clone          | 25s      |
 | 🐓 Rooster | 3     | 4     | 2    | Aggressive               | Dawn Crow      | 22s      |
@@ -74,10 +76,22 @@ All numbers are starting guesses for playtesting.
 
 Skill types: **Ball** (changes the ball), **Self** (boosts you), **Disrupt** (affects the opponent), **Wildcard**.
 
-### 🐀 Rat — Decoy (Ball)
+### 🐀 Rat — Decoy Split (Ball)
 
-The ball splits into 2 fake copies for 1.5s; only one is real.
-_Folklore:_ the trickster who won the Great Race by riding on the Ox.
+With the ball on its side, the Rat casts a sly trick (~0.3s wind-up) that **arms** the skill. The
+next time the ball crosses the net toward the opponent, however many touches later, it splits
+into two balls.
+
+- The two balls fly apart from one puff of smoke: one longer and higher, one shorter and lower.
+  Which one is real is a coin flip (match RNG).
+- They look and sound exactly the same, online too. The opponent has to guess.
+- Only the real ball can score. The fake pops when anyone touches it or when it lands, and as
+  soon as the real ball is touched or lands.
+- If the rally ends before the ball crosses, the trick is used up (no refund).
+- Only usable while the ball is on the Rat's side (the ring is grey otherwise).
+- The CPU can't tell them apart either: it guesses once per split.
+- Replaces the first idea, Decoy (the ball splits into copies for 1.5s, any time).
+  _Folklore:_ the trickster who won the Great Race by riding on the Ox.
 
 ### 🐂 Ox — Plow the Field (Disrupt)
 
@@ -124,9 +138,19 @@ The Snake glares and the opponent is **instantly** petrified for ~0.6s (no proje
 - A full 1s freeze was judged too strong (a spike crosses the court in under a second).
 - Possible extra limit: only usable while the ball is on the Snake's side.
 
-### 🐎 Horse — Gallop (Self)
+### 🐎 Horse — Blazing Dash (Self)
 
-Double running speed for 3s.
+With the ball on its side, the Horse rears up (~0.25s wind-up), then dashes in a straight line,
+very fast, to where the ball **will be**: across, and up through the air if needed.
+
+- The dash aims at the predicted meeting point, so it arrives with the ball, not behind it.
+- No max distance: the ball is never out of reach (if it would land first, the dash is just
+  faster). The dash stops at the net and never crosses it.
+- Combo: pressing hit during the dash, or just after it, spikes on touch, even from low down
+  or on the ground. No extra power.
+- Only usable while the ball is on the Horse's side (the ring is grey otherwise).
+- Replaces the first idea, Gallop (double running speed for 3s).
+  _Folklore:_ the horse's speed and spirit.
 
 ### 🐐 Goat — Mountain Wall (Self)
 

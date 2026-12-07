@@ -122,6 +122,50 @@ const FEATURES: Readonly<Record<CharacterId, Features>> = {
     eyes: 'round',
     cheeks: true,
   },
+  horse: {
+    tail: (g, c) => outlinedCurve(g, [-18, -30], [-42, -26], [-40, -6], c.accent, c.dark, 8),
+    back: (g, c) => {
+      // Mane down the back of the head and neck.
+      outlinedCurve(g, [4, -92], [-14, -82], [-16, -52], c.accent, c.dark, 9);
+      blob(g, 2, -96, 5, 11, c.body, c.dark, 2, -0.3);
+    },
+    front: (g, c) => {
+      blob(g, 16, -96, 5, 11, c.body, c.dark, 2, 0.3);
+      blob(g, 26, -54, 12, 9, c.belly, c.dark);
+      blob(g, 30, -55, 1.6, 2, c.dark);
+    },
+    eyes: 'round',
+    cheeks: false,
+  },
+  rat: {
+    // Long thin pink tail, round ears, pointed snout: not a Rabbit.
+    tail: (g, c) =>
+      g
+        .moveTo(-18, -16)
+        .quadraticCurveTo(-48, -6, -44, -34)
+        .stroke({ color: c.accent, width: 3, cap: 'round' }),
+    back: (g, c) => {
+      blob(g, -6, -92, 10, 10, c.body, c.dark);
+      blob(g, -6, -92, 5.5, 5.5, c.accent);
+    },
+    front: (g, c) => {
+      blob(g, 16, -94, 10, 10, c.body, c.dark);
+      blob(g, 16, -94, 5.5, 5.5, c.accent);
+      triangle(
+        g,
+        [
+          [22, -64],
+          [40, -56],
+          [22, -48],
+        ],
+        c.body,
+        c.dark,
+      );
+      blob(g, 40, -56, 2.6, 2.2, c.accent);
+    },
+    eyes: 'round',
+    cheeks: true,
+  },
 };
 
 /** What changes an animal's drawing (as opposed to its transform). */

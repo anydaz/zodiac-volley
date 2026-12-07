@@ -104,6 +104,23 @@ function hashEffect(h: Hasher, e: ActiveEffect): void {
       h.number(e.slamDropPerPx);
       h.number(e.slamMaxDrop);
       break;
+    case 'blazingDash':
+      h.number(e.framesLeft);
+      h.number(e.comboFrames);
+      h.number(e.vx);
+      h.number(e.vy);
+      break;
+    case 'decoyArmed':
+      h.number(e.spreadVxScale);
+      h.number(e.spreadVy);
+      break;
+    case 'decoyBall':
+      h.number(e.x);
+      h.number(e.y);
+      h.number(e.vx);
+      h.number(e.vy);
+      h.boolean(e.isPowered);
+      break;
     default:
       assertNever(e);
   }

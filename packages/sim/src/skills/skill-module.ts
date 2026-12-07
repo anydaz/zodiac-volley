@@ -44,6 +44,13 @@ export type EffectModule<K extends EffectKind> = {
   ownerJumpScale?(effect: EffectOf<K>): number;
   /** Makes the owner's spikes heavier, hit with the ball at `ballY`. */
   spikeBoost?(effect: EffectOf<K>, ballY: number): SpikeBoost;
+  /** Moves the owner this frame instead of their own legs and gravity; `null` = not now. */
+  ownerMotion?(effect: EffectOf<K>): OwnerMotion | null;
+  /** While it lasts, hit arms the owner's spike from the ground too (a combo). */
+  readonly letsOwnerSpikeFromGround?: boolean;
 };
+
+/** A forced move of a player's feet, px per frame. */
+export type OwnerMotion = { readonly vx: number; readonly vy: number };
 
 export type SpikeBoost = { readonly speedScale: number; readonly dropBoost: number };

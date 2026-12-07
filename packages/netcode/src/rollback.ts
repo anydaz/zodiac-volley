@@ -93,7 +93,7 @@ export function createRollbackSim(
   }
   let state = createMatch(config);
   const snapshots = createSnapshotRing(net.snapshotCount);
-  const local = createLocalInputBuffer(net.inputDelayFrames);
+  const local = createLocalInputBuffer(net.inputDelayFrames, history?.[localSide] ?? []);
   const remote = createInputBuffer();
   const remoteSide = otherSide(localSide);
   // The remote input each recent frame was simulated with, to spot mispredictions.
@@ -118,7 +118,6 @@ export function createRollbackSim(
   };
 
   if (history !== null) {
-    addHistory(local, history[localSide], 'local');
     addHistory(remote, history[remoteSide], 'remote');
     // Where the present would be had we never left: our next input lands on the frame after our
     // log. The remote's log can trail ours; don't run further ahead of it than a rollback can

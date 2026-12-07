@@ -13,6 +13,8 @@ export type CharacterArt = {
   /** Size stat: must match the sim roster, or the hitbox guide drawn for the art is wrong. */
   size: number;
   palette: Record<string, string[]>;
+  /** Art made ahead of the sim roster: no sim entry to check the size against yet. */
+  artOnly?: boolean;
 };
 
 const isRecord = (v: unknown): v is Record<string, unknown> =>
@@ -74,6 +76,9 @@ export function parseCharacters(data: unknown): CharacterArt[] {
       }
       palette[slot] = ramp;
     }
-    return { id: c.id, size: c.size, palette };
+    if (c.artOnly !== undefined && typeof c.artOnly !== 'boolean') {
+      throw new Error(`characters.json: ${c.id}.artOnly must be true or false`);
+    }
+    return { id: c.id, size: c.size, palette, artOnly: c.artOnly === true };
   });
 }

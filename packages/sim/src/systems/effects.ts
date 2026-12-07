@@ -1,5 +1,5 @@
 import { effectModuleOf } from '../skills/registry.ts';
-import type { NetPull, SpikeBoost } from '../skills/skill-module.ts';
+import type { NetPull, OwnerMotion, SpikeBoost } from '../skills/skill-module.ts';
 import type { Side, SimState } from '../types.ts';
 
 /** Where skills hold the net this frame; the latest cast wins. `null` = back to the centre. */
@@ -56,6 +56,23 @@ export function spikeBoostOf(state: SimState, side: Side): SpikeBoost {
     dropBoost += boost.dropBoost;
   }
   return { speedScale, dropBoost };
+}
+
+/** How an effect `side` owns moves them this frame (the latest cast wins), or `null`. */
+export function ownerMotionOf(state: SimState, side: Side): OwnerMotion | null {
+  let motion: OwnerMotion | null = null;
+  for (const effect of state.effects) {
+    if (effect.owner !== side) continue;
+    motion = effectModuleOf(effect).ownerMotion?.(effect) ?? motion;
+  }
+  return motion;
+}
+
+/** True if an effect `side` owns lets hit arm a spike from the ground. */
+export function canSpikeFromGroundOf(state: SimState, side: Side): boolean {
+  return state.effects.some(
+    (effect) => effect.owner === side && effectModuleOf(effect).letsOwnerSpikeFromGround === true,
+  );
 }
 
 /** Ends the effects that don't outlast a rally (the court resets for the next one). */

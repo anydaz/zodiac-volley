@@ -31,7 +31,11 @@ tools/aseprite/export-ui.sh             # export art/ui/*.aseprite → apps/clie
   (CI has no Aseprite).
 - To add an animal: add an entry to `characters.json` first (id, name, size, palette, optional `frames` per tag),
   then run `new-character.sh`.
-- **Scripted art.** All four animals are drawn by code: `tools/aseprite/art/<id>.lua` describes each frame as
+- **Art before the sim.** An animal whose art lands before its sim entry gets `"artOnly": true` in
+  `characters.json` and its size in `ART_ONLY_SIZES` (`apps/client/src/assets/manifest.ts`). It shows in the
+  Sprite Lab with the right hitbox, but matches can't pick it. Remove both when it joins the sim roster: the
+  asset lint then checks its size against the sim, and fails if a roster animal keeps the flag.
+- **Scripted art.** All animals are drawn by code: `tools/aseprite/art/<id>.lua` describes each frame as
   shaded parts (ellipses and tubes in a small rig), pixel stamps for faces and effects. `art/kit.lua`
   rasterises them with the style rules below (rounded top-left lighting, 1 px outline, seams in the `dark`
   shade). `draw-art.sh <id> --force` rebuilds the `.aseprite` file from it, frame durations included. To change
@@ -97,10 +101,10 @@ character. It is never exported.
 
   | Size | Radius (art px) | Diameter (art px) | Animals       |
   | ---- | --------------- | ----------------- | ------------- |
-  | 1    | 16              | 32                |               |
-  | 2    | 18              | 36                | Rabbit        |
+  | 1    | 16              | 32                | Rat           |
+  | 2    | 18              | 36                | Rabbit, Horse |
   | 3    | 20              | 40                | Snake, Dragon |
-  | 4    | 22              | 44                |               |
+  | 4    | 22              | 44                | Goat          |
   | 5    | 24              | 48                | Ox            |
 
 - Standing: circle centre is one radius above the feet. **Dive** frames: centre drops to half a radius above the

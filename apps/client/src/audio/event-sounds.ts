@@ -36,9 +36,17 @@ export function soundsForEvent(event: SimEvent): readonly SoundId[] {
           return ['moon'];
         case 'stormWind':
           return ['wind'];
+        case 'blazingDash':
+          return ['dash'];
+        case 'decoySplit':
+          return ['trick'];
         default:
           return assertNever(event.skill);
       }
+    case 'decoySplit':
+      return ['split'];
+    case 'decoyPop':
+      return ['pop'];
     case 'rallyStart':
     case 'roundStart':
       return NONE;

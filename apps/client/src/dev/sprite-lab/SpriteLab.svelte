@@ -2,7 +2,7 @@
   import { onMount } from 'svelte';
 
   import { ANIMATION_NAMES, type AnimationName } from '../../assets/animations';
-  import type { CharacterId } from '../../assets/manifest';
+  import type { SpriteId } from '../../assets/manifest';
   import type { Facing } from '../../render/create-character-view';
   import {
     createSpriteLab,
@@ -12,7 +12,7 @@
   } from './create-sprite-lab';
 
   type Props = {
-    character: CharacterId;
+    character: SpriteId;
     animation: AnimationName | 'all';
     zoom: number;
     facing: Facing;

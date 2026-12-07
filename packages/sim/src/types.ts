@@ -106,7 +106,38 @@ export type ActiveEffect =
       readonly slamFromAboveNetPx: number;
       readonly slamDropPerPx: number;
       readonly slamMaxDrop: number;
-    };
+    }
+  | {
+      /**
+       * Horse: a straight-line dash to where the ball will be, then a short combo window. While
+       * `framesLeft > comboFrames` the Horse moves by (vx, vy) each frame instead of its legs;
+       * through the whole effect, hit arms a spike even from the ground.
+       */
+      kind: 'blazingDash';
+      readonly owner: Side;
+      framesLeft: number;
+      readonly comboFrames: number;
+      readonly vx: number;
+      readonly vy: number;
+    }
+  | {
+      /**
+       * Rat: armed. The next time the ball crosses the net away from the Rat it splits in two.
+       * Used up if the rally ends first.
+       */
+      kind: 'decoyArmed';
+      readonly owner: Side;
+      readonly spreadVxScale: number;
+      readonly spreadVy: number;
+    }
+  | ({
+      /**
+       * Rat: the fake ball of a split, a ball like `SimState.ball` that can't score. It pops when
+       * a player touches it, when it lands, or when the real ball is touched or lands.
+       */
+      kind: 'decoyBall';
+      readonly owner: Side;
+    } & BallState);
 
 /** Match flow. Menus, character select and pause live in the client, not the sim. */
 export type MatchPhase =

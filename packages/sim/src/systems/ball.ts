@@ -1,35 +1,24 @@
-import { hitboxCentreAboveFeet, physicsOf } from '../characters/stats.ts';
+import { physicsOf } from '../characters/stats.ts';
 import {
   BALL_GRAVITY,
   BALL_RADIUS,
   GROUND_Y,
   HIT_COOLDOWN_FRAMES,
-  NET_HALF_WIDTH,
-  NET_TOP_Y,
   POINT_FRAMES,
-  WORLD_WIDTH,
 } from '../constants.ts';
 import type { Emit } from '../events.ts';
 import { clamp, len } from '../math.ts';
 import { nextRange } from '../rng.ts';
-import type { BallState, PerSide, PlayerState, SimState } from '../types.ts';
+import { flyDecoys, resolveDecoys, splitArmedDecoys } from '../skills/decoy-split.ts';
 import type { SpikeBoost } from '../skills/skill-module.ts';
-import { ballAccelXOf, spikeBoostOf } from './effects.ts';
+import type { PerSide, PlayerState, SimState } from '../types.ts';
+import { bounceOffWalls, canTouch, flyLiveBall, hasLanded, hitboxCentreY } from './ball-physics.ts';
+import { spikeBoostOf } from './effects.ts';
 import type { Intent } from './intent.ts';
 
-// Bounce tuning (prototype). Lower = more speed lost.
-const WALL_BOUNCE = 0.9;
-const NET_TOP_BOUNCE = 0.7;
-/** Sideways kick off the net tape, away from the net centre line. */
-const NET_TOP_KICK = 1.2;
-/** Grace above the tape for counting a hit as "from above". */
-const NET_TOP_GRACE = 4;
-const NET_SIDE_BOUNCE = 0.6;
 const GROUND_BOUNCE = 0.45;
 const GROUND_FRICTION_LIVE = 0.6;
 const GROUND_FRICTION_DEAD = 0.7;
-/** Wind can't push the ball faster than this. */
-const WIND_MAX_SPEED = 14;
 
 // Touch tuning. Higher numbers = faster ball.
 const BUMP_SPEED_PER_OFFSET = 16;
@@ -70,10 +59,6 @@ export function spikeVelocity(
   return { vx: vx * scale, vy: vy * scale + boost.dropBoost };
 }
 
-/** Centre of a player's hitbox (it drops while diving). */
-export const hitboxCentreY = (p: PlayerState): number =>
-  p.y - hitboxCentreAboveFeet(p.character, p.dive !== null);
-
 function touchBall(state: SimState, p: PlayerState, intent: Intent, emit: Emit): void {
   const ball = state.ball;
   const { radius, power } = physicsOf(p.character);
@@ -91,7 +76,8 @@ function touchBall(state: SimState, p: PlayerState, intent: Intent, emit: Emit):
     ball.vy = STONE_DEFLECT_UP_SPEED;
     ball.isPowered = false;
     emit({ type: 'deflect', side: p.side });
-  } else if (p.isAirborne && p.spikeFrames > 0) {
+  } else if (p.spikeFrames > 0) {
+    // Armed in the air, or from the ground during a Horse's dash combo.
     const v = spikeVelocity(p, intent, spikeBoostOf(state, p.side));
     ball.vx = v.vx;
     ball.vy = v.vy;
@@ -108,69 +94,27 @@ function touchBall(state: SimState, p: PlayerState, intent: Intent, emit: Emit):
   p.hitCooldownFrames = HIT_COOLDOWN_FRAMES;
 }
 
-/** Returns whether the ball hit a wall. */
-function bounceOffWalls(ball: BallState, bounce: number): boolean {
-  if (ball.x < BALL_RADIUS) {
-    ball.x = BALL_RADIUS;
-    ball.vx = Math.abs(ball.vx) * bounce;
-    ball.isPowered = false;
-    return true;
-  }
-  if (ball.x > WORLD_WIDTH - BALL_RADIUS) {
-    ball.x = WORLD_WIDTH - BALL_RADIUS;
-    ball.vx = -Math.abs(ball.vx) * bounce;
-    ball.isPowered = false;
-    return true;
-  }
-  return false;
-}
-
-/** Returns whether the ball hit the net. */
-function bounceOffNet(ball: BallState, netX: number): boolean {
-  if (
-    Math.abs(ball.x - netX) >= BALL_RADIUS + NET_HALF_WIDTH ||
-    ball.y + BALL_RADIUS <= NET_TOP_Y
-  ) {
-    return false;
-  }
-  const prevX = ball.x - ball.vx;
-  const prevY = ball.y - ball.vy;
-  if (prevY + BALL_RADIUS <= NET_TOP_Y + NET_TOP_GRACE && ball.vy > 0) {
-    ball.y = NET_TOP_Y - BALL_RADIUS;
-    ball.vy = -Math.abs(ball.vy) * NET_TOP_BOUNCE;
-    ball.vx += (ball.x < netX ? -1 : 1) * NET_TOP_KICK;
-  } else {
-    const fromSide = prevX < netX ? -1 : 1;
-    ball.x = netX + fromSide * (BALL_RADIUS + NET_HALF_WIDTH);
-    ball.vx = fromSide * Math.abs(ball.vx) * NET_SIDE_BOUNCE;
-  }
-  ball.isPowered = false;
-  return true;
-}
-
-/** One frame of a live rally: forces, walls, net, player touches, and scoring on the sand. */
+/**
+ * One frame of a live rally: the ball (and any Rat fake) flies, an armed Rat ball splits as it
+ * crosses the net, players touch it, and it may score on the sand. Fakes never score.
+ */
 export function updateLiveBall(state: SimState, intents: PerSide<Intent>, emit: Emit): void {
   const ball = state.ball;
-  ball.vy += BALL_GRAVITY;
-  const windAccel = ballAccelXOf(state);
-  if (windAccel !== null) {
-    ball.vx = clamp(ball.vx + windAccel, -WIND_MAX_SPEED, WIND_MAX_SPEED);
-  }
-  ball.x += ball.vx;
-  ball.y += ball.vy;
+  const prevX = ball.x;
+  flyLiveBall(state, ball, emit);
+  flyDecoys(state, emit);
+  splitArmedDecoys(state, prevX, emit);
 
-  if (bounceOffWalls(ball, WALL_BOUNCE)) emit({ type: 'bounce', surface: 'wall' });
-  if (bounceOffNet(ball, state.net.x)) emit({ type: 'bounce', surface: 'net' });
-
+  let isTouched = false;
   for (const p of state.players) {
-    if (p.hitCooldownFrames > 0) continue;
-    const { radius } = physicsOf(p.character);
-    if (len(ball.x - p.x, ball.y - hitboxCentreY(p)) < BALL_RADIUS + radius) {
-      touchBall(state, p, intents[p.side], emit);
-    }
+    if (!canTouch(p, ball)) continue;
+    touchBall(state, p, intents[p.side], emit);
+    isTouched = true;
   }
 
-  if (ball.y + BALL_RADIUS >= GROUND_Y) {
+  const lands = hasLanded(ball);
+  resolveDecoys(state, isTouched || lands, emit);
+  if (lands) {
     ball.y = GROUND_Y - BALL_RADIUS;
     ball.vy = -Math.abs(ball.vy) * GROUND_BOUNCE;
     ball.vx *= GROUND_FRICTION_LIVE;
@@ -190,7 +134,7 @@ export function updateDeadBall(state: SimState): void {
   ball.x += ball.vx;
   ball.y += ball.vy;
   bounceOffWalls(ball, 1);
-  if (ball.y + BALL_RADIUS >= GROUND_Y) {
+  if (hasLanded(ball)) {
     ball.y = GROUND_Y - BALL_RADIUS;
     ball.vy = -Math.abs(ball.vy) * GROUND_BOUNCE;
     ball.vx *= GROUND_FRICTION_DEAD;

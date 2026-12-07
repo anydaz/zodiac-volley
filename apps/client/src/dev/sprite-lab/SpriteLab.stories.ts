@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from '@storybook/svelte-vite';
 
 import { ANIMATION_NAMES } from '../../assets/animations';
-import { CHARACTER_IDS } from '../../assets/manifest';
+import { SPRITE_IDS } from '../../assets/manifest';
 import SpriteLab from './SpriteLab.svelte';
 
 const meta = {
@@ -20,7 +20,7 @@ const meta = {
     loopAll: true,
   },
   argTypes: {
-    character: { control: 'select', options: CHARACTER_IDS },
+    character: { control: 'select', options: SPRITE_IDS },
     animation: { control: 'select', options: ['all', ...ANIMATION_NAMES] },
     zoom: {
       control: 'inline-radio',
@@ -57,6 +57,12 @@ export const Rabbit: Story = { args: { character: 'rabbit' } };
 
 export const Dragon: Story = { args: { character: 'dragon' } };
 
+export const Rat: Story = { args: { character: 'rat' } };
+
+export const Horse: Story = { args: { character: 'horse' } };
+
+export const Goat: Story = { args: { character: 'goat' } };
+
 export const OxAllAnimations: Story = {
   name: 'Ox · all animations',
   args: { character: 'ox', animation: 'all', zoom: 1 },
@@ -75,4 +81,19 @@ export const RabbitAllAnimations: Story = {
 export const DragonAllAnimations: Story = {
   name: 'Dragon · all animations',
   args: { character: 'dragon', animation: 'all', zoom: 1 },
+};
+
+export const RatAllAnimations: Story = {
+  name: 'Rat · all animations',
+  args: { character: 'rat', animation: 'all', zoom: 1 },
+};
+
+export const HorseAllAnimations: Story = {
+  name: 'Horse · all animations',
+  args: { character: 'horse', animation: 'all', zoom: 1 },
+};
+
+export const GoatAllAnimations: Story = {
+  name: 'Goat · all animations',
+  args: { character: 'goat', animation: 'all', zoom: 1 },
 };

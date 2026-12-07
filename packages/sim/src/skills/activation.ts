@@ -28,6 +28,17 @@ const ctxFor = (state: SimState, side: Side): SkillCtx => ({
 });
 
 /**
+ * True if the skill's own condition (like "ball on my side") allows it right now. The HUD
+ * shows a charged skill grey while this is false.
+ */
+export function skillConditionMet(state: SimState, side: Side): boolean {
+  const ctx = ctxFor(state, side);
+  const spec = skillOf(ctx.self);
+  const module = skillModuleOf(spec);
+  return module.canActivate?.(ctx, spec) ?? true;
+}
+
+/**
  * Starts `side`'s skill if it can be used now: live rally, cooled down, not petrified, not
  * already winding up, and the skill's own condition. Returns whether it started.
  */
@@ -36,9 +47,8 @@ export function tryActivateSkill(state: SimState, side: Side, emit: Emit = ignor
   const { self } = ctx;
   if (state.phase.kind !== 'play') return false;
   if (self.skillCooldownFrames > 0 || self.stoneFrames > 0 || self.castFrames > 0) return false;
+  if (!skillConditionMet(state, side)) return false;
   const spec = skillOf(self);
-  const module = skillModuleOf(spec);
-  if (module.canActivate && !module.canActivate(ctx, spec)) return false;
   self.skillCooldownFrames = cooldownFramesOf(spec);
   emit({ type: 'skillCast', side, skill: spec.id, windupFrames: spec.windupFrames });
   if (spec.windupFrames > 0) self.castFrames = spec.windupFrames;
