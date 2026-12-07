@@ -61,6 +61,7 @@ export {
 } from './replay.ts';
 export { step, type StepResult } from './step.ts';
 export { cooldownFramesOf, skillConditionMet, skillOf } from './skills/activation.ts';
+export { decoyBallsOf } from './skills/decoy-split.ts';
 export { ownerMotionOf } from './systems/effects.ts';
 export type { SkillId, SkillSpec } from './skills/skill-spec.ts';
 export { FRAMES_PER_SECOND, secToFrames } from './time.ts';

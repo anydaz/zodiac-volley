@@ -35,6 +35,12 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
     skillDescription:
       'Ball on your side: dash straight to where it will be. Press hit to spike, even low.',
   },
+  rat: {
+    name: 'Rat',
+    skillName: 'Decoy Split',
+    skillDescription:
+      'Ball on your side: as it next crosses the net it splits in two. Only one is real.',
+  },
 };
 
 /** Who's who in a match: "You" and "CPU", or "Player 1" and "Player 2". */

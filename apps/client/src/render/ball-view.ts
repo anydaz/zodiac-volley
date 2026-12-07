@@ -16,7 +16,15 @@ export type BallView = {
   /** Once per simulated frame: spin and the spike trail. */
   afterStep: (ball: BallState, isServing: boolean) => void;
   draw: (ball: BallState) => void;
+  /** Takes over another view's spin and trail, so a ball split off it looks just the same. */
+  copyMotionFrom: (other: BallView) => void;
+  hide: () => void;
   destroy: () => void;
+  /** Current spin and trail, read by `copyMotionFrom`. */
+  readonly motion: {
+    readonly rotation: number;
+    readonly trail: readonly { x: number; y: number }[];
+  };
 };
 
 /** Snap to whole art px (2 world px) so the ball never lands between pixels. */
@@ -75,8 +83,19 @@ export function createBallView(
 
   const trailPoints: { x: number; y: number }[] = [];
   let rotation = 0;
+  const parts = [shadow.view, trail, ball, marker];
 
   return {
+    get motion() {
+      return { rotation, trail: trailPoints };
+    },
+    copyMotionFrom: (other) => {
+      rotation = other.motion.rotation;
+      trailPoints.splice(0, trailPoints.length, ...other.motion.trail.map((p) => ({ ...p })));
+    },
+    hide: () => {
+      for (const part of parts) part.visible = false;
+    },
     afterStep: (b, isServing) => {
       rotation += b.vx * SPIN_PER_SPEED;
       if (isServing) trailPoints.length = 0;
@@ -86,6 +105,7 @@ export function createBallView(
       } else trailPoints.shift();
     },
     draw: (b) => {
+      trail.visible = true;
       shadow.view.visible = b.y > -R;
       placeShadow(shadow, b.x, GROUND_Y - b.y, R);
 
@@ -108,7 +128,7 @@ export function createBallView(
       if (frame && ball.texture !== frame) ball.texture = frame;
     },
     destroy: () => {
-      for (const child of [shadow.view, trail, ball, marker]) child.destroy();
+      for (const part of parts) part.destroy();
     },
   };
 }

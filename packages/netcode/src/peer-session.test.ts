@@ -52,6 +52,27 @@ describe('createPeerSession', () => {
     expect(hashState(a.state)).toBe(hashState(b.state));
   });
 
+  it('stays in sync through Rat splits (the fake ball is rolled-back state)', () => {
+    // A longer match than the default first-to-3, so the half-charged skills come round.
+    const config: MatchConfig = { ...TEST_CONFIG, characters: ['rat', 'rat'], winScore: 15 };
+    const { link, sessions } = peers(7, config);
+    const brains = [createCpuBrain(config.seed, 0), createCpuBrain(config.seed, 1)] as const;
+    let splitFrames = 0;
+    for (let tick = 0; tick < 7200; tick++) {
+      sessions.forEach((s, side) => s.tick(cpuInput(s.state, side as Side, brains[side as Side])));
+      if (sessions[0].state.effects.some((e) => e.kind === 'decoyBall')) splitFrames++;
+      link.advance();
+    }
+    for (let tick = 0; tick < 20; tick++) {
+      sessions.forEach((s) => s.poll());
+      link.advance();
+    }
+    const [a, b] = sessions;
+    expect(splitFrames).toBeGreaterThan(0);
+    expect(a.state.frame).toBe(b.state.frame);
+    expect(hashState(a.state)).toBe(hashState(b.state));
+  });
+
   it('measures the round trip in frames', () => {
     const { link, sessions } = peers(4);
     for (let tick = 0; tick < 120; tick++) {

@@ -57,7 +57,7 @@ Prototype formulas (in `STAT` in `prototype/zodiac-volley.html`):
 
 | Animal     | Speed | Power | Size | Feel                     | Skill          | Cooldown |
 | ---------- | ----- | ----- | ---- | ------------------------ | -------------- | -------- |
-| 🐀 Rat     | 5     | 3     | 1    | Tiny, quick, high jumper | Decoy          | 20s      |
+| 🐀 Rat     | 5     | 3     | 1    | Tiny, quick, high jumper | Decoy Split    | 20s      |
 | 🐂 Ox      | 1     | 3     | 5    | Slow wall                | Plow the Field | 30s      |
 | 🐅 Tiger   | 2     | 4     | 3    | Heavy hitter             | Tiger Claw     | 18s      |
 | 🐇 Rabbit  | 4     | 3     | 2    | Jumper                   | Moon Leap      | 18s      |
@@ -76,10 +76,22 @@ All numbers are starting guesses for playtesting.
 
 Skill types: **Ball** (changes the ball), **Self** (boosts you), **Disrupt** (affects the opponent), **Wildcard**.
 
-### 🐀 Rat — Decoy (Ball)
+### 🐀 Rat — Decoy Split (Ball)
 
-The ball splits into 2 fake copies for 1.5s; only one is real.
-_Folklore:_ the trickster who won the Great Race by riding on the Ox.
+With the ball on its side, the Rat casts a sly trick (~0.3s wind-up) that **arms** the skill. The
+next time the ball crosses the net toward the opponent, however many touches later, it splits
+into two balls.
+
+- The two balls fly apart from one puff of smoke: one longer and higher, one shorter and lower.
+  Which one is real is a coin flip (match RNG).
+- They look and sound exactly the same, online too. The opponent has to guess.
+- Only the real ball can score. The fake pops when anyone touches it or when it lands, and as
+  soon as the real ball is touched or lands.
+- If the rally ends before the ball crosses, the trick is used up (no refund).
+- Only usable while the ball is on the Rat's side (the ring is grey otherwise).
+- The CPU can't tell them apart either: it guesses once per split.
+- Replaces the first idea, Decoy (the ball splits into copies for 1.5s, any time).
+  _Folklore:_ the trickster who won the Great Race by riding on the Ox.
 
 ### 🐂 Ox — Plow the Field (Disrupt)
 

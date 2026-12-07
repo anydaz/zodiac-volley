@@ -53,6 +53,15 @@ export type SkillSpec =
       readonly dashSpeed: number;
       /** After the dash, frames in which hit still arms a spike from the ground. */
       readonly comboFrames: number;
+    }
+  | {
+      readonly id: 'decoySplit';
+      readonly cooldownSec: number;
+      readonly windupFrames: number;
+      /** Split: one ball gets `1 + spreadVxScale` of the sideways speed, the other `1 - ...`. */
+      readonly spreadVxScale: number;
+      /** Split: the far ball gets this much lift, the short one this much drop (px per frame). */
+      readonly spreadVy: number;
     };
 
 export type SkillId = SkillSpec['id'];

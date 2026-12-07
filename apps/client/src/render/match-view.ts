@@ -1,4 +1,11 @@
-import { hitboxRadius, ownerMotionOf, type SimEvent, type SimState } from '@zodiac/sim';
+import {
+  decoyBallsOf,
+  hitboxRadius,
+  ownerMotionOf,
+  type Side,
+  type SimEvent,
+  type SimState,
+} from '@zodiac/sim';
 
 import { createBallView } from './ball-view';
 import { showEventVisuals } from './event-visuals';
@@ -33,6 +40,14 @@ export function createMatchView(
     createPlayerView(scene, layers.players, p, text, spriteFor),
   );
   const ball = createBallView(layers.ball, scene.ballFrames, scene.shadowFrames);
+  // A Rat's fake ball, one per Rat (by owner), drawn exactly like the real one.
+  const decoys = ([0, 1] as const).map(() =>
+    createBallView(layers.ball, scene.ballFrames, scene.shadowFrames),
+  );
+  decoys.forEach((d) => d.hide());
+  const decoyOf = (state: SimState, owner: Side) =>
+    decoyBallsOf(state).find((d) => d.owner === owner) ?? null;
+  const hadDecoy = [false, false];
   const vfx = createVfx(layers, scene.font);
   const hud = createHudView(layers.hud, scene.font, initial, text, spriteFor);
 
@@ -40,6 +55,13 @@ export function createMatchView(
     showEvent: (event, state) => showEventVisuals(event, state, vfx, text),
     afterStep: (state) => {
       ball.afterStep(state.ball, state.phase.kind === 'serve');
+      decoys.forEach((view, owner) => {
+        const fake = decoyOf(state, owner as Side);
+        // A fresh split starts with the real ball's spin and trail: no tell.
+        if (fake && !hadDecoy[owner]) view.copyMotionFrom(ball);
+        hadDecoy[owner] = fake !== null;
+        if (fake) view.afterStep(fake, false);
+      });
       if (state.frame % MOON_TRAIL_EVERY_FRAMES === 0) {
         for (const effect of state.effects) {
           if (effect.kind !== 'moonLeap') continue;
@@ -57,12 +79,18 @@ export function createMatchView(
       scene.court.drawNet(state.net.x);
       for (const player of players) player.draw(state, scene.tick);
       ball.draw(state.ball);
+      decoys.forEach((view, owner) => {
+        const fake = decoyOf(state, owner as Side);
+        if (fake) view.draw(fake);
+        else view.hide();
+      });
       vfx.draw(state);
       hud.draw(state, scene.tick);
     },
     destroy: () => {
       for (const player of players) player.destroy();
       ball.destroy();
+      for (const view of decoys) view.destroy();
       vfx.destroy();
       hud.destroy();
       scene.court.drawNet(initial.net.x);

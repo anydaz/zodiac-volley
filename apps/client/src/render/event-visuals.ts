@@ -56,6 +56,13 @@ export function showEventVisuals(
         vfx.shake(SHAKE_PX.dash);
       }
       break;
+    case 'decoySplit':
+      // Both balls fly out of one puff, so neither looks like the original.
+      vfx.smokePuff(state.ball.x, state.ball.y);
+      break;
+    case 'decoyPop':
+      vfx.pop(event.x, event.y);
+      break;
     case 'point':
       vfx.shake(SHAKE_PX.point);
       break;

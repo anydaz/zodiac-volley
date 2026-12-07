@@ -98,7 +98,6 @@
       "id": "rat",
       "name": "Rat",
       "size": 1,
-      "artOnly": true,
       "palette": {
         "body": ["#a3968a", "#827468", "#5c5052"],
         "belly": ["#e4d9cb", "#d3c5b3", "#958a86"],

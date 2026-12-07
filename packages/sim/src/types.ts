@@ -119,7 +119,25 @@ export type ActiveEffect =
       readonly comboFrames: number;
       readonly vx: number;
       readonly vy: number;
-    };
+    }
+  | {
+      /**
+       * Rat: armed. The next time the ball crosses the net away from the Rat it splits in two.
+       * Used up if the rally ends first.
+       */
+      kind: 'decoyArmed';
+      readonly owner: Side;
+      readonly spreadVxScale: number;
+      readonly spreadVy: number;
+    }
+  | ({
+      /**
+       * Rat: the fake ball of a split, a ball like `SimState.ball` that can't score. It pops when
+       * a player touches it, when it lands, or when the real ball is touched or lands.
+       */
+      kind: 'decoyBall';
+      readonly owner: Side;
+    } & BallState);
 
 /** Match flow. Menus, character select and pause live in the client, not the sim. */
 export type MatchPhase =

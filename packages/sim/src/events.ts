@@ -18,6 +18,10 @@ export type SimEventBody =
       readonly windupFrames: number;
     }
   | { readonly type: 'skillFire'; readonly side: Side; readonly skill: SkillId }
+  /** Rat's armed ball crossed the net and split in two, where the ball is now. */
+  | { readonly type: 'decoySplit'; readonly side: Side }
+  /** The Rat's fake ball popped at (x, y). `side` = the Rat. */
+  | { readonly type: 'decoyPop'; readonly side: Side; readonly x: number; readonly y: number }
   /** "Ready?" is over: the ball is live. */
   | { readonly type: 'rallyStart' }
   | { readonly type: 'point'; readonly scorer: Side; readonly score: readonly [number, number] }

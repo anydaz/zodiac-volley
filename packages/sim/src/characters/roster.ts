@@ -1,7 +1,7 @@
 import type { SkillSpec } from '../skills/skill-spec.ts';
 
 /** Every playable animal, in roster order. Add an animal here first. */
-export const CHARACTER_IDS = ['ox', 'snake', 'rabbit', 'dragon', 'horse'] as const;
+export const CHARACTER_IDS = ['ox', 'snake', 'rabbit', 'dragon', 'horse', 'rat'] as const;
 
 export type CharacterId = (typeof CHARACTER_IDS)[number];
 
@@ -77,6 +77,21 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
       dashSpeed: 24,
       // How long after the dash hit still arms a combo spike from the ground.
       comboFrames: 14,
+    },
+  },
+  rat: {
+    id: 'rat',
+    stats: { speed: 5, power: 3, size: 1 },
+    skill: {
+      id: 'decoySplit',
+      cooldownSec: 20,
+      // The sly cast (the art's skill animation) before the trick is armed.
+      windupFrames: 18,
+      // How far apart the two balls fly: one gets this much more (and the other this much less)
+      // of the ball's sideways speed, and this much more lift (px per frame) vs more drop.
+      // Higher = easier to tell where each will land, but further apart to cover.
+      spreadVxScale: 0.35,
+      spreadVy: 2.5,
     },
   },
 };
