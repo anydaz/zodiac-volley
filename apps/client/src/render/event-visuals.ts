@@ -5,7 +5,7 @@ import type { MatchText } from './match-text';
 import type { Vfx } from './vfx';
 
 // Screen shake per event, in px (prototype). Bigger = more violent.
-const SHAKE_PX = { spike: 10, heavySpike: 14, stomp: 14, petrify: 6, point: 6 } as const;
+const SHAKE_PX = { spike: 10, heavySpike: 14, stomp: 14, petrify: 6, dash: 5, point: 6 } as const;
 const SHOUT_COLOR = '#ffe14d';
 const PETRIFIED_COLOR = '#d0d0d0';
 
@@ -49,6 +49,11 @@ export function showEventVisuals(
         vfx.beam(event.side);
         vfx.popup(at.x, at.y, text.petrified, PETRIFIED_COLOR);
         vfx.shake(SHAKE_PX.petrify);
+      } else if (event.skill === 'blazingDash') {
+        // Kicks off from where it stands.
+        const p = state.players[event.side];
+        if (!p.isAirborne) vfx.dust(p.x);
+        vfx.shake(SHAKE_PX.dash);
       }
       break;
     case 'point':

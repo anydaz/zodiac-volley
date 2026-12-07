@@ -3,6 +3,7 @@
   import { CHARACTER_IDS, type CharacterId } from '@zodiac/sim';
 
   import type { SelectState } from '../../state/character-select';
+  import CardRow from '../components/CardRow.svelte';
   import CharacterCard, { type CardCursor } from '../components/CharacterCard.svelte';
   import Headline from '../components/Headline.svelte';
   import { STRINGS } from '../strings';
@@ -27,7 +28,7 @@
 <section class="screen">
   <div class="scrim"></div>
   <div class="heading"><Headline scale={3} tone="gold" level={1}>{t.heading}</Headline></div>
-  <div class="cards">
+  <CardRow count={CHARACTER_IDS.length}>
     {#each CHARACTER_IDS as id, index (id)}
       <CharacterCard
         {id}
@@ -36,7 +37,7 @@
         onpick={() => onpick(index)}
       />
     {/each}
-  </div>
+  </CardRow>
   <p class="hint">{select.mode === 'cpu' ? t.hintVsCpu : t.hintVersus}</p>
 </section>
 
@@ -55,15 +56,6 @@
     top: 22px;
     left: 0;
     right: 0;
-  }
-  .cards {
-    position: absolute;
-    top: 76px;
-    left: 0;
-    right: 0;
-    display: flex;
-    justify-content: center;
-    gap: 12px;
   }
   .hint {
     position: absolute;

@@ -44,6 +44,15 @@ export type SkillSpec =
       readonly windupFrames: number;
       readonly durationSec: number;
       readonly accel: number;
+    }
+  | {
+      readonly id: 'blazingDash';
+      readonly cooldownSec: number;
+      readonly windupFrames: number;
+      /** Top dash speed, px per frame. The dash may go faster to reach a ball about to land. */
+      readonly dashSpeed: number;
+      /** After the dash, frames in which hit still arms a spike from the ground. */
+      readonly comboFrames: number;
     };
 
 export type SkillId = SkillSpec['id'];

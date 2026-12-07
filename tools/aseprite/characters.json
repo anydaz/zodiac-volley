@@ -122,7 +122,6 @@
       "id": "horse",
       "name": "Horse",
       "size": 2,
-      "artOnly": true,
       "palette": {
         "body": ["#dc9a62", "#c27440", "#8c4e30"],
         "belly": ["#f6dbb5", "#efc797", "#ae896c"],

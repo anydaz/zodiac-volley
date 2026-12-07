@@ -15,7 +15,15 @@ import {
 import { Button, isHeld, NO_INPUT, type InputFrame } from '../input.ts';
 import { clamp, len, sign } from '../math.ts';
 import { nextChance, nextInt, nextRange, seedRng } from '../rng.ts';
-import { ballAccelXOf, jumpScaleOf, spikeBoostOf } from '../systems/effects.ts';
+import {
+  ballAccelXOf,
+  canSpikeFromGroundOf,
+  jumpScaleOf,
+  ownerMotionOf,
+  spikeBoostOf,
+} from '../systems/effects.ts';
+import { planDash } from '../skills/blazing-dash.ts';
+import type { SpecOf } from '../skills/skill-spec.ts';
 import { spikeVelocity, towardNetOf } from '../systems/ball.ts';
 import type { PlayerState, RngState, Side, SimState } from '../types.ts';
 
@@ -42,7 +50,19 @@ const SPIKE_CHANCE = 0.55;
 const AIM_OFFSET_RANGE = 20;
 const SPIKE_MAX_DISTANCE_FROM_NET = 280;
 const SPIKE_REACH = 60;
-const SKILL_CHANCE_PER_FRAME = { plow: 0.012, stoneGaze: 0.03, moonLeap: 0.5, stormWind: 0.12 };
+/** During a dash: how far past touching the ball the CPU presses hit (px). */
+const DASH_SPIKE_REACH = 30;
+const SKILL_CHANCE_PER_FRAME = {
+  plow: 0.012,
+  stoneGaze: 0.03,
+  moonLeap: 0.5,
+  stormWind: 0.12,
+  blazingDash: 0.08,
+};
+/** The Horse dashes for balls at least this high above the sand (px), so it can spike them. */
+const DASH_MIN_BALL_HEIGHT = 170;
+/** ...and only if it meets the ball this close to the net (px): deep spikes fall short. */
+const DASH_MAX_DISTANCE_FROM_NET = 200;
 const STORM_WIND_RANGE = 170;
 const MOVE_DEADZONE = 4;
 
@@ -136,6 +156,19 @@ function spikeLandsIn(state: SimState, p: PlayerState, aim: SpikeAim): boolean {
   return false;
 }
 
+/** Would a Blazing Dash after its wind-up meet the ball close to the net? */
+function dashMeetsNearNet(state: SimState, p: PlayerState, spec: SpecOf<'blazingDash'>): boolean {
+  const ball = { ...state.ball };
+  for (let i = 0; i < spec.windupFrames; i++) {
+    ball.vy += BALL_GRAVITY;
+    ball.x += ball.vx;
+    ball.y += ball.vy;
+  }
+  const plan = planDash({ ...state, ball }, p, spec.dashSpeed);
+  const meetX = p.x + plan.vx * plan.frames;
+  return Math.abs(meetX - state.net.x) < DASH_MAX_DISTANCE_FROM_NET;
+}
+
 function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
   if (p.skillCooldownFrames > 0 || p.castFrames > 0 || p.stoneFrames > 0) return false;
   if (state.phase.kind !== 'play') return false;
@@ -174,6 +207,16 @@ function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
         nextChance(brain, SKILL_CHANCE_PER_FRAME.stormWind)
       );
     }
+    case 'blazingDash':
+      // Dash up to a high ball on its way down, to spike it out of the air.
+      return (
+        brain.goesForSpike &&
+        ballOnMySide &&
+        ball.vy > 0 &&
+        GROUND_Y - ball.y > DASH_MIN_BALL_HEIGHT &&
+        dashMeetsNearNet(state, p, skill) &&
+        nextChance(brain, SKILL_CHANCE_PER_FRAME.blazingDash)
+      );
   }
 }
 
@@ -237,8 +280,13 @@ export function cpuInput(state: SimState, side: Side, brain: CpuBrain): InputFra
     ) {
       up = true;
     }
-    const near = len(ball.x - p.x, ball.y - (p.y - radius)) < radius + SPIKE_REACH;
-    if (p.isAirborne && p.spikeFrames === 0 && ballOnMySide && near) {
+    // In a Horse's dash combo a spike can be armed from the ground too. The dash closes in
+    // fast, so it waits until the touch is a frame away and aims from where the ball is.
+    const isDashing = ownerMotionOf(state, side) !== null;
+    const reach = isDashing ? BALL_RADIUS + DASH_SPIKE_REACH : SPIKE_REACH;
+    const near = len(ball.x - p.x, ball.y - (p.y - radius)) < radius + reach;
+    const canSpike = p.isAirborne || canSpikeFromGroundOf(state, side);
+    if (canSpike && p.spikeFrames === 0 && ballOnMySide && near) {
       // Only spike if some aim actually clears the net and lands in.
       const candidates: SpikeAim[] = [
         { x: dir, down: false, up: false },
@@ -254,7 +302,7 @@ export function cpuInput(state: SimState, side: Side, brain: CpuBrain): InputFra
         brain.spikeAim = chosen;
       }
     }
-    if (p.isAirborne && p.spikeFrames > 0 && brain.spikeAim) {
+    if (canSpike && p.spikeFrames > 0 && brain.spikeAim) {
       moveX = brain.spikeAim.x;
       down = brain.spikeAim.down;
       up = brain.spikeAim.up;

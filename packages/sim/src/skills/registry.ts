@@ -1,4 +1,5 @@
 import type { ActiveEffect } from '../types.ts';
+import { blazingDashEffect, blazingDashSkill } from './blazing-dash.ts';
 import { moonLeapEffect, moonLeapSkill } from './moon-leap.ts';
 import { plowEffect, plowSkill } from './plow.ts';
 import type { EffectKind, EffectModule, SkillModule } from './skill-module.ts';
@@ -11,12 +12,14 @@ const SKILLS: { readonly [K in SkillId]: SkillModule<K> } = {
   stoneGaze: stoneGazeSkill,
   moonLeap: moonLeapSkill,
   stormWind: stormWindSkill,
+  blazingDash: blazingDashSkill,
 };
 
 const EFFECTS: { readonly [K in EffectKind]: EffectModule<K> } = {
   plow: plowEffect,
   stormWind: stormWindEffect,
   moonLeap: moonLeapEffect,
+  blazingDash: blazingDashEffect,
 };
 
 // The maps are keyed so each module only ever receives its own spec / effect variant; TypeScript

@@ -38,6 +38,24 @@ describe('animationFor', () => {
     expect(animationFor(rightAway.player, rightAway.state)).toBe('dive-back');
   });
 
+  it('lunges during a Blazing Dash, in the spike pose once hit is pressed', () => {
+    const dash = (vx: number, framesLeft = 20) => ({
+      ...playing,
+      effects: [
+        { kind: 'blazingDash', owner: 1, framesLeft, comboFrames: 14, vx, vy: -3 } as const,
+      ],
+    });
+    const toNet = withPlayer(1, { isAirborne: true }, dash(-12));
+    expect(animationFor(toNet.player, toNet.state)).toBe('dive-forward');
+    const away = withPlayer(1, { isAirborne: true }, dash(12));
+    expect(animationFor(away.player, away.state)).toBe('dive-back');
+    const spiking = withPlayer(1, { isAirborne: true, spikeFrames: 14 }, dash(-12));
+    expect(animationFor(spiking.player, spiking.state)).toBe('spike');
+    // The combo window after the dash: back to the normal poses.
+    const after = withPlayer(1, { isAirborne: true, y: 300 }, dash(-12, 14));
+    expect(animationFor(after.player, after.state)).toBe('jump');
+  });
+
   it('winds up a skill', () => {
     const { state, player } = withPlayer(0, { castFrames: 10 });
     expect(animationFor(player, state)).toBe('skill');
