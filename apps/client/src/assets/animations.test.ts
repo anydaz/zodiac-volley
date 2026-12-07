@@ -5,8 +5,14 @@ import { ANIMATIONS, SPRITE_ANCHOR, SPRITE_FRAME_PX, SPRITE_SCALE } from './anim
 
 describe('animation list', () => {
   it('matches the tags in the Aseprite art spec, in order', () => {
-    expect(ANIMATIONS.map((a) => ({ name: a.name, loop: a.loop }))).toEqual(
-      spec.tags.map((t) => ({ name: t.name, loop: t.loop })),
+    expect(
+      ANIMATIONS.map((a) => ({ name: a.name, loop: a.loop, optional: 'fallback' in a })),
+    ).toEqual(
+      spec.tags.map((t) => ({
+        name: t.name,
+        loop: t.loop,
+        optional: 'optional' in t && t.optional,
+      })),
     );
   });
 

@@ -46,6 +46,12 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
     skillName: 'Mountain',
     skillDescription: 'Stomp! Your whole side and the net rise up for 5s. Hit over that!',
   },
+  rooster: {
+    name: 'Rooster',
+    skillName: 'Rooster’s Perch',
+    skillDescription:
+      'From the sand: flap onto the net post for 6s. Jump, bump and spike from up there!',
+  },
 };
 
 /** Who's who in a match: "You" and "CPU", or "Player 1" and "Player 2". */

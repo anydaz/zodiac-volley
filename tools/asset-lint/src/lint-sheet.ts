@@ -61,7 +61,7 @@ export function lintSheet(
     frames.push({ key, rect: { x: rect.x, y: rect.y, w: rect.w, h: rect.h } });
   }
 
-  // Tags: every required tag, frame counts within range, nothing unknown.
+  // Tags: every required tag, frame counts within range (optional ones too), nothing unknown.
   const rawTags = Array.isArray(json.meta.frameTags) ? json.meta.frameTags : null;
   if (!rawTags) {
     problems.push('meta.frameTags missing (export with --list-tags)');
@@ -81,7 +81,7 @@ export function lintSheet(
       const count = found.get(tag.name);
       const [min, max] = tag.frames;
       if (count === undefined) {
-        problems.push(`missing tag "${tag.name}"`);
+        if (!tag.optional) problems.push(`missing tag "${tag.name}"`);
       } else if (count < min || count > max) {
         const range = min === max ? `${min}` : `${min}–${max}`;
         problems.push(`tag "${tag.name}" has ${count} frames, expected ${range}`);

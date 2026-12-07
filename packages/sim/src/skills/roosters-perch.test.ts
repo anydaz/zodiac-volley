@@ -51,7 +51,9 @@ function run(start: SimState, frames: number, inputs: Inputs, freeBall = false):
 }
 
 const idle: Inputs = () => [NO_INPUT, NO_INPUT];
-const rooster = (input: (i: number) => InputFrame): Inputs => (i) => [input(i), NO_INPUT];
+const rooster =
+  (input: (i: number) => InputFrame): Inputs =>
+  (i) => [input(i), NO_INPUT];
 const pressSkillFirst = rooster((i) => (i === 0 ? inputOf(Button.Skill) : NO_INPUT));
 
 /** A Rooster that has just landed on the post. */
@@ -77,10 +79,18 @@ describe('Rooster’s Perch (Rooster)', () => {
 
   it('does nothing in the air and keeps the charge', () => {
     const start = roosterMatch();
-    const { state: airborne } = run(start, 3, rooster(() => inputOf(Button.Up)));
+    const { state: airborne } = run(
+      start,
+      3,
+      rooster(() => inputOf(Button.Up)),
+    );
     expect(airborne.players[0].isAirborne).toBe(true);
     expect(skillConditionMet(airborne, 0)).toBe(false);
-    const { state, events } = run(airborne, 1, rooster(() => inputOf(Button.Skill)));
+    const { state, events } = run(
+      airborne,
+      1,
+      rooster(() => inputOf(Button.Skill)),
+    );
     expect(perchOf(state, 0)).toBeUndefined();
     expect(state.players[0].skillCooldownFrames).toBe(0);
     expect(events.some((e) => e.type === 'skillCast')).toBe(false);
@@ -113,7 +123,13 @@ describe('Rooster’s Perch (Rooster)', () => {
     const start = run(roosterMatch(), 6, pressSkillFirst).state;
     const p = start.players[0];
     // Right on its hitbox, still for this frame.
-    const ball: BallState = { x: p.x, y: hitboxCentreY(p) - 20, vx: 0, vy: -0.42, isPowered: false };
+    const ball: BallState = {
+      x: p.x,
+      y: hitboxCentreY(p) - 20,
+      vx: 0,
+      vy: -0.42,
+      isPowered: false,
+    };
     start.ball = ball;
     expect(canTouch(start, p, ball)).toBe(false);
     const { events } = run(start, 1, idle, true);
@@ -153,7 +169,11 @@ describe('Rooster’s Perch (Rooster)', () => {
 
   it('ignores left and right on the post', () => {
     const state = perchedMatch();
-    const { state: after } = run(state, 20, rooster(() => inputOf(Button.Left)));
+    const { state: after } = run(
+      state,
+      20,
+      rooster(() => inputOf(Button.Left)),
+    );
     expect(after.players[0]).toMatchObject({ x: NET_CENTER_X, y: NET_TOP_Y });
   });
 
@@ -161,7 +181,11 @@ describe('Rooster’s Perch (Rooster)', () => {
     const state = perchedMatch();
     const { jumpVelocity } = physicsOf('rooster');
     // Jump, then hold up + right all the way: the up held in the air must not jump again.
-    const { states } = run(state, 60, rooster(() => inputOf(Button.Up, Button.Right)));
+    const { states } = run(
+      state,
+      60,
+      rooster(() => inputOf(Button.Up, Button.Right)),
+    );
     const first = states[0]?.players[0];
     expect(first?.isAirborne).toBe(true);
     expect(first?.vy).toBeCloseTo(jumpVelocity + 0.75);
@@ -193,8 +217,16 @@ describe('Rooster’s Perch (Rooster)', () => {
   });
 
   it('spikes from a jump off the post, aimed with the held direction', () => {
-    const jumped = run(perchedMatch(), 8, rooster(() => inputOf(Button.Up))).state;
-    const armed = run(jumped, 1, rooster(() => inputOf(Button.Hit, Button.Left))).state;
+    const jumped = run(
+      perchedMatch(),
+      8,
+      rooster(() => inputOf(Button.Up)),
+    ).state;
+    const armed = run(
+      jumped,
+      1,
+      rooster(() => inputOf(Button.Hit, Button.Left)),
+    ).state;
     const p = armed.players[0];
     expect(p.spikeFrames).toBeGreaterThan(0);
     armed.ball = { x: p.x + 20, y: hitboxCentreY(p) + p.vy, vx: 0, vy: 0, isPowered: false };

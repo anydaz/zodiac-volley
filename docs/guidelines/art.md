@@ -99,13 +99,13 @@ character. It is never exported.
 
 - Radius in world px = `28 + 4 × size` (from the prototype). In art px: `14 + 2 × size`.
 
-  | Size | Radius (art px) | Diameter (art px) | Animals       |
-  | ---- | --------------- | ----------------- | ------------- |
-  | 1    | 16              | 32                | Rat           |
-  | 2    | 18              | 36                | Rabbit, Horse |
-  | 3    | 20              | 40                | Snake, Dragon |
-  | 4    | 22              | 44                | Goat          |
-  | 5    | 24              | 48                | Ox            |
+  | Size | Radius (art px) | Diameter (art px) | Animals                |
+  | ---- | --------------- | ----------------- | ---------------------- |
+  | 1    | 16              | 32                | Rat                    |
+  | 2    | 18              | 36                | Rabbit, Horse, Rooster |
+  | 3    | 20              | 40                | Snake, Dragon          |
+  | 4    | 22              | 44                | Goat                   |
+  | 5    | 24              | 48                | Ox                     |
 
 - Standing: circle centre is one radius above the feet. **Dive** frames: centre drops to half a radius above the
   feet, so the guide sits lower.
@@ -135,6 +135,11 @@ The script creates the default count with default durations. Add frames within t
 | `skill`        | 2–4    | 100              | once  | ~0.3 s wind-up / cast. **Must be readable** so the opponent can react          |
 | `win`          | 2–4    | 200              | loop  |                                                                                |
 | `lose`         | 2–4    | 250              | loop  |                                                                                |
+| `perch`        | 2–4    | 250              | loop  | **Optional**, Rooster only: standing on the net post (perched idle)            |
+
+Optional tags (`"optional": true` in `spec.json`) are skill poses only some animals have. `new-character.sh` adds
+one only when the animal lists it in its `characters.json` `frames`; the asset lint checks its frame count when it
+is there; the client shows its `fallback` animation (`animations.ts`) for sheets without it.
 
 No frames are drawn for **Stone Gaze**. The renderer palette-swaps the character to `stonePalette`.
 

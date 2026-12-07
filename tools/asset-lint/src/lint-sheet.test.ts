@@ -6,8 +6,9 @@ import type { ArtSpec, CharacterArt } from './spec.ts';
 const spec: ArtSpec = {
   frame: { width: 4, height: 4 },
   tags: [
-    { name: 'idle', frames: [1, 2] },
-    { name: 'jump', frames: [1, 1] },
+    { name: 'idle', frames: [1, 2], optional: false },
+    { name: 'jump', frames: [1, 1], optional: false },
+    { name: 'perch', frames: [1, 1], optional: true },
   ],
   sharedColors: { outline: '#221c2b' },
   guideColor: '#ff00ff',
@@ -54,6 +55,20 @@ describe('lintSheet', () => {
   it('reports a missing required tag', () => {
     const json = sheet({ frameTags: [{ name: 'idle', from: 0, to: 1 }] });
     expect(lintSheet('ox', json, image(), spec, character)).toContain('missing tag "jump"');
+  });
+
+  it('accepts a sheet without an optional tag, and checks it when present', () => {
+    expect(lintSheet('ox', sheet(), image(), spec, character)).toEqual([]);
+    const json = sheet({
+      frameTags: [
+        { name: 'idle', from: 0, to: 0 },
+        { name: 'jump', from: 1, to: 1 },
+        { name: 'perch', from: 0, to: 1 },
+      ],
+    });
+    expect(lintSheet('ox', json, image(), spec, character)).toEqual([
+      'tag "perch" has 2 frames, expected 1',
+    ]);
   });
 
   it('reports a tag with too many frames', () => {

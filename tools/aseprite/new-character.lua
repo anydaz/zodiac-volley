@@ -11,7 +11,7 @@
 --   force      "1" to overwrite an existing file
 --
 -- Produces: 64×64 indexed-colour sprite, the character's palette, layers
--- body / details / fx / guide, one empty frame range per required tag with
+-- body / details / fx / guide, one empty frame range per tag (optional ones on request) with
 -- frame counts from characters.json (`frames`) or the spec defaults, default durations,
 -- and a hitbox guide drawn on every frame.
 
@@ -105,18 +105,21 @@ guide.opacity = 110
 local frameNo = 1
 local tagRanges = {}
 -- characters.json may set a frame count per tag (`frames`); otherwise the spec default.
-for i, t in ipairs(spec.tags) do
-  local count = (char.frames and char.frames[t.name]) or t.default
-  if count < t.frames[1] or count > t.frames[2] then
-    fail(string.format("%s: %d %s frames, allowed %d-%d", id, count, t.name, t.frames[1], t.frames[2]))
+-- Optional tags (one animal's skill poses) exist only when characters.json asks for them.
+for _, t in ipairs(spec.tags) do
+  local count = (char.frames and char.frames[t.name]) or (not t.optional and t.default) or nil
+  if count then
+    if count < t.frames[1] or count > t.frames[2] then
+      fail(string.format("%s: %d %s frames, allowed %d-%d", id, count, t.name, t.frames[1], t.frames[2]))
+    end
+    local first = frameNo
+    for _ = 1, count do
+      if frameNo > 1 then sprite:newEmptyFrame() end
+      sprite.frames[frameNo].duration = t.durationMs / 1000
+      frameNo = frameNo + 1
+    end
+    tagRanges[#tagRanges + 1] = { first = first, last = frameNo - 1, spec = t }
   end
-  local first = frameNo
-  for n = 1, count do
-    if not (i == 1 and n == 1) then sprite:newEmptyFrame() end
-    sprite.frames[frameNo].duration = t.durationMs / 1000
-    frameNo = frameNo + 1
-  end
-  tagRanges[#tagRanges + 1] = { first = first, last = frameNo - 1, spec = t }
 end
 for _, r in ipairs(tagRanges) do
   local tag = sprite:newTag(r.first, r.last)

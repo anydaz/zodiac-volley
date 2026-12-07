@@ -162,6 +162,30 @@
         "win": 4,
         "lose": 3
       }
+    },
+    {
+      "id": "rooster",
+      "name": "Rooster",
+      "size": 2,
+      "palette": {
+        "body": ["#eb9a5e", "#d2683a", "#8f4131"],
+        "belly": ["#fbebc8", "#f3d9a6", "#ab947b"],
+        "dark": ["#5b7871", "#1f4a44", "#1b3133"],
+        "accent": ["#f47a70", "#e03c3c", "#9b2d3a"],
+        "cheek": ["#f8d97c", "#f0b93a", "#a8813c"]
+      },
+      "frames": {
+        "idle": 4,
+        "run": 6,
+        "jump": 3,
+        "spike": 4,
+        "dive-forward": 3,
+        "dive-back": 3,
+        "skill": 3,
+        "win": 4,
+        "lose": 3,
+        "perch": 3
+      }
     }
   ]
 }

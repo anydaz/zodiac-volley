@@ -1,5 +1,6 @@
 /** The parts of tools/aseprite/spec.json and characters.json the lint relies on. */
-export type TagSpec = { name: string; frames: [number, number] };
+/** `optional`: only some animals have it (a skill pose); when present, its frame count is checked. */
+export type TagSpec = { name: string; frames: [number, number]; optional: boolean };
 
 export type ArtSpec = {
   frame: { width: number; height: number };
@@ -42,7 +43,10 @@ export function parseArtSpec(data: unknown): ArtSpec {
     ) {
       throw new Error(`spec.json: tags[${i}] needs name and frames [min, max]`);
     }
-    return { name: t.name, frames: [t.frames[0], t.frames[1]] };
+    if (t.optional !== undefined && typeof t.optional !== 'boolean') {
+      throw new Error(`spec.json: tags[${i}].optional must be true or false`);
+    }
+    return { name: t.name, frames: [t.frames[0], t.frames[1]], optional: t.optional === true };
   });
   if (!isStringRecord(data.sharedColors) || typeof data.guideColor !== 'string') {
     throw new Error('spec.json: sharedColors and guideColor must be hex strings');
