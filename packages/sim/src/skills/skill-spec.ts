@@ -51,6 +51,8 @@ export type SkillSpec =
       readonly windupFrames: number;
       /** Top dash speed, px per frame. The dash may go faster to reach a ball about to land. */
       readonly dashSpeed: number;
+      /** The dash aims for the ball at spike height (at or above the net top) this close to the net, px. */
+      readonly spikeZonePx: number;
       /** After the dash, frames in which hit still arms a spike from the ground. */
       readonly comboFrames: number;
     }

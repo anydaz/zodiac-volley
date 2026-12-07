@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { CHARACTERS } from '../characters/roster.ts';
+import { cloneState } from '../clone.ts';
 import { BALL_RADIUS, GROUND_Y, NET_TOP_Y } from '../constants.ts';
 import type { SimEvent } from '../events.ts';
 import { Button, inputOf, NO_INPUT, type InputFrame } from '../input.ts';
@@ -119,7 +120,7 @@ describe('Mountain (Goat)', () => {
     const up = run(castAndFreezeBall(goatMatch()), FULLY_UP_FRAMES, () => NO_INPUT).state;
     up.phase = { kind: 'play' };
 
-    const onGoatSide = structuredClone(up);
+    const onGoatSide = cloneState(up);
     onGoatSide.ball = {
       x: 300,
       y: GROUND_Y - RISE_PX - BALL_RADIUS - 2,
@@ -131,7 +132,7 @@ describe('Mountain (Goat)', () => {
     expect(goatLands.phase).toMatchObject({ kind: 'point', scorer: 1 });
     expect(goatLands.ball.y).toBe(GROUND_Y - RISE_PX - BALL_RADIUS);
 
-    const onOpponentSide = structuredClone(up);
+    const onOpponentSide = cloneState(up);
     onOpponentSide.ball = {
       x: 500,
       y: GROUND_Y - RISE_PX - BALL_RADIUS - 2,

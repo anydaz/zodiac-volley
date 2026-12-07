@@ -3,6 +3,7 @@ import {
   constants,
   cooldownFramesOf,
   FRAMES_PER_SECOND,
+  isSkillArmed,
   skillConditionMet,
   type Side,
   type SimState,
@@ -27,6 +28,8 @@ const CHARGING_LIGHT = '#c4ecff';
 /** Charged, but the skill can't be used right now (e.g. the ball is on the other side). */
 const BLOCKED_COLOR = '#9a9aae';
 const BLOCKED_LIGHT = '#c9c9d6';
+/** Armed: the skill was used and waits to go off (the cooldown already runs). */
+const ARMED_COLOR = '#ffa64d';
 const TRACK_COLOR = '#4a4a72';
 const OUTLINE_COLOR = '#2b2b4a';
 const MESSAGE_Y = 170;
@@ -180,10 +183,16 @@ function createSkillPanel(
       }
 
       score.set(String(s.score[side]));
-      status.set(
-        `${skillName} · ${isReady ? text.skillReady : text.seconds(String(secondsLeft(cooldown)))}`,
+      const isArmed = isSkillArmed(s, side);
+      const state = isArmed
+        ? text.skillArmed
+        : isReady
+          ? text.skillReady
+          : text.seconds(String(secondsLeft(cooldown)));
+      status.set(`${skillName} · ${state}`);
+      status.setColor(
+        isArmed ? ARMED_COLOR : isBlocked ? BLOCKED_LIGHT : isReady ? READY_COLOR : '#ffffff',
       );
-      status.setColor(isBlocked ? BLOCKED_LIGHT : isReady ? READY_COLOR : '#ffffff');
     },
   };
 }

@@ -25,8 +25,9 @@ Rules:
 - Cooldown only ticks during live play (paused during point celebrations / menus).
 - Each character starts a match with the cooldown **half charged**.
 - A cooldown ring around the portrait in the score display shows when a skill is ready, for both players.
-- Some skills only work with the ball on the caster's side (Horse, Rat). While such a skill is
+- Some skills only work with the ball on the caster's side (Rat). While such a skill is
   charged but the ball is on the other side, its ring is grey.
+- An armed skill (Horse's dash, Rat's trick) waiting for its moment shows ARMED by the ring.
 - Every skill has a short **wind-up** (~0.3s animation + sound) so the opponent can see it coming.
 - Skills that affect the opponent should be **visible and dodgeable** where possible.
 
@@ -140,15 +141,21 @@ The Snake glares and the opponent is **instantly** petrified for ~0.6s (no proje
 
 ### 🐎 Horse — Blazing Dash (Self)
 
-With the ball on its side, the Horse rears up (~0.25s wind-up), then dashes in a straight line,
-very fast, to where the ball **will be**: across, and up through the air if needed.
+Press it any time it's charged. With the ball on its side, the Horse rears up (~0.17s
+wind-up), then dashes in a straight line, very fast, to a **spike point**: across, and up
+through the air if needed. With the ball on the other side the dash is **armed** and goes off
+by itself the moment the ball comes over.
 
-- The dash aims at the predicted meeting point, so it arrives with the ball, not behind it.
-- No max distance: the ball is never out of reach (if it would land first, the dash is just
-  faster). The dash stops at the net and never crosses it.
-- Combo: pressing hit during the dash, or just after it, spikes on touch, even from low down
-  or on the ground. No extra power.
-- Only usable while the ball is on the Horse's side (the ring is grey otherwise).
+- The dash aims where the ball will be at spike height (the hitbox at or above the net top)
+  within 200px of the net, so it arrives with the ball, not behind it. A ball that never gets
+  that high: its peak. One that would land first: the landing spot, faster than usual. The
+  ball is never out of reach. The dash stops at the net and never crosses it.
+- The dash spikes whatever it touches, aimed with the direction held. No hit press needed.
+- Hit pressed any time from activation (armed, wind-up, dash) is kept: if the dash ends without
+  a touch, the first touch in the short combo window after it spikes too, even from the
+  ground. No extra power.
+- An armed dash that never fires is used up when the rally ends. The 18s cooldown starts on
+  activation.
 - Replaces the first idea, Gallop (double running speed for 3s).
   _Folklore:_ the horse's speed and spirit.
 

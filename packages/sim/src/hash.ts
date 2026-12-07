@@ -109,6 +109,10 @@ function hashEffect(h: Hasher, e: ActiveEffect): void {
       h.number(e.comboFrames);
       h.number(e.vx);
       h.number(e.vy);
+      h.boolean(e.isHitBuffered);
+      break;
+    case 'dashArmed':
+      h.boolean(e.isHitBuffered);
       break;
     case 'mountain':
       h.number(e.framesLeft);

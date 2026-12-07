@@ -2,7 +2,8 @@ import { physicsOf } from '../characters/stats.ts';
 import { DIVE_FRAMES, PLAYER_GRAVITY, SPIKE_WINDOW_FRAMES } from '../constants.ts';
 import type { Emit } from '../events.ts';
 import { clamp } from '../math.ts';
-import { fireSkill, tryActivateSkill } from '../skills/activation.ts';
+import { fireSkill, startWindup, tryActivateSkill } from '../skills/activation.ts';
+import { bufferDashHit, isArmedDashDue } from '../skills/blazing-dash.ts';
 import type { Side, SimState } from '../types.ts';
 import { feetRangeX, floorYOf } from './court.ts';
 import { canSpikeFromGroundOf, jumpScaleOf, ownerMotionOf } from './effects.ts';
@@ -32,6 +33,13 @@ export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: 
     act = NO_INTENT;
   }
   if (act.skillPressed) tryActivateSkill(state, side, emit);
+  // A Horse's armed dash: hit presses are never too early, and the wind-up starts once the
+  // ball comes over.
+  if (intent.hitPressed && p.stoneFrames === 0) bufferDashHit(state, side);
+  if (isArmedDashDue(state, side)) {
+    startWindup(state, side, emit);
+    act = NO_INTENT;
+  }
 
   // A statue doesn't dash; the dash's frames still run out.
   const motion = p.stoneFrames > 0 ? null : ownerMotionOf(state, side);

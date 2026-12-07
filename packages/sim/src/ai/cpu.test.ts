@@ -52,6 +52,24 @@ describe('CPU play', () => {
     }
   });
 
+  it('arms the Horse’s dash while a ball it can spike is still on the opponent’s side', () => {
+    const pressesSkill = (ball: SimState['ball']): boolean => {
+      const s = liveMatch('horse', 'ox');
+      s.players[0].skillCooldownFrames = 0;
+      s.ball = ball;
+      const brain = { ...createCpuBrain(1, 0), goesForSpike: true };
+      for (let i = 0; i < 200; i++) {
+        if (isHeld(cpuInput(s, 0, brain), Button.Skill)) return true;
+      }
+      return false;
+    };
+    // Lobbed high over the net toward the Horse: a spike chance.
+    expect(pressesSkill({ x: 520, y: 150, vx: -5, vy: -9, isPowered: false })).toBe(true);
+    // Heading away from the Horse, or too low to spike when it comes over: no.
+    expect(pressesSkill({ x: 520, y: 150, vx: 5, vy: -9, isPowered: false })).toBe(false);
+    expect(pressesSkill({ x: 450, y: GROUND_Y - 80, vx: -6, vy: 0, isPowered: false })).toBe(false);
+  });
+
   it('plays a whole match to a winner, with spikes and skills', () => {
     const { state } = playCpuMatch({ seed: 1, characters: ['ox', 'snake'], winScore: 15 });
     expect(state.phase.kind).toBe('over');

@@ -75,6 +75,7 @@ function withScoreText(pointScored: (scorer: Side) => string) {
     skillName: (id: CharacterId) => CHARACTER_TEXT[id].skillName,
     skillShout: (id: CharacterId) => `${CHARACTER_TEXT[id].skillName}!`,
     skillReady: 'READY',
+    skillArmed: 'ARMED',
     seconds: (value: string) => `${value}s`,
     plowBanner: (owner: CharacterId, secondsLeft: number) =>
       `${CHARACTER_TEXT[owner].name} plows the field! ${secondsLeft}s`,

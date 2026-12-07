@@ -22,6 +22,7 @@ describe('pixel font', () => {
         t.pointScored(0),
         t.pointScored(1),
         t.skillReady,
+        t.skillArmed,
         t.seconds('0.6'),
         t.petrified,
         t.windBanner(1, 3),

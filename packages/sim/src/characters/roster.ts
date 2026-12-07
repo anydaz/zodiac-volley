@@ -70,11 +70,14 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
     stats: { speed: 5, power: 2, size: 2 },
     skill: {
       id: 'blazingDash',
-      cooldownSec: 15,
-      // Rear up (the art's skill animation) before the dash.
-      windupFrames: 15,
+      // Longer than the first cut (15 s): arming any time and the auto-spike make it reliable.
+      cooldownSec: 18,
+      // Rear up (the art's skill animation) before the dash. Lower = the dash starts sooner.
+      windupFrames: 10,
       // ~3× the Horse's run: half a court in about 15 frames.
       dashSpeed: 24,
+      // How far from the net a high ball still counts as a spike point; deeper spikes fall short.
+      spikeZonePx: 200,
       // How long after the dash hit still arms a combo spike from the ground.
       comboFrames: 14,
     },

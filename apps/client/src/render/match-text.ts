@@ -14,6 +14,8 @@ export type MatchText = {
   /** Popup over a player who starts their skill. */
   readonly skillShout: (id: CharacterId) => string;
   readonly skillReady: string;
+  /** A skill armed and waiting for its moment (the Horse's dash, the Rat's trick). */
+  readonly skillArmed: string;
   /** A duration in seconds, already formatted ("3", "0.6"). */
   readonly seconds: (value: string) => string;
   readonly plowBanner: (owner: CharacterId, secondsLeft: number) => string;

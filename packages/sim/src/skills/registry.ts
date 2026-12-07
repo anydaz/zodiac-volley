@@ -1,5 +1,5 @@
 import type { ActiveEffect } from '../types.ts';
-import { blazingDashEffect, blazingDashSkill } from './blazing-dash.ts';
+import { blazingDashEffect, blazingDashSkill, dashArmedEffect } from './blazing-dash.ts';
 import { decoyArmedEffect, decoyBallEffect, decoySplitSkill } from './decoy-split.ts';
 import { moonLeapEffect, moonLeapSkill } from './moon-leap.ts';
 import { mountainEffect, mountainSkill } from './mountain.ts';
@@ -24,6 +24,7 @@ const EFFECTS: { readonly [K in EffectKind]: EffectModule<K> } = {
   stormWind: stormWindEffect,
   moonLeap: moonLeapEffect,
   blazingDash: blazingDashEffect,
+  dashArmed: dashArmedEffect,
   decoyArmed: decoyArmedEffect,
   decoyBall: decoyBallEffect,
   mountain: mountainEffect,

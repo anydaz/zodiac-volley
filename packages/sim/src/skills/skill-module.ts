@@ -12,6 +12,11 @@ export type SkillModule<K extends SkillId> = {
   readonly id: K;
   /** Extra conditions beyond cooldown, stone and wind-up. */
   canActivate?(ctx: SkillCtx, spec: SpecOf<K>): boolean;
+  /**
+   * Runs on activation, before any wind-up. Returns true if the skill is now armed and its
+   * wind-up waits: the module starts it later with `startWindup`.
+   */
+  arm?(ctx: SkillCtx, spec: SpecOf<K>): boolean;
   /** Runs when the wind-up ends (or at once if there is none). */
   fire(ctx: SkillCtx, spec: SpecOf<K>): void;
 };
@@ -50,6 +55,10 @@ export type EffectModule<K extends EffectKind> = {
   ownerFloorRise?(effect: EffectOf<K>): number;
   /** While it lasts, hit arms the owner's spike from the ground too (a combo). */
   readonly letsOwnerSpikeFromGround?: boolean;
+  /** True while every touch by the owner is a spike, without a hit press. */
+  ownerTouchSpikes?(effect: EffectOf<K>): boolean;
+  /** The owner's skill is armed and waiting to go off (shown on the HUD). */
+  isArmed?(effect: EffectOf<K>, owner: PlayerState): boolean;
 };
 
 /** A forced move of a player's feet, px per frame. */

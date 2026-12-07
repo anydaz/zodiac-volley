@@ -85,6 +85,21 @@ export function canSpikeFromGroundOf(state: SimState, side: Side): boolean {
   );
 }
 
+/** True if an effect `side` owns makes their touches spikes this frame, without a hit press. */
+export function touchSpikesOf(state: SimState, side: Side): boolean {
+  return state.effects.some(
+    (effect) => effect.owner === side && effectModuleOf(effect).ownerTouchSpikes?.(effect) === true,
+  );
+}
+
+/** True if `side`'s skill is armed and waiting for its moment (Rat's trick, Horse's dash). */
+export function isSkillArmed(state: SimState, side: Side): boolean {
+  const owner = state.players[side];
+  return state.effects.some(
+    (effect) => effect.owner === side && effectModuleOf(effect).isArmed?.(effect, owner) === true,
+  );
+}
+
 /** Ends the effects that don't outlast a rally (the court resets for the next one). */
 export function endRallyEffects(state: SimState): void {
   state.effects = state.effects.filter((e) => effectModuleOf(e).keepsBetweenRallies === true);

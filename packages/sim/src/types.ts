@@ -109,9 +109,21 @@ export type ActiveEffect =
     }
   | {
       /**
-       * Horse: a straight-line dash to where the ball will be, then a short combo window. While
-       * `framesLeft > comboFrames` the Horse moves by (vx, vy) each frame instead of its legs;
-       * through the whole effect, hit arms a spike even from the ground.
+       * Horse: Blazing Dash is armed. It lasts from activation until the dash fires: while the
+       * ball is on the other side it waits, then the wind-up starts on the first frame the ball
+       * is on the Horse's side. Used up if the rally ends first.
+       */
+      kind: 'dashArmed';
+      readonly owner: Side;
+      /** Hit was pressed since activation: the combo spike is already armed. */
+      isHitBuffered: boolean;
+    }
+  | {
+      /**
+       * Horse: a straight-line dash to a spike point, then a short combo window. While
+       * `framesLeft > comboFrames` the Horse moves by (vx, vy) each frame instead of its legs and
+       * spikes whatever it touches; through the whole effect, hit arms a spike even from the
+       * ground.
        */
       kind: 'blazingDash';
       readonly owner: Side;
@@ -119,6 +131,8 @@ export type ActiveEffect =
       readonly comboFrames: number;
       readonly vx: number;
       readonly vy: number;
+      /** Hit was pressed since activation: touches in the combo window spike too. */
+      isHitBuffered: boolean;
     }
   | {
       /**
