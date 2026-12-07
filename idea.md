@@ -64,7 +64,7 @@ Prototype formulas (in `STAT` in `prototype/zodiac-volley.html`):
 | 🐉 Dragon  | 3     | 3     | 3    | All-rounder              | Storm Wind     | 22s      |
 | 🐍 Snake   | 4     | 2     | 3    | Slippery                 | Stone Gaze     | 25s      |
 | 🐎 Horse   | 5     | 2     | 2    | Fastest runner           | Blazing Dash   | 15s      |
-| 🐐 Goat    | 2     | 3     | 4    | Defender                 | Mountain Wall  | 20s      |
+| 🐐 Goat    | 2     | 3     | 4    | Defender                 | Mountain       | 20s      |
 | 🐒 Monkey  | 4     | 2     | 3    | Agile trickster          | Clone          | 25s      |
 | 🐓 Rooster | 3     | 4     | 2    | Aggressive               | Dawn Crow      | 22s      |
 | 🐕 Dog     | 3     | 2     | 4    | Reliable receiver        | Guardian       | 25s      |
@@ -152,10 +152,19 @@ very fast, to where the ball **will be**: across, and up through the air if need
 - Replaces the first idea, Gallop (double running speed for 3s).
   _Folklore:_ the horse's speed and spirit.
 
-### 🐐 Goat — Mountain Wall (Self)
+### 🐐 Goat — Mountain (Field)
 
-The net rises on the Goat's side for 3s.
-_Folklore:_ the mountain climber.
+The Goat stomps (~0.3s wind-up) and its whole side heaves up into a flat mountain top, 30% of
+the net height higher (45px). The net top rises by the same 45px, so the net is as tall as
+ever for the Goat, but the opponent, still on the low sand, has to hit higher to get the ball
+over.
+
+- Rises over ~0.3s, stays up for 5s, then sinks back over ~0.3s. It ends with the rally.
+- A Goat standing on it is carried up; a Goat in the air lands on the new, higher floor.
+- The ball lands and scores on the raised floor on the Goat's side.
+- Usable with the ball on either side, so its ring is never grey.
+- Replaces the first idea, Mountain Wall (only the net rises, for 3s).
+  _Folklore:_ the mountain climber.
 
 ### 🐒 Monkey — Clone (Self)
 

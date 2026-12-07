@@ -13,8 +13,8 @@ const SHADOW_FADE_HEIGHT_PX = 400;
 const SMALLEST_SHADOW_ART_PX = 4;
 /** The pixel-art shadows are drawn opaque; this lets the sand show through. */
 const SHADOW_ALPHA = 0.3;
-/** World y of a shadow's middle: just below the feet, so it stays on the sand. */
-const SHADOW_Y = GROUND_Y + 3 * SPRITE_SCALE;
+/** A shadow's middle sits this far below the floor (world px), so it stays on the sand. */
+const SHADOW_BELOW_FLOOR_PX = 3 * SPRITE_SCALE;
 
 export type Shadow = { readonly view: Sprite; readonly frames: readonly Texture[] };
 
@@ -24,7 +24,7 @@ export function createShadow(frames: readonly Texture[]): Shadow {
   view.anchor.set(0.5);
   view.scale.set(SPRITE_SCALE);
   view.alpha = SHADOW_ALPHA;
-  view.y = SHADOW_Y;
+  view.y = GROUND_Y + SHADOW_BELOW_FLOOR_PX;
   return { view, frames };
 }
 
@@ -35,14 +35,22 @@ export function shadowFrameIndex(widthArtPx: number, frameCount: number): number
 }
 
 /**
- * Puts a shadow on the sand under `x`, smaller the higher its owner (`heightPx`) is. `sizePx`
- * is the half-width on the ground, in world px. Sizes and positions stay on the art grid.
+ * Puts a shadow on the floor under `x` (at `floorY`, raised on a Goat's Mountain), smaller the
+ * higher its owner (`heightPx`) is. `sizePx` is the half-width on the ground, in world px. Sizes
+ * and positions stay on the art grid.
  */
-export function placeShadow(shadow: Shadow, x: number, heightPx: number, sizePx: number): void {
+export function placeShadow(
+  shadow: Shadow,
+  x: number,
+  heightPx: number,
+  sizePx: number,
+  floorY: number = GROUND_Y,
+): void {
   const k = Math.max(MIN_SHADOW_SCALE, 1 - heightPx / SHADOW_FADE_HEIGHT_PX);
   // Half-width in world px is the full width in art px.
   const texture = shadow.frames[shadowFrameIndex(sizePx * k, shadow.frames.length)];
   if (texture && shadow.view.texture !== texture) shadow.view.texture = texture;
   // Even widths, centred: the middle sits on an art-pixel boundary.
   shadow.view.x = Math.round(x / SPRITE_SCALE) * SPRITE_SCALE;
+  shadow.view.y = Math.round((floorY + SHADOW_BELOW_FLOOR_PX) / SPRITE_SCALE) * SPRITE_SCALE;
 }

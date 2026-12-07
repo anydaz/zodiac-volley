@@ -39,8 +39,8 @@ type WindLine = { x: number; y: number; length: number; speed: number };
 export type Vfx = {
   /** Spike impact: sparks flying out from the ball. */
   sparks: (x: number, y: number) => void;
-  /** Ox stomp: dust kicked up along the sand. */
-  dust: (x: number) => void;
+  /** Ox stomp: dust kicked up along the sand (or the floor at `y`, on a Goat's Mountain). */
+  dust: (x: number, y?: number) => void;
   /** One sparkle drifting down behind a Moon Leap. */
   moonTrail: (x: number, y: number) => void;
   /** Moon Leap heavy spike: a burst of moon sparkles. */
@@ -123,10 +123,10 @@ export function createVfx(layers: Layers, font: PixelFont): Vfx {
         spawn(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, 22, '#fff078');
       }
     },
-    dust: (x) => {
+    dust: (x, y = GROUND_Y) => {
       for (let i = 0; i < 20; i++) {
         const vx = (Math.random() - 0.5) * 6;
-        spawn(x + (Math.random() - 0.5) * 60, GROUND_Y, vx, -Math.random() * 5, 30, '#d2aa64');
+        spawn(x + (Math.random() - 0.5) * 60, y, vx, -Math.random() * 5, 30, '#d2aa64');
       }
     },
     moonTrail: (x, y) => spawn(x, y, 0, 0.5, 25, '#fffac8'),

@@ -1,5 +1,8 @@
 import {
+  constants,
   decoyBallsOf,
+  floorYAt,
+  floorYOf,
   hitboxRadius,
   ownerMotionOf,
   type Side,
@@ -76,12 +79,13 @@ export function createMatchView(
       vfx.afterStep(state);
     },
     draw: (state) => {
-      scene.court.drawNet(state.net.x);
+      const riseOf = (side: Side): number => constants.GROUND_Y - floorYOf(state, side);
+      scene.court.drawNet(state.net.x, [riseOf(0), riseOf(1)]);
       for (const player of players) player.draw(state, scene.tick);
-      ball.draw(state.ball);
+      ball.draw(state.ball, floorYAt(state, state.ball.x));
       decoys.forEach((view, owner) => {
         const fake = decoyOf(state, owner as Side);
-        if (fake) view.draw(fake);
+        if (fake) view.draw(fake, floorYAt(state, fake.x));
         else view.hide();
       });
       vfx.draw(state);

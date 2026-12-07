@@ -110,6 +110,12 @@ function hashEffect(h: Hasher, e: ActiveEffect): void {
       h.number(e.vx);
       h.number(e.vy);
       break;
+    case 'mountain':
+      h.number(e.framesLeft);
+      h.number(e.totalFrames);
+      h.number(e.rampFrames);
+      h.number(e.heightPx);
+      break;
     case 'decoyArmed':
       h.number(e.spreadVxScale);
       h.number(e.spreadVy);

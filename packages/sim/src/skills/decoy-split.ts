@@ -1,7 +1,8 @@
-import { BALL_RADIUS, GROUND_Y } from '../constants.ts';
+import { BALL_RADIUS } from '../constants.ts';
 import type { Emit } from '../events.ts';
 import { nextChance } from '../rng.ts';
 import { canTouch, flyLiveBall, hasLanded } from '../systems/ball-physics.ts';
+import { floorYAt } from '../systems/court.ts';
 import type { ActiveEffect, SimState } from '../types.ts';
 import { ballOnOwnSide } from './conditions.ts';
 import type { EffectModule, EffectOf, SkillModule } from './skill-module.ts';
@@ -84,10 +85,10 @@ export function resolveDecoys(state: SimState, isRealResolved: boolean, emit: Em
   if (!state.effects.some(isDecoyBall)) return;
   state.effects = state.effects.filter((effect) => {
     if (!isDecoyBall(effect)) return true;
-    const lands = hasLanded(effect);
+    const lands = hasLanded(state, effect);
     const pops = isRealResolved || lands || state.players.some((p) => canTouch(p, effect));
     // A landing pops on the sand, like the real ball's bounce.
-    const y = lands ? GROUND_Y - BALL_RADIUS : effect.y;
+    const y = lands ? floorYAt(state, effect.x) - BALL_RADIUS : effect.y;
     if (pops) emit({ type: 'decoyPop', side: effect.owner, x: effect.x, y });
     return !pops;
   });

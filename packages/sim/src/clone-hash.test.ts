@@ -31,6 +31,7 @@ function busyState(phase: MatchPhase = { kind: 'point', framesLeft: 40, scorer: 
     },
     { kind: 'blazingDash', owner: 1, framesLeft: 20, comboFrames: 14, vx: -18.5, vy: -6.25 },
     { kind: 'decoyArmed', owner: 0, spreadVxScale: 0.35, spreadVy: 2.5 },
+    { kind: 'mountain', owner: 0, framesLeft: 200, totalFrames: 318, rampFrames: 18, heightPx: 45 },
     { kind: 'decoyBall', owner: 1, x: 210.5, y: 99.25, vx: -3.5, vy: 1.75, isPowered: true },
   ];
   s.score = [3, 11];

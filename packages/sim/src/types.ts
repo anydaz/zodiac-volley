@@ -130,6 +130,20 @@ export type ActiveEffect =
       readonly spreadVxScale: number;
       readonly spreadVy: number;
     }
+  | {
+      /**
+       * Goat: the owner's whole side is a raised floor, and the net top rises with it. The height
+       * ramps up over `rampFrames`, holds, then ramps back down over the last `rampFrames`.
+       */
+      kind: 'mountain';
+      readonly owner: Side;
+      framesLeft: number;
+      /** `framesLeft` when it was cast: the rise is timed from it. */
+      readonly totalFrames: number;
+      readonly rampFrames: number;
+      /** Full rise of the floor and net, px. */
+      readonly heightPx: number;
+    }
   | ({
       /**
        * Rat: the fake ball of a split, a ball like `SimState.ball` that can't score. It pops when

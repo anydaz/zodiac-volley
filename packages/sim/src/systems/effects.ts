@@ -68,6 +68,16 @@ export function ownerMotionOf(state: SimState, side: Side): OwnerMotion | null {
   return motion;
 }
 
+/** How far effects `side` owns raise their floor, px; the highest wins. */
+export function floorRiseOf(state: SimState, side: Side): number {
+  let rise = 0;
+  for (const effect of state.effects) {
+    if (effect.owner !== side) continue;
+    rise = Math.max(rise, effectModuleOf(effect).ownerFloorRise?.(effect) ?? 0);
+  }
+  return rise;
+}
+
 /** True if an effect `side` owns lets hit arm a spike from the ground. */
 export function canSpikeFromGroundOf(state: SimState, side: Side): boolean {
   return state.effects.some(

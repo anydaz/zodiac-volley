@@ -62,6 +62,17 @@ export type SkillSpec =
       readonly spreadVxScale: number;
       /** Split: the far ball gets this much lift, the short one this much drop (px per frame). */
       readonly spreadVy: number;
+    }
+  | {
+      readonly id: 'mountain';
+      readonly cooldownSec: number;
+      readonly windupFrames: number;
+      /** How long the floor stays up (from the start of the rise to the start of the fall). */
+      readonly durationSec: number;
+      /** Frames the floor takes to rise, and again to fall. */
+      readonly rampFrames: number;
+      /** How high the Goat's floor and the net rise, as a share of the net height. */
+      readonly netHeightShare: number;
     };
 
 export type SkillId = SkillSpec['id'];

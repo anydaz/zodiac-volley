@@ -1,5 +1,5 @@
 import {
-  constants,
+  floorYOf,
   FRAMES_PER_SECOND,
   hitboxRadius,
   type CharacterId,
@@ -15,8 +15,6 @@ import type { MatchText } from './match-text';
 import { createSpriteBody, createVectorBody, type PlayerBody } from './player-body';
 import type { Scene } from './scene';
 import { createShadow, placeShadow } from './shadow';
-
-const { GROUND_Y } = constants;
 
 /** Which sprite sheet draws a character in matches, or `undefined` for the vector animal. */
 export type SpriteChoice = (id: CharacterId) => CharacterAnimations | undefined;
@@ -63,7 +61,8 @@ export function createPlayerView(
   return {
     draw: (state, tick) => {
       const p = state.players[side];
-      placeShadow(shadow, p.x, GROUND_Y - p.y, radius * 0.85);
+      const floorY = floorYOf(state, side);
+      placeShadow(shadow, p.x, floorY - p.y, radius * 0.85, floorY);
 
       // Wind-up glow pulses; Moon Leap's glow is steady.
       glow.position.set(p.x, p.y - radius);

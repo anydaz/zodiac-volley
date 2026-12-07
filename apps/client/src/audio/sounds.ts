@@ -42,6 +42,8 @@ export const SOUNDS = {
   trick: [tone(700, 0.12, 'triangle', 0.06, 300), tone(1000, 0.12, 'triangle', 0.05, -300, 0.1)],
   split: [tone(240, 0.25, 'sawtooth', 0.05, -120), tone(900, 0.15, 'sine', 0.05, 400, 0.05)],
   pop: [tone(1200, 0.08, 'square', 0.06, -800)],
+  // Goat: a deep rumble rising in pitch as the ground heaves up.
+  quake: [tone(55, 0.5, 'sawtooth', 0.1, 40), tone(80, 0.45, 'square', 0.06, 60, 0.08)],
   dash: [tone(180, 0.25, 'sawtooth', 0.08, 900), tone(90, 0.3, 'square', 0.05, -40, 0.05)],
 } as const satisfies Record<string, readonly Tone[]>;
 

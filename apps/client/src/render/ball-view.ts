@@ -5,7 +5,7 @@ import { SPRITE_SCALE } from '../assets/animations';
 import { createShadow, placeShadow } from './shadow';
 import { spinFrameIndex } from './sprite-animation';
 
-const { BALL_RADIUS: R, GROUND_Y } = constants;
+const { BALL_RADIUS: R } = constants;
 
 /** Spin per px/frame of horizontal speed, radians per frame. */
 const SPIN_PER_SPEED = 0.04;
@@ -15,7 +15,8 @@ const MARKER_COLOR = '#e3350d';
 export type BallView = {
   /** Once per simulated frame: spin and the spike trail. */
   afterStep: (ball: BallState, isServing: boolean) => void;
-  draw: (ball: BallState) => void;
+  /** `floorY`: the floor under the ball, where its shadow falls. */
+  draw: (ball: BallState, floorY: number) => void;
   /** Takes over another view's spin and trail, so a ball split off it looks just the same. */
   copyMotionFrom: (other: BallView) => void;
   hide: () => void;
@@ -104,10 +105,10 @@ export function createBallView(
         if (trailPoints.length > TRAIL_LENGTH) trailPoints.shift();
       } else trailPoints.shift();
     },
-    draw: (b) => {
+    draw: (b, floorY) => {
       trail.visible = true;
       shadow.view.visible = b.y > -R;
-      placeShadow(shadow, b.x, GROUND_Y - b.y, R);
+      placeShadow(shadow, b.x, floorY - b.y, R, floorY);
 
       trail.clear();
       trailPoints.forEach((p, i) => {
