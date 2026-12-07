@@ -22,6 +22,7 @@ import {
 } from '../systems/effects.ts';
 import { planDash } from '../skills/blazing-dash.ts';
 import { decoyBallsOf } from '../skills/decoy-split.ts';
+import { isPerched } from '../skills/roosters-perch.ts';
 import type { SpecOf } from '../skills/skill-spec.ts';
 import { spikeVelocity, towardNetOf } from '../systems/ball.ts';
 import { floorYAt, floorYOf, netTopYOf } from '../systems/court.ts';
@@ -63,12 +64,17 @@ const SKILL_CHANCE_PER_FRAME = {
   blazingDash: 0.08,
   decoySplit: 0.1,
   mountain: 0.03,
+  roostersPerch: 0.15,
 };
 /** The CPU can't tell a Rat's two balls apart either: the chance it chases the fake one. */
 const CHASES_DECOY_CHANCE = 0.5;
 /** How far ahead the Horse looks for the ball coming over, frames. */
 const DASH_LOOKAHEAD_FRAMES = 90;
 const STORM_WIND_RANGE = 170;
+/** How far past the flap the Rooster looks for a ball to play from the post, frames. */
+const PERCH_LOOKAHEAD_FRAMES = 40;
+/** How far from the hitbox (sideways) a ball still counts as reachable from the post, px. */
+const PERCH_REACH_PX = 30;
 const MOVE_DEADZONE = 4;
 
 /** A CPU brain for `side`, seeded from the match seed on a separate stream. */
@@ -116,12 +122,19 @@ export function predictLandingX(state: SimState, levelY: number): number {
   return x;
 }
 
-/** Would a jump now (optionally scaled, like under Moon Leap) meet the ball near the top of the arc? */
-function jumpWouldMeet(state: SimState, p: PlayerState, jumpScale = 1): boolean {
+/** Where `p` lands from a jump: their floor, or the net top for a perched Rooster. */
+const standYOf = (state: SimState, p: PlayerState): number =>
+  isPerched(state, p.side) ? netTopYOf(state) : floorYOf(state, p.side);
+
+/**
+ * Would a jump now (optionally scaled, like under Moon Leap) meet the ball near the top of the
+ * arc? With `anyTime`, meeting it anywhere on the way up or down counts (blocking from the post).
+ */
+function jumpWouldMeet(state: SimState, p: PlayerState, jumpScale = 1, anyTime = false): boolean {
   const { radius, jumpVelocity } = physicsOf(p.character);
   const bvx = state.ball.vx;
   let { x: bx, y: by, vy: bvy } = state.ball;
-  const floorY = floorYOf(state, p.side);
+  const floorY = standYOf(state, p);
   let py = p.y;
   let pvy = jumpVelocity * jumpScale;
   for (let k = 0; k < 30; k++) {
@@ -131,7 +144,7 @@ function jumpWouldMeet(state: SimState, p: PlayerState, jumpScale = 1): boolean 
     pvy += PLAYER_GRAVITY;
     py += pvy;
     if (py > floorY) return false;
-    if (k > 6 && len(bx - p.x, by - (py - radius)) < radius + 18) return true;
+    if ((anyTime || k > 6) && len(bx - p.x, by - (py - radius)) < radius + 18) return true;
   }
   return false;
 }
@@ -183,6 +196,32 @@ function dashWouldSpike(state: SimState, p: PlayerState, spec: SpecOf<'blazingDa
   }
   for (let i = 0; i < spec.windupFrames; i++) fly();
   return planDash({ ...state, ball }, p, spec).target === 'spike';
+}
+
+/**
+ * Would a Rooster that flaps up now be able to play the ball from the post? Follows the ball
+ * (walls bounce) past the flap and looks for it coming toward the net within a jump's reach of
+ * the post.
+ */
+function perchWouldReach(state: SimState, p: PlayerState, spec: SpecOf<'roostersPerch'>): boolean {
+  const { radius, jumpVelocity } = physicsOf(p.character);
+  const netX = state.net.x;
+  const top = netTopYOf(state);
+  // Highest the hitbox centre gets in a jump from the post.
+  const reachY = top - radius - (jumpVelocity * jumpVelocity) / (2 * PLAYER_GRAVITY);
+  let { x, y, vx, vy } = state.ball;
+  for (let k = 1; k <= spec.flapFrames + PERCH_LOOKAHEAD_FRAMES; k++) {
+    vy += BALL_GRAVITY;
+    x += vx;
+    y += vy;
+    if (x < BALL_RADIUS || x > WORLD_WIDTH - BALL_RADIUS) vx = -vx;
+    if (y + BALL_RADIUS >= floorYAt(state, x)) return false;
+    const isComing = (x - netX) * vx < 0;
+    if (k >= spec.flapFrames && isComing && Math.abs(x - netX) < radius + PERCH_REACH_PX) {
+      return y >= reachY - BALL_RADIUS && y <= top - radius;
+    }
+  }
+  return false;
 }
 
 /** A random spike aim that clears the net and lands in from where the ball is now, if any. */
@@ -257,6 +296,13 @@ function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
         !state.effects.some((e) => e.kind === 'mountain' && e.owner === p.side) &&
         nextChance(brain, SKILL_CHANCE_PER_FRAME.mountain)
       );
+    case 'roostersPerch':
+      // Flap up when the ball is coming to the net at a height it can take from the post.
+      return (
+        !p.isAirborne &&
+        perchWouldReach(state, p, skill) &&
+        nextChance(brain, SKILL_CHANCE_PER_FRAME.roostersPerch)
+      );
   }
 }
 
@@ -324,13 +370,18 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
 
   let skillPressed = false;
   if (phase.kind === 'play') {
-    const ballOnMySide = onSide(state, side, ball.x);
+    // A perched Rooster plays the ball on both sides of the net, and always goes for the spike.
+    const perched = isPerched(state, side);
+    const ballInReach = perched || onSide(state, side, ball.x);
     // Under Moon Leap jumps go higher: plan with the real jump, or it jumps over the ball.
     const jumpScale = jumpScaleOf(state, side);
-    if (
+    if (perched) {
+      // On the post: jump for anything that would fly past within reach.
+      up = !p.isAirborne && jumpWouldMeet(state, p, 1, true);
+    } else if (
       !p.isAirborne &&
       brain.goesForSpike &&
-      ballOnMySide &&
+      ballInReach &&
       Math.abs(p.x - netX) < SPIKE_MAX_DISTANCE_FROM_NET &&
       (jumpScale > 1 || ball.vy > -2) &&
       jumpWouldMeet(state, p, jumpScale)
@@ -344,7 +395,7 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
     const isDashing = ownerMotionOf(state, side) !== null;
     if (isDashing && !(brain.spikeAim && spikeLandsIn(state, p, brain.spikeAim))) {
       brain.spikeAim = pickSpikeAim(state, p, brain) ?? null;
-    } else if (canSpike && p.spikeFrames === 0 && ballOnMySide && near) {
+    } else if (canSpike && p.spikeFrames === 0 && ballInReach && near) {
       // Only spike if some aim actually clears the net and lands in.
       const chosen = pickSpikeAim(state, p, brain);
       if (chosen) {

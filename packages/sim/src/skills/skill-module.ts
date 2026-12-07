@@ -57,6 +57,8 @@ export type EffectModule<K extends EffectKind> = {
   readonly letsOwnerSpikeFromGround?: boolean;
   /** True while every touch by the owner is a spike, without a hit press. */
   ownerTouchSpikes?(effect: EffectOf<K>): boolean;
+  /** True while the ball passes through the owner: their touches don't count. */
+  ignoresOwnerTouches?(effect: EffectOf<K>): boolean;
   /** The owner's skill is armed and waiting to go off (shown on the HUD). */
   isArmed?(effect: EffectOf<K>, owner: PlayerState): boolean;
 };

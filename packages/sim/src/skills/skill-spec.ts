@@ -75,6 +75,24 @@ export type SkillSpec =
       readonly rampFrames: number;
       /** How high the Goat's floor and the net rise, as a share of the net height. */
       readonly netHeightShare: number;
+    }
+  | {
+      readonly id: 'roostersPerch';
+      /** Counted from when the perch ends. */
+      readonly cooldownSec: number;
+      readonly windupFrames: number;
+      /** Frames of the flap from the floor onto the net post. */
+      readonly flapFrames: number;
+      /** Height of the flap's arc above the straight line to the post, px. */
+      readonly flapArcPx: number;
+      /** Time on the post, live play only, from landing on it. */
+      readonly durationSec: number;
+      /** Frames of the hop down to the Rooster's own side. */
+      readonly hopFrames: number;
+      /** The hop down lands this far from the net, px. */
+      readonly hopDistancePx: number;
+      /** Height of the hop's arc, px. */
+      readonly hopArcPx: number;
     };
 
 export type SkillId = SkillSpec['id'];

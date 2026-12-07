@@ -1,7 +1,16 @@
 import type { SkillSpec } from '../skills/skill-spec.ts';
 
 /** Every playable animal, in roster order. Add an animal here first. */
-export const CHARACTER_IDS = ['ox', 'snake', 'rabbit', 'dragon', 'horse', 'rat', 'goat'] as const;
+export const CHARACTER_IDS = [
+  'ox',
+  'snake',
+  'rabbit',
+  'dragon',
+  'horse',
+  'rat',
+  'goat',
+  'rooster',
+] as const;
 
 export type CharacterId = (typeof CHARACTER_IDS)[number];
 
@@ -110,6 +119,27 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
       rampFrames: 18,
       // 30% of the 150 px net = 45 px. Higher = the opponent must hit higher to get the ball over.
       netHeightShare: 0.3,
+    },
+  },
+  rooster: {
+    id: 'rooster',
+    stats: { speed: 3, power: 4, size: 2 },
+    skill: {
+      id: 'roostersPerch',
+      // Counted from when the perch ends (after the hop down).
+      cooldownSec: 22,
+      // No wind-up: the flap up is the tell, and the Rooster can't be touched during it.
+      windupFrames: 0,
+      // ~0.3 s flap from the sand onto the post. Higher = slower, easier to see coming.
+      flapFrames: 18,
+      // How far the flap arcs above the straight line to the post, px.
+      flapArcPx: 24,
+      // Time on the post, in live play, from the moment it lands there.
+      durationSec: 6,
+      // The hop down: frames, how far from the net it lands (px) and its arc (px).
+      hopFrames: 20,
+      hopDistancePx: 60,
+      hopArcPx: 28,
     },
   },
 };

@@ -120,6 +120,15 @@ function hashEffect(h: Hasher, e: ActiveEffect): void {
       h.number(e.rampFrames);
       h.number(e.heightPx);
       break;
+    case 'perch':
+      h.number(e.framesLeft);
+      h.string(e.stage);
+      if (e.stage !== 'perched') {
+        h.number(e.fromX);
+        h.number(e.fromY);
+      }
+      if (e.stage === 'hop') h.number(e.toX);
+      break;
     case 'decoyArmed':
       h.number(e.spreadVxScale);
       h.number(e.spreadVy);

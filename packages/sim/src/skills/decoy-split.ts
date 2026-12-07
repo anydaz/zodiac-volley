@@ -87,7 +87,7 @@ export function resolveDecoys(state: SimState, isRealResolved: boolean, emit: Em
   state.effects = state.effects.filter((effect) => {
     if (!isDecoyBall(effect)) return true;
     const lands = hasLanded(state, effect);
-    const pops = isRealResolved || lands || state.players.some((p) => canTouch(p, effect));
+    const pops = isRealResolved || lands || state.players.some((p) => canTouch(state, p, effect));
     // A landing pops on the sand, like the real ball's bounce.
     const y = lands ? floorYAt(state, effect.x) - BALL_RADIUS : effect.y;
     if (pops) emit({ type: 'decoyPop', side: effect.owner, x: effect.x, y });

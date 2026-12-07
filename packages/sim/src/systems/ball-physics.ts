@@ -4,7 +4,7 @@ import type { Emit } from '../events.ts';
 import { clamp, len } from '../math.ts';
 import type { BallState, PlayerState, SimState } from '../types.ts';
 import { floorYAt, netTopYOf } from './court.ts';
-import { ballAccelXOf } from './effects.ts';
+import { ballAccelXOf, touchesIgnoredOf } from './effects.ts';
 
 // How any ball flies and bounces: the real ball and a Rat's fake one share this, so they can't
 // be told apart by how they move.
@@ -25,9 +25,12 @@ const WIND_MAX_SPEED = 14;
 export const hitboxCentreY = (p: PlayerState): number =>
   p.y - hitboxCentreAboveFeet(p.character, p.dive !== null);
 
-/** True if `p` may touch a ball this frame and `ball` overlaps their hitbox. */
-export function canTouch(p: PlayerState, ball: BallState): boolean {
-  if (p.hitCooldownFrames > 0) return false;
+/**
+ * True if `p` may touch a ball this frame and `ball` overlaps their hitbox. A Rooster flapping
+ * up to its perch can't touch anything.
+ */
+export function canTouch(state: SimState, p: PlayerState, ball: BallState): boolean {
+  if (p.hitCooldownFrames > 0 || touchesIgnoredOf(state, p.side)) return false;
   const { radius } = physicsOf(p.character);
   return len(ball.x - p.x, ball.y - hitboxCentreY(p)) < BALL_RADIUS + radius;
 }
