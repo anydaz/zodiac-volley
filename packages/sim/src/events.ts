@@ -10,7 +10,10 @@ export type SimEventBody =
   /** The ball bounced off a petrified player. */
   | { readonly type: 'deflect'; readonly side: Side }
   | { readonly type: 'bounce'; readonly surface: 'wall' | 'net' }
-  /** Skill started: `windupFrames` > 0 means a visible wind-up before `skillFire`. */
+  /**
+   * Skill started: `windupFrames` > 0 means a visible wind-up before `skillFire`. An armed
+   * Blazing Dash winds up later, when the ball comes to the Horse's side.
+   */
   | {
       readonly type: 'skillCast';
       readonly side: Side;

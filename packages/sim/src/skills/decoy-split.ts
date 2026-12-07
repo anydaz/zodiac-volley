@@ -37,6 +37,7 @@ export const decoySplitSkill: SkillModule<'decoySplit'> = {
 export const decoyArmedEffect: EffectModule<'decoyArmed'> = {
   kind: 'decoyArmed',
   countdown: 'never',
+  isArmed: () => true,
 };
 export const decoyBallEffect: EffectModule<'decoyBall'> = { kind: 'decoyBall', countdown: 'never' };
 

@@ -42,7 +42,15 @@ describe('animationFor', () => {
     const dash = (vx: number, framesLeft = 20) => ({
       ...playing,
       effects: [
-        { kind: 'blazingDash', owner: 1, framesLeft, comboFrames: 14, vx, vy: -3 } as const,
+        {
+          kind: 'blazingDash',
+          owner: 1,
+          framesLeft,
+          comboFrames: 14,
+          vx,
+          vy: -3,
+          isHitBuffered: false,
+        } as const,
       ],
     });
     const toNet = withPlayer(1, { isAirborne: true }, dash(-12));

@@ -15,7 +15,7 @@ import {
   hitboxCentreY,
 } from './ball-physics.ts';
 import { sideAt } from './court.ts';
-import { spikeBoostOf } from './effects.ts';
+import { spikeBoostOf, touchSpikesOf } from './effects.ts';
 import type { Intent } from './intent.ts';
 
 const GROUND_FRICTION_LIVE = 0.6;
@@ -77,8 +77,8 @@ function touchBall(state: SimState, p: PlayerState, intent: Intent, emit: Emit):
     ball.vy = STONE_DEFLECT_UP_SPEED;
     ball.isPowered = false;
     emit({ type: 'deflect', side: p.side });
-  } else if (p.spikeFrames > 0) {
-    // Armed in the air, or from the ground during a Horse's dash combo.
+  } else if (p.spikeFrames > 0 || touchSpikesOf(state, p.side)) {
+    // Armed in the air, or by a Horse's dash (its combo works from the ground too).
     const v = spikeVelocity(p, intent, spikeBoostOf(state, p.side));
     ball.vx = v.vx;
     ball.vy = v.vy;

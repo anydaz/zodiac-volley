@@ -40,7 +40,8 @@ export function skillConditionMet(state: SimState, side: Side): boolean {
 
 /**
  * Starts `side`'s skill if it can be used now: live rally, cooled down, not petrified, not
- * already winding up, and the skill's own condition. Returns whether it started.
+ * already winding up, and the skill's own condition. It winds up, or arms if the skill waits
+ * for its moment (the cooldown starts either way). Returns whether it started.
  */
 export function tryActivateSkill(state: SimState, side: Side, emit: Emit = ignoreEvents): boolean {
   const ctx = ctxFor(state, side);
@@ -51,9 +52,16 @@ export function tryActivateSkill(state: SimState, side: Side, emit: Emit = ignor
   const spec = skillOf(self);
   self.skillCooldownFrames = cooldownFramesOf(spec);
   emit({ type: 'skillCast', side, skill: spec.id, windupFrames: spec.windupFrames });
+  if (!skillModuleOf(spec).arm?.(ctx, spec)) startWindup(state, side, emit);
+  return true;
+}
+
+/** Starts `side`'s wind-up, or fires the skill at once if it has none. */
+export function startWindup(state: SimState, side: Side, emit: Emit = ignoreEvents): void {
+  const self = state.players[side];
+  const spec = skillOf(self);
   if (spec.windupFrames > 0) self.castFrames = spec.windupFrames;
   else fireSkill(state, side, emit);
-  return true;
 }
 
 /** Fires `side`'s skill now (at the end of its wind-up). */

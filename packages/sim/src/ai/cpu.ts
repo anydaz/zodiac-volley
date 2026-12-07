@@ -55,8 +55,6 @@ const SPIKE_CHANCE = 0.55;
 const AIM_OFFSET_RANGE = 20;
 const SPIKE_MAX_DISTANCE_FROM_NET = 280;
 const SPIKE_REACH = 60;
-/** During a dash: how far past touching the ball the CPU presses hit (px). */
-const DASH_SPIKE_REACH = 30;
 const SKILL_CHANCE_PER_FRAME = {
   plow: 0.012,
   stoneGaze: 0.03,
@@ -68,10 +66,8 @@ const SKILL_CHANCE_PER_FRAME = {
 };
 /** The CPU can't tell a Rat's two balls apart either: the chance it chases the fake one. */
 const CHASES_DECOY_CHANCE = 0.5;
-/** The Horse dashes for balls at least this high above the sand (px), so it can spike them. */
-const DASH_MIN_BALL_HEIGHT = 170;
-/** ...and only if it meets the ball this close to the net (px): deep spikes fall short. */
-const DASH_MAX_DISTANCE_FROM_NET = 200;
+/** How far ahead the Horse looks for the ball coming over, frames. */
+const DASH_LOOKAHEAD_FRAMES = 90;
 const STORM_WIND_RANGE = 170;
 const MOVE_DEADZONE = 4;
 
@@ -168,17 +164,39 @@ function spikeLandsIn(state: SimState, p: PlayerState, aim: SpikeAim): boolean {
   return false;
 }
 
-/** Would a Blazing Dash after its wind-up meet the ball close to the net? */
-function dashMeetsNearNet(state: SimState, p: PlayerState, spec: SpecOf<'blazingDash'>): boolean {
+/**
+ * Would an armed Blazing Dash end in a spike? Follows the ball (walls bounce, the net is
+ * ignored) until it is on the Horse's side, where the arm goes off, then through the wind-up,
+ * and plans the dash from there.
+ */
+function dashWouldSpike(state: SimState, p: PlayerState, spec: SpecOf<'blazingDash'>): boolean {
   const ball = { ...state.ball };
-  for (let i = 0; i < spec.windupFrames; i++) {
+  const fly = (): void => {
     ball.vy += BALL_GRAVITY;
     ball.x += ball.vx;
     ball.y += ball.vy;
+    if (ball.x < BALL_RADIUS || ball.x > WORLD_WIDTH - BALL_RADIUS) ball.vx = -ball.vx;
+  };
+  for (let i = 0; !onSide(state, p.side, ball.x); i++) {
+    if (i >= DASH_LOOKAHEAD_FRAMES || ball.y + BALL_RADIUS >= floorYAt(state, ball.x)) return false;
+    fly();
   }
-  const plan = planDash({ ...state, ball }, p, spec.dashSpeed);
-  const meetX = p.x + plan.vx * plan.frames;
-  return Math.abs(meetX - state.net.x) < DASH_MAX_DISTANCE_FROM_NET;
+  for (let i = 0; i < spec.windupFrames; i++) fly();
+  return planDash({ ...state, ball }, p, spec).target === 'spike';
+}
+
+/** A random spike aim that clears the net and lands in from where the ball is now, if any. */
+function pickSpikeAim(state: SimState, p: PlayerState, brain: CpuBrain): SpikeAim | undefined {
+  const dir = towardNetOf(p);
+  const candidates: SpikeAim[] = [
+    { x: dir, down: false, up: false },
+    { x: 0, down: false, up: false },
+    { x: dir, down: true, up: false },
+    { x: 0, down: true, up: false },
+    { x: 0, down: false, up: true },
+  ];
+  const aims = candidates.filter((aim) => spikeLandsIn(state, p, aim));
+  return aims.length > 0 ? aims[nextInt(brain, aims.length)] : undefined;
 }
 
 function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
@@ -220,14 +238,13 @@ function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
       );
     }
     case 'blazingDash':
-      // Dash up to a high ball on its way down, to spike it out of the air.
+      // Arm it when the ball will come over high enough to spike near the net, even while it is
+      // still on the opponent's side: the dash goes off when it crosses.
       return (
         brain.goesForSpike &&
-        ballOnMySide &&
-        ball.vy > 0 &&
-        floorYOf(state, p.side) - ball.y > DASH_MIN_BALL_HEIGHT &&
-        dashMeetsNearNet(state, p, skill) &&
-        nextChance(brain, SKILL_CHANCE_PER_FRAME.blazingDash)
+        (ballOnMySide || ball.vx * towardNetOf(p) < 0) &&
+        nextChance(brain, SKILL_CHANCE_PER_FRAME.blazingDash) &&
+        dashWouldSpike(state, p, skill)
       );
     case 'decoySplit':
       // Arm the trick while the ball rises off its own touch: the wind-up won't cost the return.
@@ -320,29 +337,22 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
     ) {
       up = true;
     }
-    // In a Horse's dash combo a spike can be armed from the ground too. The dash closes in
-    // fast, so it waits until the touch is a frame away and aims from where the ball is.
-    const isDashing = ownerMotionOf(state, side) !== null;
-    const reach = isDashing ? BALL_RADIUS + DASH_SPIKE_REACH : SPIKE_REACH;
-    const near = len(ball.x - p.x, ball.y - (p.y - radius)) < radius + reach;
+    const near = len(ball.x - p.x, ball.y - (p.y - radius)) < radius + SPIKE_REACH;
     const canSpike = p.isAirborne || canSpikeFromGroundOf(state, side);
-    if (canSpike && p.spikeFrames === 0 && ballOnMySide && near) {
+    // A Horse's dash spikes whatever it touches by itself; it only needs an aim, held through
+    // the dash and kept while it still lands in.
+    const isDashing = ownerMotionOf(state, side) !== null;
+    if (isDashing && !(brain.spikeAim && spikeLandsIn(state, p, brain.spikeAim))) {
+      brain.spikeAim = pickSpikeAim(state, p, brain) ?? null;
+    } else if (canSpike && p.spikeFrames === 0 && ballOnMySide && near) {
       // Only spike if some aim actually clears the net and lands in.
-      const candidates: SpikeAim[] = [
-        { x: dir, down: false, up: false },
-        { x: 0, down: false, up: false },
-        { x: dir, down: true, up: false },
-        { x: 0, down: true, up: false },
-        { x: 0, down: false, up: true },
-      ];
-      const aims = candidates.filter((aim) => spikeLandsIn(state, p, aim));
-      const chosen = aims.length > 0 ? aims[nextInt(brain, aims.length)] : undefined;
+      const chosen = pickSpikeAim(state, p, brain);
       if (chosen) {
         hitPressed = true;
         brain.spikeAim = chosen;
       }
     }
-    if (canSpike && p.spikeFrames > 0 && brain.spikeAim) {
+    if ((isDashing || (canSpike && p.spikeFrames > 0)) && brain.spikeAim) {
       moveX = brain.spikeAim.x;
       down = brain.spikeAim.down;
       up = brain.spikeAim.up;
