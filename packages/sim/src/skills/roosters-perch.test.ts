@@ -236,6 +236,23 @@ describe('Rooster’s Perch (Rooster)', () => {
     expect(result.state.ball.vx).toBeCloseTo(aimed.vx);
   });
 
+  it('spikes while standing on the post, aimed with the held direction', () => {
+    const armed = run(
+      perchedMatch(),
+      1,
+      rooster(() => inputOf(Button.Hit, Button.Left)),
+    ).state;
+    const p = armed.players[0];
+    expect(p.isAirborne).toBe(false);
+    expect(p.y).toBe(NET_TOP_Y);
+    expect(p.spikeFrames).toBeGreaterThan(0);
+    armed.ball = { x: p.x + 20, y: hitboxCentreY(p) - 20, vx: 0, vy: 0, isPowered: false };
+    const result = step(armed, [inputOf(Button.Hit, Button.Left), NO_INPUT]);
+    expect(result.events).toContainEqual(expect.objectContaining({ type: 'spike', side: 0 }));
+    const aimed = spikeVelocity(p, { x: -1, up: false, down: false });
+    expect(result.state.ball.vx).toBeCloseTo(aimed.vx);
+  });
+
   it('stays 6 s on the post, then hops down to its side and starts the cooldown', () => {
     const perched = perchedMatch();
     const { states: onPost } = run(perched, PERCH_FRAMES - 1, idle);

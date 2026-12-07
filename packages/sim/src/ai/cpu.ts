@@ -389,7 +389,8 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
       up = true;
     }
     const near = len(ball.x - p.x, ball.y - (p.y - radius)) < radius + SPIKE_REACH;
-    const canSpike = p.isAirborne || canSpikeFromGroundOf(state, side);
+    // A perched Rooster spikes standing on the post too.
+    const canSpike = p.isAirborne || perched || canSpikeFromGroundOf(state, side);
     // A Horse's dash spikes whatever it touches by itself; it only needs an aim, held through
     // the dash and kept while it still lands in.
     const isDashing = ownerMotionOf(state, side) !== null;

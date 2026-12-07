@@ -153,7 +153,10 @@ export function updatePercher(state: SimState, side: Side, act: Intent, emit: Em
   }
 }
 
-/** On the post: x follows the net, the jump is the normal one and lands back on the net top. */
+/**
+ * On the post: x follows the net, the jump is the normal one and lands back on the net top,
+ * and hit arms a spike whether it stands or jumps.
+ */
 function stepOnPost(state: SimState, p: PlayerState, act: Intent, emit: Emit): void {
   const top = netTopYOf(state);
   p.x = state.net.x;
@@ -164,9 +167,9 @@ function stepOnPost(state: SimState, p: PlayerState, act: Intent, emit: Emit): v
       p.isAirborne = true;
       emit({ type: 'jump', side: p.side });
     }
-  } else if (act.hitPressed && p.spikeFrames === 0) {
-    p.spikeFrames = SPIKE_WINDOW_FRAMES;
   }
+  // Hit arms a spike on the post, standing or in the air.
+  if (act.hitPressed && p.spikeFrames === 0) p.spikeFrames = SPIKE_WINDOW_FRAMES;
   if (p.isAirborne) {
     p.vy += PLAYER_GRAVITY;
     p.y += p.vy;
