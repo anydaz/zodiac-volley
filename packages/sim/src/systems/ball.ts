@@ -1,22 +1,23 @@
 import { physicsOf } from '../characters/stats.ts';
-import {
-  BALL_GRAVITY,
-  BALL_RADIUS,
-  GROUND_Y,
-  HIT_COOLDOWN_FRAMES,
-  POINT_FRAMES,
-} from '../constants.ts';
+import { BALL_GRAVITY, BALL_RADIUS, HIT_COOLDOWN_FRAMES, POINT_FRAMES } from '../constants.ts';
 import type { Emit } from '../events.ts';
 import { clamp, len } from '../math.ts';
 import { nextRange } from '../rng.ts';
 import { flyDecoys, resolveDecoys, splitArmedDecoys } from '../skills/decoy-split.ts';
 import type { SpikeBoost } from '../skills/skill-module.ts';
 import type { PerSide, PlayerState, SimState } from '../types.ts';
-import { bounceOffWalls, canTouch, flyLiveBall, hasLanded, hitboxCentreY } from './ball-physics.ts';
+import {
+  bounceOffFloor,
+  bounceOffWalls,
+  canTouch,
+  flyLiveBall,
+  hasLanded,
+  hitboxCentreY,
+} from './ball-physics.ts';
+import { sideAt } from './court.ts';
 import { spikeBoostOf } from './effects.ts';
 import type { Intent } from './intent.ts';
 
-const GROUND_BOUNCE = 0.45;
 const GROUND_FRICTION_LIVE = 0.6;
 const GROUND_FRICTION_DEAD = 0.7;
 
@@ -112,14 +113,12 @@ export function updateLiveBall(state: SimState, intents: PerSide<Intent>, emit: 
     isTouched = true;
   }
 
-  const lands = hasLanded(ball);
+  const lands = hasLanded(state, ball);
   resolveDecoys(state, isTouched || lands, emit);
   if (lands) {
-    ball.y = GROUND_Y - BALL_RADIUS;
-    ball.vy = -Math.abs(ball.vy) * GROUND_BOUNCE;
-    ball.vx *= GROUND_FRICTION_LIVE;
+    bounceOffFloor(state, ball, GROUND_FRICTION_LIVE);
     ball.isPowered = false;
-    const scorer = ball.x < state.net.x ? 1 : 0;
+    const scorer = sideAt(state, ball.x) === 0 ? 1 : 0;
     state.score[scorer] += 1;
     state.servingSide = scorer;
     state.phase = { kind: 'point', framesLeft: POINT_FRAMES, scorer };
@@ -134,9 +133,5 @@ export function updateDeadBall(state: SimState): void {
   ball.x += ball.vx;
   ball.y += ball.vy;
   bounceOffWalls(ball, 1);
-  if (hasLanded(ball)) {
-    ball.y = GROUND_Y - BALL_RADIUS;
-    ball.vy = -Math.abs(ball.vy) * GROUND_BOUNCE;
-    ball.vx *= GROUND_FRICTION_DEAD;
-  }
+  if (hasLanded(state, ball)) bounceOffFloor(state, ball, GROUND_FRICTION_DEAD);
 }

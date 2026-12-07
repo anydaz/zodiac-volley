@@ -35,7 +35,15 @@ export type MsgName = (typeof Msg)[keyof typeof Msg];
  * Character ids the protocol accepts. Kept here because `protocol` may depend on nothing but zod;
  * a server test checks it matches `@zodiac/sim`'s `CHARACTER_IDS`.
  */
-export const PROTOCOL_CHARACTER_IDS = ['ox', 'snake', 'rabbit', 'dragon', 'horse', 'rat'] as const;
+export const PROTOCOL_CHARACTER_IDS = [
+  'ox',
+  'snake',
+  'rabbit',
+  'dragon',
+  'horse',
+  'rat',
+  'goat',
+] as const;
 
 const uint32 = z.int().min(0).max(0xffff_ffff);
 const frame = uint32;

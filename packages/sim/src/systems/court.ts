@@ -1,6 +1,13 @@
 import { physicsOf } from '../characters/stats.ts';
-import { NET_HALF_WIDTH, PLAYER_EDGE_MARGIN, WORLD_WIDTH } from '../constants.ts';
-import type { PlayerState, SimState } from '../types.ts';
+import {
+  GROUND_Y,
+  NET_HALF_WIDTH,
+  NET_TOP_Y,
+  PLAYER_EDGE_MARGIN,
+  WORLD_WIDTH,
+} from '../constants.ts';
+import type { PlayerState, Side, SimState } from '../types.ts';
+import { floorRiseOf } from './effects.ts';
 
 /** Where a player's feet may be on x: inside their own court, clear of the wall and net. */
 export function feetRangeX(state: SimState, p: PlayerState): { min: number; max: number } {
@@ -10,3 +17,17 @@ export function feetRangeX(state: SimState, p: PlayerState): { min: number; max:
     ? { min: margin, max: netX - NET_HALF_WIDTH - margin }
     : { min: netX + NET_HALF_WIDTH + margin, max: WORLD_WIDTH - margin };
 }
+
+/** The side of the net `x` is on. */
+export const sideAt = (state: SimState, x: number): Side => (x < state.net.x ? 0 : 1);
+
+/** y of `side`'s floor: `GROUND_Y` unless a Goat's Mountain raises it. */
+export const floorYOf = (state: SimState, side: Side): number =>
+  GROUND_Y - floorRiseOf(state, side);
+
+/** y of the floor under `x`. */
+export const floorYAt = (state: SimState, x: number): number => floorYOf(state, sideAt(state, x));
+
+/** y of the net top: it rises with the higher floor, so the net stays as tall on that side. */
+export const netTopYOf = (state: SimState): number =>
+  NET_TOP_Y - Math.max(floorRiseOf(state, 0), floorRiseOf(state, 1));

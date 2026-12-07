@@ -3,10 +3,8 @@ import { physicsOf } from '../characters/stats.ts';
 import {
   BALL_GRAVITY,
   BALL_RADIUS,
-  GROUND_Y,
   HIT_COOLDOWN_FRAMES,
   NET_HALF_WIDTH,
-  NET_TOP_Y,
   PLAYER_EDGE_MARGIN,
   PLAYER_GRAVITY,
   SERVE_FRAMES,
@@ -26,6 +24,7 @@ import { planDash } from '../skills/blazing-dash.ts';
 import { decoyBallsOf } from '../skills/decoy-split.ts';
 import type { SpecOf } from '../skills/skill-spec.ts';
 import { spikeVelocity, towardNetOf } from '../systems/ball.ts';
+import { floorYAt, floorYOf, netTopYOf } from '../systems/court.ts';
 import type { PlayerState, RngState, Side, SimState } from '../types.ts';
 
 /** Which way to aim a spike: the held direction and up/down at the moment of the hit. */
@@ -65,6 +64,7 @@ const SKILL_CHANCE_PER_FRAME = {
   stormWind: 0.12,
   blazingDash: 0.08,
   decoySplit: 0.1,
+  mountain: 0.03,
 };
 /** The CPU can't tell a Rat's two balls apart either: the chance it chases the fake one. */
 const CHASES_DECOY_CHANCE = 0.5;
@@ -125,6 +125,7 @@ function jumpWouldMeet(state: SimState, p: PlayerState, jumpScale = 1): boolean 
   const { radius, jumpVelocity } = physicsOf(p.character);
   const bvx = state.ball.vx;
   let { x: bx, y: by, vy: bvy } = state.ball;
+  const floorY = floorYOf(state, p.side);
   let py = p.y;
   let pvy = jumpVelocity * jumpScale;
   for (let k = 0; k < 30; k++) {
@@ -133,7 +134,7 @@ function jumpWouldMeet(state: SimState, p: PlayerState, jumpScale = 1): boolean 
     by += bvy;
     pvy += PLAYER_GRAVITY;
     py += pvy;
-    if (py > GROUND_Y) return false;
+    if (py > floorY) return false;
     if (k > 6 && len(bx - p.x, by - (py - radius)) < radius + 18) return true;
   }
   return false;
@@ -144,6 +145,7 @@ function spikeLandsIn(state: SimState, p: PlayerState, aim: SpikeAim): boolean {
   const v = spikeVelocity(p, aim, spikeBoostOf(state, p.side));
   const windAccel = ballAccelXOf(state) ?? 0;
   const netX = state.net.x;
+  const netTopY = netTopYOf(state);
   let { x, y } = state.ball;
   let { vx, vy } = v;
   for (let i = 0; i < 300; i++) {
@@ -160,8 +162,8 @@ function spikeLandsIn(state: SimState, p: PlayerState, aim: SpikeAim): boolean {
       x = WORLD_WIDTH - BALL_RADIUS;
       vx = -vx;
     }
-    if ((px - netX) * (x - netX) <= 0 && y + BALL_RADIUS > NET_TOP_Y - 4) return false;
-    if (y + BALL_RADIUS >= GROUND_Y) return !onSide(state, p.side, x);
+    if ((px - netX) * (x - netX) <= 0 && y + BALL_RADIUS > netTopY - 4) return false;
+    if (y + BALL_RADIUS >= floorYAt(state, x)) return !onSide(state, p.side, x);
   }
   return false;
 }
@@ -223,13 +225,21 @@ function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
         brain.goesForSpike &&
         ballOnMySide &&
         ball.vy > 0 &&
-        GROUND_Y - ball.y > DASH_MIN_BALL_HEIGHT &&
+        floorYOf(state, p.side) - ball.y > DASH_MIN_BALL_HEIGHT &&
         dashMeetsNearNet(state, p, skill) &&
         nextChance(brain, SKILL_CHANCE_PER_FRAME.blazingDash)
       );
     case 'decoySplit':
       // Arm the trick while the ball rises off its own touch: the wind-up won't cost the return.
       return ballOnMySide && ball.vy < 0 && nextChance(brain, SKILL_CHANCE_PER_FRAME.decoySplit);
+    case 'mountain':
+      // Raise the ground while the ball is away: the opponent's attack then has a higher net
+      // to clear, and the Goat stands higher for the return.
+      return (
+        !ballOnMySide &&
+        !state.effects.some((e) => e.kind === 'mountain' && e.owner === p.side) &&
+        nextChance(brain, SKILL_CHANCE_PER_FRAME.mountain)
+      );
   }
 }
 
@@ -279,7 +289,7 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
   // Stand where the bump will send the ball away from the opponent.
   let targetX = (courtMin + courtMax) / 2 + dir * -20;
   if (phase.kind === 'play' || phase.kind === 'serve') {
-    const landingX = predictLandingX(state, GROUND_Y - 2 * radius - 10);
+    const landingX = predictLandingX(state, floorYOf(state, side) - 2 * radius - 10);
     if (onSide(state, side, landingX)) {
       const oppMin = side === 1 ? 0 : netX;
       const oppMax = side === 1 ? netX : WORLD_WIDTH;

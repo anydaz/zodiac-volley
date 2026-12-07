@@ -40,6 +40,8 @@ export function soundsForEvent(event: SimEvent): readonly SoundId[] {
           return ['dash'];
         case 'decoySplit':
           return ['trick'];
+        case 'mountain':
+          return ['quake'];
         default:
           return assertNever(event.skill);
       }

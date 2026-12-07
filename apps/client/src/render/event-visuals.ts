@@ -1,11 +1,21 @@
-import { hitboxRadius, type Side, type SimEvent, type SimState } from '@zodiac/sim';
+import { constants, hitboxRadius, type Side, type SimEvent, type SimState } from '@zodiac/sim';
 
 import { assertNever } from '../lib/assert-never';
 import type { MatchText } from './match-text';
 import type { Vfx } from './vfx';
 
 // Screen shake per event, in px (prototype). Bigger = more violent.
-const SHAKE_PX = { spike: 10, heavySpike: 14, stomp: 14, petrify: 6, dash: 5, point: 6 } as const;
+const SHAKE_PX = {
+  spike: 10,
+  heavySpike: 14,
+  stomp: 14,
+  quake: 12,
+  petrify: 6,
+  dash: 5,
+  point: 6,
+} as const;
+/** Mountain: dust bursts spread across the Goat's side as the ground heaves up. */
+const QUAKE_DUST_COUNT = 4;
 const SHOUT_COLOR = '#ffe14d';
 const PETRIFIED_COLOR = '#d0d0d0';
 
@@ -54,6 +64,15 @@ export function showEventVisuals(
         const p = state.players[event.side];
         if (!p.isAirborne) vfx.dust(p.x);
         vfx.shake(SHAKE_PX.dash);
+      } else if (event.skill === 'mountain') {
+        // The whole side heaves up: dust all along it.
+        const { NET_CENTER_X, WORLD_WIDTH, GROUND_Y } = constants;
+        const from = event.side === 0 ? 0 : NET_CENTER_X;
+        const width = WORLD_WIDTH - NET_CENTER_X;
+        for (let i = 0; i < QUAKE_DUST_COUNT; i++) {
+          vfx.dust(from + (width * (i + 0.5)) / QUAKE_DUST_COUNT, GROUND_Y);
+        }
+        vfx.shake(SHAKE_PX.quake);
       }
       break;
     case 'decoySplit':

@@ -1,12 +1,7 @@
-import {
-  BALL_RADIUS,
-  NET_CENTER_X,
-  NET_HALF_WIDTH,
-  NET_RETURN_SPEED,
-  NET_TOP_Y,
-} from '../constants.ts';
+import { BALL_RADIUS, NET_CENTER_X, NET_HALF_WIDTH, NET_RETURN_SPEED } from '../constants.ts';
 import { moveToward, sign } from '../math.ts';
 import type { SimState } from '../types.ts';
+import { netTopYOf } from './court.ts';
 import { countDownEffects, netPullOf } from './effects.ts';
 
 /** Slides the net toward where skills hold it (or back to the centre), dragging the ball along. */
@@ -19,6 +14,6 @@ export function updateNet(state: SimState): void {
   const ball = state.ball;
   const touching =
     Math.abs(ball.x - state.net.x) < BALL_RADIUS + NET_HALF_WIDTH &&
-    ball.y + BALL_RADIUS > NET_TOP_Y;
+    ball.y + BALL_RADIUS > netTopYOf(state);
   if (moved !== 0 && touching) ball.x = state.net.x + moved * (BALL_RADIUS + NET_HALF_WIDTH + 1);
 }

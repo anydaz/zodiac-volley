@@ -1,7 +1,7 @@
 import type { SkillSpec } from '../skills/skill-spec.ts';
 
 /** Every playable animal, in roster order. Add an animal here first. */
-export const CHARACTER_IDS = ['ox', 'snake', 'rabbit', 'dragon', 'horse', 'rat'] as const;
+export const CHARACTER_IDS = ['ox', 'snake', 'rabbit', 'dragon', 'horse', 'rat', 'goat'] as const;
 
 export type CharacterId = (typeof CHARACTER_IDS)[number];
 
@@ -92,6 +92,21 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
       // Higher = easier to tell where each will land, but further apart to cover.
       spreadVxScale: 0.35,
       spreadVy: 2.5,
+    },
+  },
+  goat: {
+    id: 'goat',
+    stats: { speed: 2, power: 3, size: 4 },
+    skill: {
+      id: 'mountain',
+      cooldownSec: 20,
+      // The stomp (the art's skill animation) before the ground rises.
+      windupFrames: 18,
+      durationSec: 5,
+      // ~0.3 s up and ~0.3 s down. Lower = a snappier, harsher lift.
+      rampFrames: 18,
+      // 30% of the 150 px net = 45 px. Higher = the opponent must hit higher to get the ball over.
+      netHeightShare: 0.3,
     },
   },
 };

@@ -144,7 +144,6 @@
       "id": "goat",
       "name": "Goat",
       "size": 4,
-      "artOnly": true,
       "palette": {
         "body": ["#fbf4e0", "#eee0bf", "#b2a48e"],
         "belly": ["#fffbf2", "#f9f2e2", "#bcb2a6"],

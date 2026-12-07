@@ -1,10 +1,10 @@
-import { constants } from '@zodiac/sim';
+import { constants, type PerSide } from '@zodiac/sim';
 import { Container, Graphics, Sprite, TilingSprite } from 'pixi.js';
 
 import { SPRITE_SCALE } from '../assets/animations';
 import type { CourtArt } from '../assets/court-art';
 
-const { GROUND_Y, NET_CENTER_X, WORLD_WIDTH } = constants;
+const { GROUND_Y, NET_CENTER_X, WORLD_HEIGHT, WORLD_WIDTH } = constants;
 
 const CLOUD_COUNT = 6;
 /** Foam rows over the sea: world y of each line's middle, and art px per tick it scrolls. */
@@ -21,14 +21,34 @@ const FURROW_ROWS = [226, 232, 238, 244] as const;
 const FURROW_SHADE = '#c79f58';
 const FURROW_LIP = '#f8e2a4';
 
+/** A Goat's Mountain: a flat sandstone plateau. Top to bottom: sunlit lip, sand, rock face. */
+const MOUNTAIN_LIP = '#f8e2a4';
+const MOUNTAIN_SAND = '#e3bd72';
+const MOUNTAIN_SAND_ART_PX = 3;
+const MOUNTAIN_ROCK = '#b08c5a';
+const MOUNTAIN_ROCK_SHADE = '#8c6a40';
+/** Rock strata every this many art px down the face. */
+const MOUNTAIN_STRATA_ART_PX = 6;
+/** The net pole below a raised net, as in the net art: outline, then red and white stripes. */
+const POLE_OUTLINE = '#7a4a20';
+const POLE_STRIPES = ['#e8463c', '#ffffff'] as const;
+const POLE_STRIPE_ART_PX = 4;
+/** Art px from the net sprite's left edge to the pole's outline columns (court.lua). */
+const POLE_LEFT_ART_PX = 2;
+const POLE_WIDTH_ART_PX = 5;
+const NET_ART_WIDTH_PX = 9;
+
 type Cloud = { view: Sprite; speed: number; x: number };
 
 export type CourtView = {
   readonly root: Container;
   /** Visual time: clouds drift, waves roll (also on menus and while paused). */
   tick: (tick: number) => void;
-  /** Net position and the furrows the Ox's Plow leaves behind. */
-  drawNet: (netX: number) => void;
+  /**
+   * Net position, the furrows the Ox's Plow leaves behind, and a Goat's Mountain: how far each
+   * side's floor is raised (px). The net rises with the higher floor.
+   */
+  drawNet: (netX: number, floorRise?: PerSide<number>) => void;
   destroy: () => void;
 };
 
@@ -71,14 +91,59 @@ export function createCourtView(art: CourtArt): CourtView {
   });
 
   const furrows = new Graphics();
+  const mountains = new Graphics();
+  const poleBase = new Graphics();
   const net = new Sprite(art.net);
   net.anchor.set(0.5, 1);
   net.scale.set(SPRITE_SCALE);
   net.position.set(NET_CENTER_X, GROUND_Y);
 
-  root.addChild(backdrop, ...clouds.map((c) => c.view), ...waves, furrows, net);
+  root.addChild(
+    backdrop,
+    ...clouds.map((c) => c.view),
+    ...waves,
+    furrows,
+    mountains,
+    poleBase,
+    net,
+  );
 
   let furrowNetX = NET_CENTER_X;
+  let mountainKey = '';
+
+  const drawMountains = (netX: number, rises: PerSide<number>): void => {
+    mountains.clear();
+    poleBase.clear();
+    rises.forEach((rise, side) => {
+      const top = snap(GROUND_Y - rise);
+      if (top >= GROUND_Y) return;
+      const from = side === 0 ? 0 : snap(netX);
+      const width = side === 0 ? snap(netX) : WORLD_WIDTH - from;
+      const sandTop = top + SPRITE_SCALE;
+      const rockTop = sandTop + MOUNTAIN_SAND_ART_PX * SPRITE_SCALE;
+      mountains.rect(from, top, width, SPRITE_SCALE).fill(MOUNTAIN_LIP);
+      mountains.rect(from, sandTop, width, rockTop - sandTop).fill(MOUNTAIN_SAND);
+      mountains.rect(from, rockTop, width, WORLD_HEIGHT - rockTop).fill(MOUNTAIN_ROCK);
+      const strata = MOUNTAIN_STRATA_ART_PX * SPRITE_SCALE;
+      for (let y = rockTop + strata; y < WORLD_HEIGHT; y += strata) {
+        mountains.rect(from, y, width, SPRITE_SCALE);
+      }
+      mountains.fill(MOUNTAIN_ROCK_SHADE);
+    });
+    // The net sprite is lifted with the higher floor: extend its pole down to the low sand.
+    const lift = snap(Math.max(rises[0], rises[1]));
+    if (lift <= 0) return;
+    const left = snap(netX) - (NET_ART_WIDTH_PX / 2 - POLE_LEFT_ART_PX) * SPRITE_SCALE;
+    const width = POLE_WIDTH_ART_PX * SPRITE_SCALE;
+    const stripe = POLE_STRIPE_ART_PX * SPRITE_SCALE;
+    for (let y = GROUND_Y - lift, i = 0; y < GROUND_Y; y += stripe, i++) {
+      poleBase.rect(left, y, width, Math.min(stripe, GROUND_Y - y)).fill(POLE_STRIPES[i % 2]);
+    }
+    poleBase.rect(left, GROUND_Y - lift, SPRITE_SCALE, lift).fill(POLE_OUTLINE);
+    poleBase
+      .rect(left + width - SPRITE_SCALE, GROUND_Y - lift, SPRITE_SCALE, lift)
+      .fill(POLE_OUTLINE);
+  };
 
   return {
     root,
@@ -96,8 +161,14 @@ export function createCourtView(art: CourtArt): CourtView {
         if (row) strip.tilePosition.x = Math.round(i * 11 + tick * row.speed);
       });
     },
-    drawNet: (netX) => {
+    drawNet: (netX, floorRise = [0, 0]) => {
       net.x = snap(netX);
+      net.y = GROUND_Y - snap(Math.max(floorRise[0], floorRise[1]));
+      const key = `${netX}:${floorRise[0]}:${floorRise[1]}`;
+      if (key !== mountainKey) {
+        mountainKey = key;
+        drawMountains(netX, floorRise);
+      }
       if (netX === furrowNetX) return;
       furrowNetX = netX;
       furrows.clear();

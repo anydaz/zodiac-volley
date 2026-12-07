@@ -1,10 +1,10 @@
 import { physicsOf } from '../characters/stats.ts';
-import { DIVE_FRAMES, GROUND_Y, PLAYER_GRAVITY, SPIKE_WINDOW_FRAMES } from '../constants.ts';
+import { DIVE_FRAMES, PLAYER_GRAVITY, SPIKE_WINDOW_FRAMES } from '../constants.ts';
 import type { Emit } from '../events.ts';
 import { clamp } from '../math.ts';
 import { fireSkill, tryActivateSkill } from '../skills/activation.ts';
 import type { Side, SimState } from '../types.ts';
-import { feetRangeX } from './court.ts';
+import { feetRangeX, floorYOf } from './court.ts';
 import { canSpikeFromGroundOf, jumpScaleOf, ownerMotionOf } from './effects.ts';
 import { NO_INTENT, type Intent } from './intent.ts';
 
@@ -36,14 +36,17 @@ export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: 
   // A statue doesn't dash; the dash's frames still run out.
   const motion = p.stoneFrames > 0 ? null : ownerMotionOf(state, side);
   const canSpikeFromGround = canSpikeFromGroundOf(state, side);
+  const floorY = floorYOf(state, side);
+  // The floor may rise or sink under a Goat's Mountain: standing players ride it.
+  if (!p.isAirborne) p.y = floorY;
 
   if (motion !== null) {
     p.dive = null;
     p.x += motion.vx;
-    p.y = Math.min(p.y + motion.vy, GROUND_Y);
+    p.y = Math.min(p.y + motion.vy, floorY);
     // Falls from rest when the dash ends in the air.
     p.vy = 0;
-    p.isAirborne = p.y < GROUND_Y;
+    p.isAirborne = p.y < floorY;
     if (act.hitPressed && p.spikeFrames === 0) p.spikeFrames = SPIKE_WINDOW_FRAMES;
   } else if (p.dive !== null) {
     p.dive.framesLeft -= 1;
@@ -73,8 +76,9 @@ export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: 
   if (p.isAirborne && motion === null) {
     p.vy += PLAYER_GRAVITY;
     p.y += p.vy;
-    if (p.y >= GROUND_Y) {
-      p.y = GROUND_Y;
+    // A rising floor that passes the feet of a player in the air lands them on it.
+    if (p.y >= floorY) {
+      p.y = floorY;
       p.vy = 0;
       p.isAirborne = false;
       // Landing ends a spike, unless a dash combo keeps it armed.

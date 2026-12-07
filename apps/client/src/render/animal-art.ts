@@ -166,6 +166,28 @@ const FEATURES: Readonly<Record<CharacterId, Features>> = {
     eyes: 'round',
     cheeks: true,
   },
+  goat: {
+    tail: (g, c) => blob(g, -20, -36, 6, 4, c.body, c.dark, 2, -0.6),
+    back: (g, c) => outlinedCurve(g, [-2, -86], [-26, -104], [-18, -70], c.accent, c.dark, 6),
+    front: (g, c) => {
+      // Curved horns and a beard.
+      outlinedCurve(g, [14, -88], [-8, -110], [0, -76], c.accent, c.dark, 6);
+      blob(g, 26, -56, 11, 8, c.belly, c.dark);
+      blob(g, 30, -57, 1.6, 2, c.dark);
+      triangle(
+        g,
+        [
+          [20, -50],
+          [30, -50],
+          [24, -34],
+        ],
+        c.belly,
+        c.dark,
+      );
+    },
+    eyes: 'round',
+    cheeks: false,
+  },
 };
 
 /** What changes an animal's drawing (as opposed to its transform). */

@@ -41,6 +41,11 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
     skillDescription:
       'Ball on your side: as it next crosses the net it splits in two. Only one is real.',
   },
+  goat: {
+    name: 'Goat',
+    skillName: 'Mountain',
+    skillDescription: 'Stomp! Your whole side and the net rise up for 5s. Hit over that!',
+  },
 };
 
 /** Who's who in a match: "You" and "CPU", or "Player 1" and "Player 2". */

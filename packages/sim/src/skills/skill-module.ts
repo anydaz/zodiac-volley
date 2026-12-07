@@ -46,6 +46,8 @@ export type EffectModule<K extends EffectKind> = {
   spikeBoost?(effect: EffectOf<K>, ballY: number): SpikeBoost;
   /** Moves the owner this frame instead of their own legs and gravity; `null` = not now. */
   ownerMotion?(effect: EffectOf<K>): OwnerMotion | null;
+  /** Raises the owner's floor (and the net top with it) by this many px. */
+  ownerFloorRise?(effect: EffectOf<K>): number;
   /** While it lasts, hit arms the owner's spike from the ground too (a combo). */
   readonly letsOwnerSpikeFromGround?: boolean;
 };
