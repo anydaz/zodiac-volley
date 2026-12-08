@@ -27,6 +27,7 @@ import {
   TOWER_RISE_FRAMES,
   TOWER_SPEED_SCALE,
   topCloneOf,
+  hairCloneTowerOf,
 } from '../skills/hair-clone.ts';
 import { isPerched } from '../skills/roosters-perch.ts';
 import { isClawArmed } from '../skills/tiger-claw.ts';
@@ -138,9 +139,16 @@ function predictLanding(state: SimState, levelY: number): { x: number; frames: n
   return { x, frames };
 }
 
-/** Where `p` lands from a jump: their floor, or the net top for a perched Rooster. */
-const standYOf = (state: SimState, p: PlayerState): number =>
-  isPerched(state, p.side) ? netTopYOf(state) : floorYOf(state, p.side);
+/**
+ * Where `p` lands from a jump: their floor, the net top for a perched Rooster, or its storey for
+ * a Monkey tower's top clone (it rides the Monkey's jump).
+ */
+function standYOf(state: SimState, p: PlayerState): number {
+  if (isPerched(state, p.side)) return netTopYOf(state);
+  const floorY = floorYOf(state, p.side);
+  const base = state.players[p.side];
+  return p === base ? floorY : p.y + floorY - base.y;
+}
 
 /**
  * Would a jump now (optionally scaled, like under Moon Leap) meet the ball near the top of the
@@ -453,6 +461,17 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
       (jumpScale > 1 || ball.vy > -2) &&
       jumpWouldMeet(state, p, jumpScale)
     ) {
+      up = true;
+    } else if (
+      top &&
+      !p.isAirborne &&
+      hairCloneTowerOf(state, side)?.riseFramesLeft === 0 &&
+      onSide(state, side, ball.x) &&
+      ball.y < p.y - 2 * radius &&
+      Math.abs(p.x - netX) < SPIKE_MAX_DISTANCE_FROM_NET &&
+      jumpWouldMeet(state, p, jumpScale)
+    ) {
+      // The whole tower jumps for a ball passing above the standing top clone.
       up = true;
     }
     const near = len(ball.x - p.x, ball.y - (p.y - radius)) < radius + SPIKE_REACH;

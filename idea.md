@@ -188,7 +188,7 @@ over.
 
 ### 🐒 Monkey — Hair Clone (Self)
 
-Two clones pop up and stand on the Monkey's head, one on the other, for 3s: a monkey tower whose
+Two clones pop up and stand on the Monkey's head, one on the other, for 6s: a monkey tower whose
 top reaches the net, so the Monkey can spike without jumping.
 
 - Cast it any time in a rally: on the ground or in the air, with the ball on either side, so its
@@ -201,16 +201,17 @@ top reaches the net, so the Monkey can spike without jumping.
   Monkey's half (net and wall) and stands on whatever floor is there (an Ox's Plow, a Goat's
   Mountain). No dive while stacked.
 - Hit makes the top clone spike any ball within its reach, on the Monkey's side or above the net,
-  aimed with the held direction, with the Monkey's power: no jump needed. Jump makes the top clone
-  jump off the tower with the Monkey's jump and land back on top (it can spike in the air as
-  usual); the rest of the tower stays put.
+  aimed with the held direction, with the Monkey's power: no jump needed. Jump makes the Monkey
+  jump as usual with both clones riding on its head, so the whole tower goes up and lands
+  together; hit in the air spikes with the top clone from much higher. In the air the tower keeps
+  its slower walk and stays in the Monkey's half; no dive. The top clone never jumps on its own.
 - The Monkey and the middle clone bump balls that reach them. Every touch is the Monkey's; if
   several bodies could touch the ball on the same frame, the highest one takes it, and a touch by
   any of them makes all of them wait before the next one.
-- It lasts 3s (180 frames) of live play from the cast, then both clones vanish in a puff and the
-  Monkey plays on from the floor. It also ends at once when the rally ends. The 25s cooldown waits
+- It lasts 6s (360 frames) of live play from the cast, then both clones vanish in a puff and the
+  Monkey plays on (if it was mid-jump, it just falls as usual). It also ends at once when the rally ends. The 25s cooldown waits
   while the tower is up and starts when it ends.
-- Stone Gaze on the Monkey freezes the whole tower (its 3s keep running). Storm Wind only pushes
+- Stone Gaze on the Monkey freezes the whole tower, in the air too (its 6s keep running). Storm Wind only pushes
   the ball, as always. Opponents can only reach the tower through the ball.
 - The clones are drawn as the Monkey, see-through with a pale halo. The Monkey and the middle
   clone brace, arms up holding the feet above; the top clone plays its normal frames.
