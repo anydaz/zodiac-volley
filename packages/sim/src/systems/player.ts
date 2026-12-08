@@ -65,6 +65,8 @@ function updateMonkeyDouble(state: SimState, side: Side, act: Intent, emit: Emit
   const body = double.body;
   if (body.hitCooldownFrames > 0) body.hitCooldownFrames -= 1;
   body.stoneFrames = state.players[side].stoneFrames;
+  // Not read by the sim for the double; the renderer's run animation looks at it.
+  body.prevInput = state.players[side].prevInput;
   const mirrored: Intent = body.stoneFrames > 0 ? NO_INTENT : { ...act, x: mirrorX(act.x) };
   moveBody(state, body, mirrored, 0, ignoreEvents);
 }

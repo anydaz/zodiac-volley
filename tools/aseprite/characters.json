@@ -209,6 +209,29 @@
         "win": 4,
         "lose": 3
       }
+    },
+    {
+      "id": "monkey",
+      "name": "Monkey",
+      "size": 3,
+      "palette": {
+        "body": ["#b07a52", "#8a5a3b", "#5e3b26"],
+        "belly": ["#f6dcb6", "#eac394", "#b8916a"],
+        "dark": ["#5a4234", "#3a2418", "#231a1c"],
+        "accent": ["#fbe6c6", "#f3d3a8", "#c4a07c"],
+        "cheek": ["#f7c3ad", "#f0a58c", "#a87070"]
+      },
+      "frames": {
+        "idle": 4,
+        "run": 6,
+        "jump": 3,
+        "spike": 4,
+        "dive-forward": 3,
+        "dive-back": 3,
+        "skill": 3,
+        "win": 4,
+        "lose": 3
+      }
     }
   ]
 }

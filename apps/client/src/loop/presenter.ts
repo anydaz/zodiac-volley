@@ -23,6 +23,7 @@ function subjectOf(event: SimEvent): string {
     case 'decoyPop':
     case 'clawSpike':
     case 'clawKnockback':
+    case 'doubleVanish':
       return String(event.side);
     case 'skillCast':
     case 'skillFire':
