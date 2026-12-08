@@ -95,6 +95,15 @@
       "loop": true,
       "optional": true,
       "note": "Rooster only: standing on the net post. Optional tags are drawn only for animals that list them in characters.json frames"
+    },
+    {
+      "name": "brace",
+      "frames": [2, 4],
+      "default": 2,
+      "durationMs": 250,
+      "loop": true,
+      "optional": true,
+      "note": "Monkey only: a lower body of the Hair Clone tower, arms up holding the feet of the one above"
     }
   ],
   "paletteSlots": ["body", "belly", "dark", "accent", "cheek", "extra"],

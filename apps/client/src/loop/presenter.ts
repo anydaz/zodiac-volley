@@ -23,8 +23,10 @@ function subjectOf(event: SimEvent): string {
     case 'decoyPop':
     case 'clawSpike':
     case 'clawKnockback':
-    case 'doubleVanish':
       return String(event.side);
+    case 'hairCloneVanish':
+      // Both clones vanish on the same frame: tell them apart by where they stood.
+      return `${event.side}:${event.y}`;
     case 'skillCast':
     case 'skillFire':
       return `${event.side}:${event.skill}`;

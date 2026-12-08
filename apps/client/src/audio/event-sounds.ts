@@ -59,7 +59,7 @@ export function soundsForEvent(event: SimEvent): readonly SoundId[] {
       return ['slash'];
     case 'clawKnockback':
       return ['thump'];
-    case 'doubleVanish':
+    case 'hairCloneVanish':
       return ['poof'];
     case 'rallyStart':
     case 'roundStart':

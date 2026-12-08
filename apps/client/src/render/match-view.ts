@@ -12,7 +12,7 @@ import {
 } from '@zodiac/sim';
 
 import { createBallView } from './ball-view';
-import { createDoubleView } from './double-view';
+import { createTowerView } from './tower-view';
 import { showEventVisuals } from './event-visuals';
 import { createHudView } from './hud-view';
 import type { MatchText } from './match-text';
@@ -44,10 +44,10 @@ export function createMatchView(
   const players = initial.players.map((p) =>
     createPlayerView(scene, layers.players, p, text, spriteFor),
   );
-  // A Monkey's double, drawn behind the players.
-  const doubles = initial.players
+  // A Monkey's Hair Clone tower, drawn behind the players.
+  const towers = initial.players
     .filter((p) => p.character === 'monkey')
-    .map((p) => createDoubleView(scene, layers.players, p.side, spriteFor));
+    .map((p) => createTowerView(scene, layers.players, p.side, spriteFor));
   const ball = createBallView(layers.ball, scene.ballFrames, scene.shadowFrames);
   // A Rat's fake ball, one per Rat (by owner), drawn exactly like the real one.
   const decoys = ([0, 1] as const).map(() =>
@@ -90,7 +90,7 @@ export function createMatchView(
     draw: (state) => {
       const riseOf = (side: Side): number => constants.GROUND_Y - floorYOf(state, side);
       scene.court.drawNet(state.net.x, [riseOf(0), riseOf(1)]);
-      for (const double of doubles) double.draw(state, scene.tick);
+      for (const tower of towers) tower.draw(state, scene.tick);
       for (const player of players) player.draw(state, scene.tick);
       ball.draw(state.ball, floorYAt(state, state.ball.x));
       decoys.forEach((view, owner) => {
@@ -103,7 +103,7 @@ export function createMatchView(
     },
     destroy: () => {
       for (const player of players) player.destroy();
-      for (const double of doubles) double.destroy();
+      for (const tower of towers) tower.destroy();
       ball.destroy();
       for (const view of decoys) view.destroy();
       vfx.destroy();

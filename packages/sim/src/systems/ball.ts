@@ -3,7 +3,7 @@ import { BALL_GRAVITY, BALL_RADIUS, HIT_COOLDOWN_FRAMES, POINT_FRAMES } from '..
 import type { Emit } from '../events.ts';
 import { clamp, len } from '../math.ts';
 import { nextRange } from '../rng.ts';
-import { monkeyDoubleOf } from '../skills/hair-clone.ts';
+import { touchBodiesOf } from '../skills/hair-clone.ts';
 import { flyDecoys, resolveDecoys, splitArmedDecoys } from '../skills/decoy-split.ts';
 import type { SpikeBoost } from '../skills/skill-module.ts';
 import { releaseClaw, strikeClawBall } from '../skills/tiger-claw.ts';
@@ -112,10 +112,9 @@ export function updateLiveBall(state: SimState, intents: PerSide<Intent>, emit: 
 
   let isTouched = false;
   for (const p of state.players) {
-    // A Monkey's double touches for the Monkey; on a tie the Monkey takes it. One touch makes
-    // both wait, so they never hit the same ball twice in a row.
-    const double = monkeyDoubleOf(state, p.side)?.body;
-    const bodies = double ? [p, double] : [p];
+    // A Monkey's tower touches for the Monkey; on a tie the highest body takes it. One touch
+    // makes them all wait, so they never hit the same ball twice in a row.
+    const bodies = touchBodiesOf(state, p);
     const toucher = bodies.find((body) => canTouch(state, body, ball));
     if (!toucher) continue;
     touchBall(state, toucher, intents[p.side], emit);

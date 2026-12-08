@@ -188,24 +188,33 @@ over.
 
 ### 🐒 Monkey — Hair Clone (Self)
 
-A copy mirrors the Monkey's moves for 3s, doubling court coverage.
+Two clones pop up and stand on the Monkey's head, one on the other, for 3s: a monkey tower whose
+top reaches the net, so the Monkey can spike without jumping.
 
 - Cast it any time in a rally: on the ground or in the air, with the ball on either side, so its
-  ring is never grey.
-- The double appears in a puff of smoke on the Monkey's side, mirrored around the centre of the
-  Monkey's half (Monkey near the net → double near the baseline), at the Monkey's height.
-- Each frame it copies the Monkey's input with left and right swapped: it runs the other way
-  across that centre line and jumps, dives, bumps and spikes at the same moments. Spike aim is
-  copied as held, not mirrored. It has the Monkey's stats and physics, stays in the Monkey's half
-  (net and wall), and stands on whatever floor is there (an Ox's Plow, a Goat's Mountain).
-- It has the Monkey's hitbox and can bump and spike. Its touches are the Monkey's; if both could
-  touch the ball on the same frame, the Monkey takes it, and a touch by either makes both wait
-  before the next one.
-- It lasts 3s (180 frames) of live play from the cast, then vanishes in a puff. It also vanishes
-  at once when the rally ends. The 25s cooldown waits while it's out and starts when it vanishes.
-- Stone Gaze on the Monkey freezes the double too. Storm Wind only pushes the ball, as always.
-  Opponents can only reach the double through the ball.
-- Drawn as the Monkey, see-through with a pale halo, so it reads as a copy.
+  ring is never grey. Cast in the air, the tower forms above the Monkey and falls with it.
+- The Monkey is the base; clone 1 stands on its head and clone 2 on clone 1's head (feet on the
+  hitbox top of the body below). With the Monkey's size the top clone's feet are about 160 px up,
+  at about net-top height. The clones rise into place in a puff of smoke over 12 frames, and
+  nobody in the tower can touch the ball meanwhile.
+- Left and right walk the whole tower as one at 60% of the Monkey's run speed. It stays in the
+  Monkey's half (net and wall) and stands on whatever floor is there (an Ox's Plow, a Goat's
+  Mountain). No dive while stacked.
+- Hit makes the top clone spike any ball within its reach, on the Monkey's side or above the net,
+  aimed with the held direction, with the Monkey's power: no jump needed. Jump makes the top clone
+  jump off the tower with the Monkey's jump and land back on top (it can spike in the air as
+  usual); the rest of the tower stays put.
+- The Monkey and the middle clone bump balls that reach them. Every touch is the Monkey's; if
+  several bodies could touch the ball on the same frame, the highest one takes it, and a touch by
+  any of them makes all of them wait before the next one.
+- It lasts 3s (180 frames) of live play from the cast, then both clones vanish in a puff and the
+  Monkey plays on from the floor. It also ends at once when the rally ends. The 25s cooldown waits
+  while the tower is up and starts when it ends.
+- Stone Gaze on the Monkey freezes the whole tower (its 3s keep running). Storm Wind only pushes
+  the ball, as always. Opponents can only reach the tower through the ball.
+- The clones are drawn as the Monkey, see-through with a pale halo. The Monkey and the middle
+  clone brace, arms up holding the feet above; the top clone plays its normal frames.
+- Replaces the first version, a mirrored double running the other way across the Monkey's half.
   _Folklore:_ Sun Wukong's hair clones.
 
 ### 🐓 Rooster — Rooster's Perch (Self)

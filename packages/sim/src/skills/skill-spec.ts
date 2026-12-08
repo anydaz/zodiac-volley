@@ -109,10 +109,10 @@ export type SkillSpec =
     }
   | {
       readonly id: 'hairClone';
-      /** Held while the double is out; counted from when it vanishes. */
+      /** Held while the tower is up; counted from when it ends. */
       readonly cooldownSec: number;
       readonly windupFrames: number;
-      /** How long the double lasts, in live play, from the cast. */
+      /** How long the tower lasts, in live play, from the cast. */
       readonly durationSec: number;
     };
 

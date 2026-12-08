@@ -265,6 +265,13 @@ return function(K)
       { ms = 400, bob = 3, sx = 1.03, sy = 0.97, head = { 1, 4 }, headRot = 0.12, rot = 0.07, pivot = { 0, -10 },
         hands = { back = { -1, 9 }, front = { 2, 9 } }, eyes = "closed", mouth = "frown", tail = -1 },
     },
+    -- Hair Clone tower: a lower body, legs wide and arms up holding the feet of the one above.
+    brace = {
+      { ms = 250, sx = 1.04, sy = 0.96, feet = { back = { -8, 0 }, front = { 8, 0 } },
+        hands = { back = { -7, -19 }, front = { 9, -19 } }, frontArm = "head", eyes = "fierce", tail = 0.2 },
+      { ms = 250, sx = 1.06, sy = 0.94, bob = 1, feet = { back = { -8, 0 }, front = { 8, 0 } },
+        hands = { back = { -7, -18 }, front = { 9, -18 } }, frontArm = "head", eyes = "fierce", mouth = "open", tail = 0.4 },
+    },
   }
 
   return M

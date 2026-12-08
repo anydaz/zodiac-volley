@@ -14,6 +14,8 @@ export const ANIMATIONS = [
   { name: 'lose', loop: true },
   // Optional (spec.json): only the Rooster has it. Sheets without it show `idle` instead.
   { name: 'perch', loop: true, fallback: 'idle' },
+  // Optional: only the Monkey has it (a lower body of its Hair Clone tower).
+  { name: 'brace', loop: true, fallback: 'idle' },
 ] as const;
 
 export type AnimationName = (typeof ANIMATIONS)[number]['name'];
