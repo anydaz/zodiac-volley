@@ -15,7 +15,10 @@ type Story = StoryObj<typeof meta>;
 export const Title: Story = { args: { screen: 'title' } };
 export const ModeSelect: Story = { args: { screen: 'modeSelect' } };
 export const SelectVsCpu: Story = {
-  args: { screen: 'select', select: confirm(moveCursor(createSelect('cpu', [0, 3]), 0, 1), 0) },
+  args: {
+    screen: 'select',
+    select: confirm(moveCursor(createSelect('cpu', [0, 3]), 0, 'right'), 0),
+  },
 };
 export const SelectVersus: Story = {
   args: {

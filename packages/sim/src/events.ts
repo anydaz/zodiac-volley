@@ -25,6 +25,10 @@ export type SimEventBody =
   | { readonly type: 'decoySplit'; readonly side: Side }
   /** The Rat's fake ball popped at (x, y). `side` = the Rat. */
   | { readonly type: 'decoyPop'; readonly side: Side; readonly x: number; readonly y: number }
+  /** The Tiger hit a claw spike. */
+  | { readonly type: 'clawSpike'; readonly side: Side }
+  /** The Tiger's opponent touched the claw ball and is knocked back. `side` = who is knocked. */
+  | { readonly type: 'clawKnockback'; readonly side: Side }
   /** "Ready?" is over: the ball is live. */
   | { readonly type: 'rallyStart' }
   | { readonly type: 'point'; readonly scorer: Side; readonly score: readonly [number, number] }

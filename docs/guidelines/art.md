@@ -103,7 +103,7 @@ character. It is never exported.
   | ---- | --------------- | ----------------- | ---------------------- |
   | 1    | 16              | 32                | Rat                    |
   | 2    | 18              | 36                | Rabbit, Horse, Rooster |
-  | 3    | 20              | 40                | Snake, Dragon          |
+  | 3    | 20              | 40                | Snake, Dragon, Tiger   |
   | 4    | 22              | 44                | Goat                   |
   | 5    | 24              | 48                | Ox                     |
 

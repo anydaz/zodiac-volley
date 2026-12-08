@@ -9,13 +9,17 @@ import {
   createSelect,
   moveCursor,
   pointCursor,
+  rowLength,
   START_DELAY_TICKS,
+  stepOnGrid,
   tickSelect,
   type SelectState,
 } from './character-select';
 
 /** Index of the last animal in the roster. */
 const LAST = CHARACTER_IDS.length - 1;
+/** Cards per row on the select grid. */
+const ROW = rowLength(CHARACTER_IDS.length);
 
 const ticks = (s: SelectState, n: number, random = () => 0.6) => {
   let state = s;
@@ -31,23 +35,56 @@ const ticks = (s: SelectState, n: number, random = () => 0.6) => {
 };
 
 describe('character select', () => {
-  it('moves the cursor and wraps around the roster', () => {
-    let s = createSelect('versus', [0, 1]);
-    s = moveCursor(s, 0, -1);
-    expect(s.cursors[0].index).toBe(LAST);
-    s = moveCursor(s, 1, 1);
-    expect(s.cursors[1].index).toBe(2);
+  it('moves the cursor along a row, wrapping within it', () => {
+    let s = createSelect('versus', [0, LAST]);
+    s = moveCursor(s, 0, 'left');
+    expect(s.cursors[0].index).toBe(ROW - 1);
+    s = moveCursor(s, 0, 'right');
+    expect(s.cursors[0].index).toBe(0);
+    s = moveCursor(s, 1, 'right');
+    expect(s.cursors[1].index).toBe(ROW);
+    s = moveCursor(s, 1, 'left');
+    expect(s.cursors[1].index).toBe(LAST);
+  });
+
+  it('switches rows in the same column with up and down, wrapping', () => {
+    let s = createSelect('versus', [1, 1]);
+    s = moveCursor(s, 0, 'down');
+    expect(s.cursors[0].index).toBe(ROW + 1);
+    s = moveCursor(s, 0, 'down');
+    expect(s.cursors[0].index).toBe(1);
+    s = moveCursor(s, 1, 'up');
+    expect(s.cursors[1].index).toBe(ROW + 1);
+    s = moveCursor(s, 1, 'up');
+    expect(s.cursors[1].index).toBe(1);
+  });
+
+  it('lays out 8 animals as two rows of 4', () => {
+    expect(rowLength(8)).toBe(4);
+    expect(stepOnGrid(3, 'right', 8)).toBe(0);
+    expect(stepOnGrid(4, 'left', 8)).toBe(7);
+    expect(stepOnGrid(2, 'down', 8)).toBe(6);
+    expect(stepOnGrid(7, 'up', 8)).toBe(3);
+  });
+
+  it('wraps within a short last row and clamps to its last card', () => {
+    // 9 animals: rows of 5 and 4.
+    expect(stepOnGrid(8, 'right', 9)).toBe(5);
+    expect(stepOnGrid(5, 'left', 9)).toBe(8);
+    expect(stepOnGrid(4, 'down', 9)).toBe(8);
+    expect(stepOnGrid(4, 'up', 9)).toBe(8);
+    expect(stepOnGrid(8, 'up', 9)).toBe(3);
   });
 
   it('does not move a locked cursor', () => {
     const s = confirm(createSelect('versus', [0, 1]), 0);
-    expect(moveCursor(s, 0, 1).cursors[0].index).toBe(0);
+    expect(moveCursor(s, 0, 'right').cursors[0].index).toBe(0);
     expect(pointCursor(s, 0, 2).cursors[0].index).toBe(0);
   });
 
   it('ignores input for the CPU’s slot', () => {
     const s = createSelect('cpu', [0, 1]);
-    expect(moveCursor(s, 1, 1)).toBe(s);
+    expect(moveCursor(s, 1, 'right')).toBe(s);
     expect(confirm(s, 1)).toBe(s);
   });
 
