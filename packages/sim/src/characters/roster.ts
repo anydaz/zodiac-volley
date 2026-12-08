@@ -171,7 +171,7 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
       // Monkey keeps moving through it.
       windupFrames: 0,
       // Higher = the tower stands for longer.
-      durationSec: 3,
+      durationSec: 6,
     },
   },
 };

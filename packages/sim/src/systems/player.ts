@@ -19,7 +19,7 @@ const DIVE_SPEED_FLOOR = 0.15;
 /**
  * One frame for one player: timers, skill, then a Rooster's perch, a skill's forced move (a
  * dash) or their own run / dive / jump / spike and gravity, a Tiger's knockback, then court
- * bounds. A Monkey's tower walks slower as one, and its clones follow.
+ * bounds. A Monkey's tower walks slower and jumps as one, its clones riding on its head.
  */
 export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: Emit): void {
   const p = state.players[side];
@@ -52,9 +52,10 @@ export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: 
 
   const shoveVx = knockback?.vx ?? 0;
   if (hairCloneTowerOf(state, side)) {
-    // The Monkey is the tower's base: it only walks (slower), the top clone jumps and spikes.
+    // The Monkey is the tower's base: it walks (slower) and jumps with the clones on its head;
+    // the top clone spikes.
     const walkVx = act.x * physicsOf(p.character).runSpeed * TOWER_SPEED_SCALE;
-    moveBody(state, p, NO_INTENT, shoveVx + walkVx, emit);
+    moveBody(state, p, { ...NO_INTENT, up: act.up }, shoveVx + walkVx, emit);
     updateHairCloneTower(state, side, act, emit);
   } else {
     moveBody(state, p, act, shoveVx, emit);

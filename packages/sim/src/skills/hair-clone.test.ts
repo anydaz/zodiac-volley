@@ -100,11 +100,11 @@ const touchesIn = (events: readonly SimEvent[]): SimEvent[] =>
   events.filter((e) => e.type === 'bump' || e.type === 'spike' || e.type === 'deflect');
 
 describe('Hair Clone tower (Monkey)', () => {
-  it('is a 4 / 2 / 3 Monkey with a 25 s cooldown and a 3 s tower of 2 clones', () => {
+  it('is a 4 / 2 / 3 Monkey with a 25 s cooldown and a 6 s tower of 2 clones', () => {
     expect(CHARACTERS.monkey.stats).toEqual({ speed: 4, power: 2, size: 3 });
     expect(RADIUS).toBe(40);
     expect(spec.cooldownSec).toBe(25);
-    expect(DURATION_FRAMES).toBe(180);
+    expect(DURATION_FRAMES).toBe(360);
     expect(HAIR_CLONE_COUNT).toBe(2);
     expect(TOWER_RISE_FRAMES).toBe(12);
     expect(TOWER_SPEED_SCALE).toBe(0.6);
@@ -328,30 +328,25 @@ describe('Hair Clone tower (Monkey)', () => {
       expect(touchesIn(events)).toEqual([expect.objectContaining({ type: 'spike', side: 0 })]);
     });
 
-    it('jump sends the top clone up and lands it back on top; the rest stays put', () => {
+    it('jump sends the whole tower up with the Monkey’s jump; it lands together', () => {
       const start = towerMatch();
-      const monkeyY = start.players[0].y;
-      const middleY = middleOf(start).y;
-      const topY = topOf(start).y;
       const { state: jumped, events } = run(start, 1, hold(Button.Up));
       expect(events).toContainEqual(expect.objectContaining({ type: 'jump', side: 0 }));
-      expect(topOf(jumped).isAirborne).toBe(true);
-      expect(topOf(jumped).vy).toBeLessThan(0);
-      expect(topOf(jumped).y).toBeLessThan(topY);
-      expect(jumped.players[0].isAirborne).toBe(false);
-      expect(jumped.players[0].y).toBe(monkeyY);
-      expect(middleOf(jumped).y).toBe(middleY);
+      expect(jumped.players[0].isAirborne).toBe(true);
+      expect(jumped.players[0].vy).toBeLessThan(0);
 
       const { states } = run(jumped, 60, idle);
-      for (const s of states) {
-        expect(s.players[0].y).toBe(monkeyY);
-        expect(middleOf(s).y).toBe(middleY);
-        expect(topOf(s).y).toBeLessThanOrEqual(topY);
+      for (const s of [jumped, ...states]) {
+        const monkey = s.players[0];
+        clonesOf(s).forEach((clone, i) => {
+          expect(clone.x).toBe(monkey.x);
+          expect(clone.y).toBeCloseTo(monkey.y - (i + 1) * STOREY, 9);
+          expect(clone.isAirborne).toBe(monkey.isAirborne);
+        });
       }
       const last = states.at(-1) as SimState;
-      expect(topOf(last).isAirborne).toBe(false);
-      expect(topOf(last).y).toBe(topY);
-      expect(topOf(last).x).toBe(last.players[0].x);
+      expect(last.players[0].isAirborne).toBe(false);
+      expect(last.players[0].y).toBe(GROUND_Y);
     });
 
     it('the top clone spikes in the air after its jump', () => {
@@ -416,10 +411,10 @@ describe('Hair Clone tower (Monkey)', () => {
   });
 
   describe('duration', () => {
-    it('lasts 180 live frames, holding the cooldown, then starts it', () => {
+    it('lasts 360 live frames, holding the cooldown, then starts it', () => {
       const cast = run(monkeyMatch(), 1, pressSkill);
       expect(cast.state.players[0].skillCooldownFrames).toBe(COOLDOWN_FRAMES);
-      // The cast frame is the first of the 180.
+      // The cast frame is the first of the 360.
       const { states, events } = run(cast.state, DURATION_FRAMES - 1, idle);
       const beforeEnd = states.at(-2) as SimState;
       expect(hairCloneTowerOf(beforeEnd, 0)).toBeDefined();
