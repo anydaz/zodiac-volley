@@ -19,6 +19,8 @@ const SHAKE_PX = {
   quake: 12,
   petrify: 6,
   dash: 5,
+  claw: 18,
+  knockback: 8,
   point: 6,
 } as const;
 /** Mountain: dust bursts spread across the Goat's side as the ground heaves up. */
@@ -85,6 +87,17 @@ export function showEventVisuals(
         vfx.shake(SHAKE_PX.quake);
       }
       break;
+    case 'clawSpike':
+      // On top of the spike's sparks: claw marks and the biggest shake in the game.
+      vfx.clawSlash(state.ball.x, state.ball.y);
+      vfx.shake(SHAKE_PX.claw);
+      break;
+    case 'clawKnockback': {
+      const p = state.players[event.side];
+      vfx.dust(p.x, floorYOf(state, event.side));
+      vfx.shake(SHAKE_PX.knockback);
+      break;
+    }
     case 'decoySplit':
       // Both balls fly out of one puff, so neither looks like the original.
       vfx.smokePuff(state.ball.x, state.ball.y);

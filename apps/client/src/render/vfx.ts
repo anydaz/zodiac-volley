@@ -47,6 +47,10 @@ export type Vfx = {
   moonPuff: (x: number, y: number) => void;
   /** Flames left behind a Horse's Blazing Dash; `vx`, `vy` = the dash velocity. */
   dashFlame: (x: number, y: number, vx: number, vy: number) => void;
+  /** Tiger Claw spike: three orange claw marks raked across the ball. */
+  clawSlash: (x: number, y: number) => void;
+  /** Orange streaks behind a claw ball. */
+  clawTrail: (x: number, y: number) => void;
   /** Rat's ball splitting: a puff of smoke the two balls fly out of. */
   smokePuff: (x: number, y: number) => void;
   /** A Rat's fake ball popping. */
@@ -144,6 +148,22 @@ export function createVfx(layers: Layers, font: PixelFont): Vfx {
         const spread = (Math.random() - 0.5) * 2;
         const color = i === 0 ? '#fff2a8' : i === 1 ? '#ffb347' : '#ff6a2a';
         spawn(x, y, -vx * 0.15 + spread, -vy * 0.15 + spread - 0.5, 18, color);
+      }
+    },
+    clawSlash: (x, y) => {
+      for (let mark = -1; mark <= 1; mark++) {
+        for (let i = 0; i < 6; i++) {
+          // Diagonal marks, top-left to bottom-right, flying apart a little.
+          const t = i / 5 - 0.5;
+          const color = i % 2 === 0 ? '#ff8a1e' : '#ffd08a';
+          spawn(x + t * 30 + mark * 9, y + t * 30 - mark * 9, mark * 0.6, t * 1.2, 18, color);
+        }
+      }
+    },
+    clawTrail: (x, y) => {
+      for (let i = 0; i < 2; i++) {
+        const spread = (Math.random() - 0.5) * 10;
+        spawn(x + spread, y - spread, 0, 0.3, 14, i === 0 ? '#ff8a1e' : '#ffb347');
       }
     },
     smokePuff: (x, y) => {

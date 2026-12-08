@@ -5,6 +5,7 @@ import { clamp } from '../math.ts';
 import { fireSkill, startWindup, tryActivateSkill } from '../skills/activation.ts';
 import { bufferDashHit, isArmedDashDue } from '../skills/blazing-dash.ts';
 import { updatePercher } from '../skills/roosters-perch.ts';
+import { knockbackOn } from '../skills/tiger-claw.ts';
 import type { Side, SimState } from '../types.ts';
 import { feetRangeX, floorYOf } from './court.ts';
 import { canSpikeFromGroundOf, jumpScaleOf, ownerMotionOf } from './effects.ts';
@@ -16,7 +17,8 @@ const DIVE_SPEED_FLOOR = 0.15;
 
 /**
  * One frame for one player: timers, skill, then a Rooster's perch, a skill's forced move (a
- * dash) or their own run / dive / jump / spike and gravity, then court bounds.
+ * dash) or their own run / dive / jump / spike and gravity, a Tiger's knockback, then court
+ * bounds.
  */
 export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: Emit): void {
   const p = state.players[side];
@@ -33,10 +35,13 @@ export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: 
     if (p.castFrames === 0) fireSkill(state, side, emit);
     act = NO_INTENT;
   }
+  // Knocked back by a Tiger's claw: no control until the shove ends.
+  const knockback = knockbackOn(state, side);
+  if (knockback) act = NO_INTENT;
   if (act.skillPressed) tryActivateSkill(state, side, emit);
   // A Horse's armed dash: hit presses are never too early, and the wind-up starts once the
   // ball comes over.
-  if (intent.hitPressed && p.stoneFrames === 0) bufferDashHit(state, side);
+  if (intent.hitPressed && p.stoneFrames === 0 && !knockback) bufferDashHit(state, side);
   if (isArmedDashDue(state, side)) {
     startWindup(state, side, emit);
     act = NO_INTENT;
@@ -84,6 +89,8 @@ export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: 
       p.spikeFrames = SPIKE_WINDOW_FRAMES;
     }
   }
+
+  if (knockback) p.x += knockback.vx;
 
   if (p.isAirborne && motion === null) {
     p.vy += PLAYER_GRAVITY;
