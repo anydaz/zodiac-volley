@@ -24,8 +24,9 @@ export function soundsForEvent(event: SimEvent): readonly SoundId[] {
     case 'matchOver':
       return ['win'];
     case 'skillCast':
-      // Instant skills make their sound when they fire, on the same frame.
-      return event.windupFrames > 0 ? ['cast'] : NONE;
+      // Instant skills make their sound when they fire, on the same frame. The Horse neighs.
+      if (event.windupFrames === 0) return NONE;
+      return event.skill === 'showJump' ? ['neigh'] : ['cast'];
     case 'skillFire':
       switch (event.skill) {
         case 'plow':
@@ -36,8 +37,8 @@ export function soundsForEvent(event: SimEvent): readonly SoundId[] {
           return ['moon'];
         case 'stormWind':
           return ['wind'];
-        case 'blazingDash':
-          return ['dash'];
+        case 'showJump':
+          return ['thud'];
         case 'decoySplit':
           return ['trick'];
         case 'mountain':
@@ -60,7 +61,10 @@ export function soundsForEvent(event: SimEvent): readonly SoundId[] {
     case 'clawKnockback':
       return ['thump'];
     case 'hairCloneVanish':
+    case 'fenceVanish':
       return ['poof'];
+    case 'fenceBonk':
+      return ['bonk'];
     case 'rallyStart':
     case 'roundStart':
       return NONE;

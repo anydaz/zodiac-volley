@@ -104,15 +104,10 @@ function hashEffect(h: Hasher, e: ActiveEffect): void {
       h.number(e.slamDropPerPx);
       h.number(e.slamMaxDrop);
       break;
-    case 'blazingDash':
+    case 'showFence':
       h.number(e.framesLeft);
-      h.number(e.comboFrames);
-      h.number(e.vx);
-      h.number(e.vy);
-      h.boolean(e.isHitBuffered);
-      break;
-    case 'dashArmed':
-      h.boolean(e.isHitBuffered);
+      h.number(e.heightPx);
+      h.number(e.halfWidthPx);
       break;
     case 'mountain':
       h.number(e.framesLeft);

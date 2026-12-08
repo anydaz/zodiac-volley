@@ -44,7 +44,15 @@ export const SOUNDS = {
   pop: [tone(1200, 0.08, 'square', 0.06, -800)],
   // Goat: a deep rumble rising in pitch as the ground heaves up.
   quake: [tone(55, 0.5, 'sawtooth', 0.1, 40), tone(80, 0.45, 'square', 0.06, 60, 0.08)],
-  dash: [tone(180, 0.25, 'sawtooth', 0.08, 900), tone(90, 0.3, 'square', 0.05, -40, 0.05)],
+  // Horse: a whinny on the cast, a heavy thud as the fence lands, a hollow bonk off the poles.
+  neigh: [
+    tone(620, 0.12, 'sawtooth', 0.05, 260),
+    tone(880, 0.1, 'sawtooth', 0.05, -300, 0.1),
+    tone(700, 0.1, 'sawtooth', 0.04, -250, 0.19),
+    tone(560, 0.14, 'sawtooth', 0.035, -200, 0.27),
+  ],
+  thud: [tone(70, 0.3, 'square', 0.11, -30), tone(140, 0.12, 'triangle', 0.06, -80)],
+  bonk: [tone(420, 0.09, 'triangle', 0.08, -220), tone(210, 0.08, 'square', 0.04, -60, 0.02)],
   // Rooster: two quick wing beats on the way up to the post.
   flap: [tone(320, 0.08, 'triangle', 0.07, 200), tone(380, 0.08, 'triangle', 0.07, 240, 0.12)],
   // Tiger: a low growl when the claw is armed, a rip on the claw spike, a thump on the knockback.

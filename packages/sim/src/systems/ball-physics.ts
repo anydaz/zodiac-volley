@@ -2,6 +2,7 @@ import { hitboxCentreAboveFeet, physicsOf } from '../characters/stats.ts';
 import { BALL_GRAVITY, BALL_RADIUS, NET_HALF_WIDTH, WORLD_WIDTH } from '../constants.ts';
 import type { Emit } from '../events.ts';
 import { clamp, len } from '../math.ts';
+import { bounceOffFences } from '../skills/show-jump.ts';
 import type { BallState, PlayerState, SimState } from '../types.ts';
 import { floorYAt, netTopYOf } from './court.ts';
 import { ballAccelXOf, touchesIgnoredOf } from './effects.ts';
@@ -83,7 +84,7 @@ function bounceOffNet(ball: BallState, netX: number, netTopY: number): boolean {
   return true;
 }
 
-/** One frame of flight in a live rally: gravity, wind, then walls and net. */
+/** One frame of flight in a live rally: gravity, wind, then walls, net and a Horse's fence. */
 export function flyLiveBall(state: SimState, ball: BallState, emit: Emit): void {
   ball.vy += BALL_GRAVITY;
   const windAccel = ballAccelXOf(state);
@@ -95,4 +96,6 @@ export function flyLiveBall(state: SimState, ball: BallState, emit: Emit): void 
 
   if (bounceOffWalls(ball)) emit({ type: 'bounce', surface: 'wall' });
   if (bounceOffNet(ball, state.net.x, netTopYOf(state))) emit({ type: 'bounce', surface: 'net' });
+  const fenceOwner = bounceOffFences(state, ball);
+  if (fenceOwner !== null) emit({ type: 'fenceBonk', side: fenceOwner });
 }
