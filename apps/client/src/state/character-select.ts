@@ -31,6 +31,9 @@ export type Slot = 0 | 1;
 
 const count = CHARACTER_IDS.length;
 
+/** Cards per row: the select grid has two rows, the first holding half the roster rounded up. */
+export const rowLength = (total: number): number => Math.ceil(total / 2);
+
 /** A fresh select screen; cursors start where they were last time. */
 export function createSelect(mode: GameMode, startIndexes: readonly [number, number]): SelectState {
   return {
@@ -52,11 +55,31 @@ const withCursor = (s: SelectState, slot: Slot, cursor: Cursor): SelectState => 
   cursors: slot === 0 ? [cursor, s.cursors[1]] : [s.cursors[0], cursor],
 });
 
-/** Moves a player's cursor left (-1) or right (1), wrapping. No effect once locked. */
-export function moveCursor(s: SelectState, slot: Slot, dir: -1 | 1): SelectState {
+export type Move = 'left' | 'right' | 'up' | 'down';
+
+/**
+ * The card one move away on a grid of `total` cards in rows of `rowLength(total)`. Left and right
+ * wrap within the row; up and down switch rows in the same column, wrapping, and clamp to the last
+ * card of a short row.
+ */
+export function stepOnGrid(index: number, move: Move, total: number = count): number {
+  const perRow = rowLength(total);
+  const rows = Math.ceil(total / perRow);
+  const vertical = move === 'up' ? -1 : move === 'down' ? 1 : 0;
+  const row = (Math.floor(index / perRow) + vertical + rows) % rows;
+  const start = row * perRow;
+  const size = Math.min(perRow, total - start);
+  const column = index % perRow;
+  if (vertical !== 0) return start + Math.min(column, size - 1);
+  const dir = move === 'left' ? -1 : 1;
+  return start + ((column + dir + size) % size);
+}
+
+/** Moves a player's cursor one card on the grid. No effect once locked. */
+export function moveCursor(s: SelectState, slot: Slot, move: Move): SelectState {
   const cursor = s.cursors[slot];
   if (!isHuman(s, slot) || cursor.isLocked) return s;
-  return withCursor(s, slot, { ...cursor, index: (cursor.index + dir + count) % count });
+  return withCursor(s, slot, { ...cursor, index: stepOnGrid(cursor.index, move) });
 }
 
 /** Puts a player's cursor on an animal (mouse / touch). */
