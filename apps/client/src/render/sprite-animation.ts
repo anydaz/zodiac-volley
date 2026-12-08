@@ -1,7 +1,6 @@
 import {
   hairCloneTowerOf,
   knockbackOn,
-  ownerMotionOf,
   perchOf,
   type PlayerState,
   type SimState,
@@ -25,12 +24,6 @@ export function animationFor(p: PlayerState, state: SimState): AnimationName {
   const perch = perchOf(state, p.side);
   if (perch?.stage === 'flap') return 'skill';
   if (perch?.stage === 'perched' && !p.isAirborne) return 'perch';
-  // Blazing Dash: a lunge pose, toward the net or away; the spike pose once hit is pressed.
-  const dash = p.stoneFrames > 0 ? null : ownerMotionOf(state, p.side);
-  if (dash) {
-    if (p.spikeFrames > 0) return 'spike';
-    return dash.vx * facingOf(p.side) >= 0 ? 'dive-forward' : 'dive-back';
-  }
   // Diving toward the net (the way the art faces) is a forward dive; away from it, a back dive.
   if (p.dive) return p.dive.dir === facingOf(p.side) ? 'dive-forward' : 'dive-back';
   if (p.isAirborne) return p.spikeFrames > 0 ? 'spike' : 'jump';
