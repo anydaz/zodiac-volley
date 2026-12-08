@@ -4,6 +4,7 @@ import {
   floorYAt,
   floorYOf,
   hitboxRadius,
+  isClawBall,
   ownerMotionOf,
   type Side,
   type SimEvent,
@@ -75,6 +76,9 @@ export function createMatchView(
       for (const p of state.players) {
         const dash = p.stoneFrames > 0 ? null : ownerMotionOf(state, p.side);
         if (dash) vfx.dashFlame(p.x, p.y - hitboxRadius(p.character), dash.vx, dash.vy);
+      }
+      if (isClawBall(state) && state.phase.kind === 'play') {
+        vfx.clawTrail(state.ball.x, state.ball.y);
       }
       vfx.afterStep(state);
     },

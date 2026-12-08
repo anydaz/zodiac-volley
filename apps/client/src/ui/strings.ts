@@ -52,6 +52,12 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
     skillDescription:
       'From the sand: flap onto the net post for 6s. Jump, bump and spike from up there!',
   },
+  tiger: {
+    name: 'Tiger',
+    skillName: 'Tiger Claw',
+    skillDescription:
+      'Arm it any time: your next spike is a claw. Faster, steeper, and it knocks the receiver back!',
+  },
 };
 
 /** Who's who in a match: "You" and "CPU", or "Player 1" and "Player 2". */

@@ -186,6 +186,29 @@
         "lose": 3,
         "perch": 3
       }
+    },
+    {
+      "id": "tiger",
+      "name": "Tiger",
+      "size": 3,
+      "palette": {
+        "body": ["#f6b062", "#e8892c", "#a55a2e"],
+        "belly": ["#fdf6e6", "#f6ead2", "#ae9f8f"],
+        "dark": ["#6b5a4c", "#2b1d14", "#231a1c"],
+        "accent": ["#ffffff", "#fbf6ec", "#b2aaa8"],
+        "cheek": ["#f7c3ad", "#f0a58c", "#a87070"]
+      },
+      "frames": {
+        "idle": 4,
+        "run": 6,
+        "jump": 3,
+        "spike": 4,
+        "dive-forward": 3,
+        "dive-back": 3,
+        "skill": 3,
+        "win": 4,
+        "lose": 3
+      }
     }
   ]
 }

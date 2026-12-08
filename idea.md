@@ -108,7 +108,20 @@ The Ox only has a small area to defend, while the opponent must cover three time
 ### 🐅 Tiger — Tiger Claw (Ball)
 
 The next spike is very fast and knocks the receiver back.
-_Folklore:_ ferocity and strength.
+
+- Arm it any time in a rally: on the ground or in the air, with the ball on either side. The HUD
+  shows ARMED. Pressing it again while armed does nothing.
+- The Tiger's next spike is the claw spike: ×1.5 the speed of its normal spike with 4 px/frame
+  more drop, aimed as usual. Bumps don't use it up. One claw per charge.
+- The first opponent touch of a claw ball is still a normal touch (the ball pops up as usual),
+  but the receiver is shoved 80px toward their own baseline over 12 frames (~0.2s) and can't act
+  during them. They stay inside their court, on whatever floor is under them (an Ox's Plow, a
+  Goat's Mountain). A Rooster on its perch isn't moved off the post; it only gets the 12 frames
+  of lock. If nobody touches the claw ball, nobody is knocked back.
+- The 18s cooldown waits while armed and starts when the claw spike is hit. If the rally ends
+  first, the arm is lost and the cooldown starts then. A knockback also ends with the rally.
+- Stone Gaze and the knockback each run on their own clock: a statue is still shoved.
+  _Folklore:_ ferocity and strength.
 
 ### 🐇 Rabbit — Moon Leap (Self)
 

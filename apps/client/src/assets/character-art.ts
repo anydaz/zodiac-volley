@@ -120,6 +120,18 @@ export const CHARACTER_ART: Readonly<Record<SpriteId, CharacterArt>> = {
     },
     barColor: '#d2683a',
   },
+  tiger: {
+    emoji: '🐅',
+    hudHead: { x: 37, y: 27 },
+    palette: {
+      body: '#e8892c',
+      belly: '#f6ead2',
+      dark: '#2b1d14',
+      accent: '#fbf6ec',
+      cheek: '#f0a58c',
+    },
+    barColor: '#e8892c',
+  },
 };
 
 /** Every animal turns this grey while petrified by Stone Gaze. */
