@@ -6,7 +6,7 @@ import { fireSkill, tryActivateSkill } from '../skills/activation.ts';
 import { updatePercher } from '../skills/roosters-perch.ts';
 import { hairCloneTowerOf, TOWER_SPEED_SCALE, updateHairCloneTower } from '../skills/hair-clone.ts';
 import { blockByFence, updateShowFence } from '../skills/show-jump.ts';
-import { knockbackOn, knockbackShoveOf } from '../skills/tiger-claw.ts';
+import { panicOn, runScaleOf, updateRoarWave } from '../skills/terrifying-roar.ts';
 import type { PlayerState, Side, SimState } from '../types.ts';
 import { feetRangeX, floorYOf } from './court.ts';
 import { jumpScaleOf } from './effects.ts';
@@ -17,9 +17,10 @@ const DIVE_SPEED_SCALE = 1.5;
 const DIVE_SPEED_FLOOR = 0.15;
 
 /**
- * One frame for one player: timers, skill (and a Horse's fence), then a Rooster's perch or their
- * own run / dive / jump / spike and gravity, a Tiger's knockback, court bounds and a fence in
- * the way. A Monkey's tower walks slower and jumps as one, its clones riding on its head.
+ * One frame for one player: timers, skill (and a Horse's fence, a Tiger's shockwave), then a
+ * Rooster's perch or their own run / dive / jump / spike and gravity, court bounds and a fence in
+ * the way. A Monkey's tower walks slower and jumps as one, its clones riding on its head. A
+ * Tiger's roar panics them: left and right swap and they run slower.
  */
 export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: Emit): void {
   const p = state.players[side];
@@ -35,30 +36,29 @@ export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: 
     if (p.castFrames === 0) fireSkill(state, side, emit);
     act = NO_INTENT;
   }
-  // Knocked back by a Tiger's claw: no control until the shove and the stun after it end.
-  const knockback = knockbackOn(state, side);
-  if (knockback) act = NO_INTENT;
+  // Panicked by a Tiger's roar: left is right and right is left.
+  if (panicOn(state, side)) act = { ...act, x: act.x === 0 ? 0 : act.x === 1 ? -1 : 1 };
   if (act.skillPressed) tryActivateSkill(state, side, emit);
   updateShowFence(state, side, emit);
+  updateRoarWave(state, side, emit);
 
   // A Rooster on its perch moves by the perch's rules, not its legs.
   if (updatePercher(state, side, act, emit)) return;
 
-  const shoveVx = knockbackShoveOf(state, side);
   if (hairCloneTowerOf(state, side)) {
     // The Monkey is the tower's base: it walks (slower) and jumps with the clones on its head;
     // the top clone spikes.
     const walkVx = act.x * physicsOf(p.character).runSpeed * TOWER_SPEED_SCALE;
-    moveBody(state, p, { ...NO_INTENT, up: act.up }, shoveVx + walkVx, emit);
+    moveBody(state, p, { ...NO_INTENT, up: act.up }, walkVx * runScaleOf(state, side), emit);
     updateHairCloneTower(state, side, act, emit);
   } else {
-    moveBody(state, p, act, shoveVx, emit);
+    moveBody(state, p, act, 0, emit);
   }
 }
 
 /**
  * Moves `p` on their legs (run / dive / jump / spike and gravity), shoved sideways by `shoveVx`
- * (a Tiger's knockback, a Monkey tower's walk), then keeps them in their court and out of a
+ * (a Monkey tower's walk), then keeps them in their court and out of a
  * Horse's fence.
  */
 function moveBody(state: SimState, p: PlayerState, act: Intent, shoveVx: number, emit: Emit): void {
@@ -76,7 +76,7 @@ function moveBody(state: SimState, p: PlayerState, act: Intent, shoveVx: number,
     p.x += p.dive.dir * physics.runSpeed * DIVE_SPEED_SCALE * ease;
     if (p.dive.framesLeft === 0) p.dive = null;
   } else {
-    p.x += act.x * physics.runSpeed;
+    p.x += act.x * physics.runSpeed * runScaleOf(state, side);
     if (!p.isAirborne) {
       if (act.up) {
         p.vy = physics.jumpVelocity * jumpScaleOf(state, side);

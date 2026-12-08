@@ -128,22 +128,17 @@ function hashEffect(h: Hasher, e: ActiveEffect): void {
       h.number(e.spreadVxScale);
       h.number(e.spreadVy);
       break;
-    case 'clawArmed':
-      h.number(e.spikeSpeedScale);
-      h.number(e.spikeDropBoost);
-      h.number(e.knockbackPx);
-      h.number(e.knockbackFrames);
-      h.number(e.immobilizeFrames);
+    case 'roarWave':
+      h.number(e.x);
+      h.number(e.dir);
+      h.number(e.speedPx);
+      h.boolean(e.hasHit);
+      h.number(e.panicFrames);
+      h.number(e.panicRunScale);
       break;
-    case 'clawBall':
-      h.number(e.knockbackPx);
-      h.number(e.knockbackFrames);
-      h.number(e.immobilizeFrames);
-      break;
-    case 'clawKnockback':
+    case 'roarPanic':
       h.number(e.framesLeft);
-      h.number(e.vx);
-      h.number(e.immobilizeFrames);
+      h.number(e.runScale);
       break;
     case 'hairCloneTower':
       h.number(e.framesLeft);

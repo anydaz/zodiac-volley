@@ -63,7 +63,7 @@ export { step, type StepResult } from './step.ts';
 export { cooldownFramesOf, skillConditionMet, skillOf } from './skills/activation.ts';
 export { decoyBallsOf } from './skills/decoy-split.ts';
 export { perchOf } from './skills/roosters-perch.ts';
-export { isClawBall, isClawStunned, knockbackOn } from './skills/tiger-claw.ts';
+export { panicOn, roarWaveOf } from './skills/terrifying-roar.ts';
 export { hairCloneTowerOf, topCloneOf } from './skills/hair-clone.ts';
 export { fenceBoxOn, showFenceOn, type FenceBox } from './skills/show-jump.ts';
 export { floorYAt, floorYOf, netTopYOf } from './systems/court.ts';

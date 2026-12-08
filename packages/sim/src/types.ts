@@ -157,39 +157,30 @@ export type ActiveEffect =
     } & PerchStage)
   | {
       /**
-       * Tiger: Tiger Claw is armed. The Tiger's next spike is a claw spike, heavier by these
-       * numbers. Holds the owner's cooldown; used up if the rally ends first.
+       * Tiger: the roar's shockwave rolling along the ground at `x`, toward the opponent's wall.
+       * The first time it passes the opponent on the ground, they panic.
        */
-      kind: 'clawArmed';
+      kind: 'roarWave';
       readonly owner: Side;
-      readonly spikeSpeedScale: number;
-      readonly spikeDropBoost: number;
-      readonly knockbackPx: number;
-      readonly knockbackFrames: number;
-      readonly immobilizeFrames: number;
+      /** The wave front, px. */
+      x: number;
+      readonly dir: Direction;
+      /** px per live frame. */
+      readonly speedPx: number;
+      /** Set once it has panicked the opponent: it hits at most once. */
+      hasHit: boolean;
+      readonly panicFrames: number;
+      readonly panicRunScale: number;
     }
   | {
       /**
-       * Tiger: the ball was last hit by a claw spike. The next touch ends it; if that touch is
-       * the opponent's, they are knocked back.
+       * Tiger: the owner's opponent is panicked by the roar. Their left and right are swapped
+       * and they run at `runScale` of their speed. Counts down in live play.
        */
-      kind: 'clawBall';
-      readonly owner: Side;
-      readonly knockbackPx: number;
-      readonly knockbackFrames: number;
-      readonly immobilizeFrames: number;
-    }
-  | {
-      /**
-       * Tiger: the owner's opponent touched a claw ball. They can't act while it lasts: first
-       * shoved toward their baseline by `vx` px per frame (0 for a perched Rooster), then stunned
-       * in place for the last `immobilizeFrames`.
-       */
-      kind: 'clawKnockback';
+      kind: 'roarPanic';
       readonly owner: Side;
       framesLeft: number;
-      readonly vx: number;
-      readonly immobilizeFrames: number;
+      readonly runScale: number;
     }
   | {
       /**

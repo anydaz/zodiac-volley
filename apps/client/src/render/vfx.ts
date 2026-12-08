@@ -45,10 +45,10 @@ export type Vfx = {
   moonTrail: (x: number, y: number) => void;
   /** Moon Leap heavy spike: a burst of moon sparkles. */
   moonPuff: (x: number, y: number) => void;
-  /** Tiger Claw spike: three orange claw marks raked across the ball. */
-  clawSlash: (x: number, y: number) => void;
-  /** Orange streaks behind a claw ball. */
-  clawTrail: (x: number, y: number) => void;
+  /** Tiger's roar: sound rings bursting out of its mouth. */
+  roarBurst: (x: number, y: number) => void;
+  /** The roar's shockwave front on the floor at (x, y): sand kicked up in a rolling ripple. */
+  roarRipple: (x: number, y: number) => void;
   /** Rat's ball splitting: a puff of smoke the two balls fly out of. */
   smokePuff: (x: number, y: number) => void;
   /** A Rat's fake ball popping. */
@@ -140,20 +140,29 @@ export function createVfx(layers: Layers, font: PixelFont): Vfx {
         spawn(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, 24, '#fffac8');
       }
     },
-    clawSlash: (x, y) => {
-      for (let mark = -1; mark <= 1; mark++) {
-        for (let i = 0; i < 6; i++) {
-          // Diagonal marks, top-left to bottom-right, flying apart a little.
-          const t = i / 5 - 0.5;
-          const color = i % 2 === 0 ? '#ff8a1e' : '#ffd08a';
-          spawn(x + t * 30 + mark * 9, y + t * 30 - mark * 9, mark * 0.6, t * 1.2, 18, color);
+    roarBurst: (x, y) => {
+      for (let ring = 0; ring < 3; ring++) {
+        for (let i = 0; i < 12; i++) {
+          // Rings of orange and cream flying out, the later ones slower so they trail.
+          const angle = (i / 12) * Math.PI * 2;
+          const speed = 4.5 - ring * 1.2;
+          const color = ring % 2 === 0 ? '#ff8a1e' : '#ffe0b0';
+          spawn(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, 20, color);
         }
       }
     },
-    clawTrail: (x, y) => {
-      for (let i = 0; i < 2; i++) {
-        const spread = (Math.random() - 0.5) * 10;
-        spawn(x + spread, y - spread, 0, 0.3, 14, i === 0 ? '#ff8a1e' : '#ffb347');
+    roarRipple: (x, y) => {
+      for (let i = 0; i < 4; i++) {
+        // Sand thrown up and forward over the wave front, with a few orange shock sparks.
+        const color = i === 0 ? '#ff8a1e' : '#d2aa64';
+        spawn(
+          x + (Math.random() - 0.5) * 16,
+          y,
+          (Math.random() - 0.5) * 2,
+          -2 - Math.random() * 3,
+          18,
+          color,
+        );
       }
     },
     smokePuff: (x, y) => {

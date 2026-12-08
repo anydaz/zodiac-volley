@@ -76,7 +76,7 @@ export function touchesIgnoredOf(state: SimState, side: Side): boolean {
   );
 }
 
-/** True if `side`'s skill is armed and waiting for its moment (Rat's trick, Tiger's claw). */
+/** True if `side`'s skill is armed and waiting for its moment (the Rat's trick). */
 export function isSkillArmed(state: SimState, side: Side): boolean {
   const owner = state.players[side];
   return state.effects.some(
