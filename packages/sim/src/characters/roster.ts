@@ -165,11 +165,12 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
     stats: { speed: 4, power: 2, size: 3 },
     skill: {
       id: 'hairClone',
-      // Counted from when the double vanishes.
+      // Counted from when the tower ends.
       cooldownSec: 25,
-      // No wind-up: the puff of smoke is the tell.
+      // None here: the clones rising into place (TOWER_RISE_FRAMES) is the wind-up, and the
+      // Monkey keeps moving through it.
       windupFrames: 0,
-      // Higher = the double covers the court for longer.
+      // Higher = the tower stands for longer.
       durationSec: 3,
     },
   },

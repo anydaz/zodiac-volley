@@ -8,7 +8,8 @@ const clonePlayer = (p: PlayerState): PlayerState => ({
 /**
  * Deep copy for rollback snapshots and for `step`, which mutates its own copy. Written out
  * field by field because it runs every frame; phases and effects are flat (but for a
- * Monkey's double), so a spread copies them. `config` is shared: it never changes. `clone.test.ts` catches a nested field added later.
+ * Monkey's tower), so a spread copies them. `config` is shared: it never changes.
+ * `clone.test.ts` catches a nested field added later.
  */
 export function cloneState(s: SimState): SimState {
   return {
@@ -18,9 +19,9 @@ export function cloneState(s: SimState): SimState {
     players: [clonePlayer(s.players[0]), clonePlayer(s.players[1])],
     ball: { ...s.ball },
     net: { ...s.net },
-    // A Monkey's double carries a whole player body.
+    // A Monkey's tower carries whole player bodies.
     effects: s.effects.map((e) =>
-      e.kind === 'monkeyDouble' ? { ...e, body: clonePlayer(e.body) } : { ...e },
+      e.kind === 'hairCloneTower' ? { ...e, clones: e.clones.map(clonePlayer) } : { ...e },
     ),
     score: [s.score[0], s.score[1]],
     servingSide: s.servingSide,

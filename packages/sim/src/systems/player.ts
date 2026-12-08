@@ -1,11 +1,11 @@
 import { physicsOf } from '../characters/stats.ts';
 import { DIVE_FRAMES, PLAYER_GRAVITY, SPIKE_WINDOW_FRAMES } from '../constants.ts';
-import { ignoreEvents, type Emit } from '../events.ts';
+import type { Emit } from '../events.ts';
 import { clamp } from '../math.ts';
 import { fireSkill, startWindup, tryActivateSkill } from '../skills/activation.ts';
 import { bufferDashHit, isArmedDashDue } from '../skills/blazing-dash.ts';
 import { updatePercher } from '../skills/roosters-perch.ts';
-import { tickMonkeyDouble } from '../skills/hair-clone.ts';
+import { hairCloneTowerOf, TOWER_SPEED_SCALE, updateHairCloneTower } from '../skills/hair-clone.ts';
 import { knockbackOn } from '../skills/tiger-claw.ts';
 import type { PlayerState, Side, SimState } from '../types.ts';
 import { feetRangeX, floorYOf } from './court.ts';
@@ -19,7 +19,7 @@ const DIVE_SPEED_FLOOR = 0.15;
 /**
  * One frame for one player: timers, skill, then a Rooster's perch, a skill's forced move (a
  * dash) or their own run / dive / jump / spike and gravity, a Tiger's knockback, then court
- * bounds. Then a Monkey's double copies the move.
+ * bounds. A Monkey's tower walks slower as one, and its clones follow.
  */
 export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: Emit): void {
   const p = state.players[side];
@@ -50,32 +50,21 @@ export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: 
   // A Rooster on its perch moves by the perch's rules, not its legs.
   if (updatePercher(state, side, act, emit)) return;
 
-  moveBody(state, p, act, knockback?.vx ?? 0, emit);
-  updateMonkeyDouble(state, side, act, emit);
+  const shoveVx = knockback?.vx ?? 0;
+  if (hairCloneTowerOf(state, side)) {
+    // The Monkey is the tower's base: it only walks (slower), the top clone jumps and spikes.
+    const walkVx = act.x * physicsOf(p.character).runSpeed * TOWER_SPEED_SCALE;
+    moveBody(state, p, NO_INTENT, shoveVx + walkVx, emit);
+    updateHairCloneTower(state, side, act, emit);
+  } else {
+    moveBody(state, p, act, shoveVx, emit);
+  }
 }
-
-/**
- * A Monkey's double copies what the Monkey did this frame with left and right swapped (aim stays
- * as held, in `touchBall`), with the Monkey's physics, frozen while the Monkey is stone. Its jumps
- * and dives are silent: the Monkey's already made the sound.
- */
-function updateMonkeyDouble(state: SimState, side: Side, act: Intent, emit: Emit): void {
-  const double = tickMonkeyDouble(state, side, emit);
-  if (!double) return;
-  const body = double.body;
-  if (body.hitCooldownFrames > 0) body.hitCooldownFrames -= 1;
-  body.stoneFrames = state.players[side].stoneFrames;
-  // Not read by the sim for the double; the renderer's run animation looks at it.
-  body.prevInput = state.players[side].prevInput;
-  const mirrored: Intent = body.stoneFrames > 0 ? NO_INTENT : { ...act, x: mirrorX(act.x) };
-  moveBody(state, body, mirrored, 0, ignoreEvents);
-}
-
-const mirrorX = (x: Intent['x']): Intent['x'] => (x === 0 ? 0 : x === 1 ? -1 : 1);
 
 /**
  * Moves `p` on their legs (run / dive / jump / spike and gravity) or by a skill's forced move
- * (a dash), shoved sideways by `shoveVx` (a Tiger's knockback), then keeps them in their court.
+ * (a dash), shoved sideways by `shoveVx` (a Tiger's knockback, a Monkey tower's walk), then
+ * keeps them in their court.
  */
 function moveBody(state: SimState, p: PlayerState, act: Intent, shoveVx: number, emit: Emit): void {
   const side = p.side;

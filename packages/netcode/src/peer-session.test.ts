@@ -133,14 +133,14 @@ describe('createPeerSession', () => {
     expect(hashState(a.state)).toBe(hashState(b.state));
   });
 
-  it('stays in sync through Monkey doubles (the double is rolled-back state)', () => {
+  it('stays in sync through Monkey towers (the tower is rolled-back state)', () => {
     const config: MatchConfig = { ...TEST_CONFIG, characters: ['monkey', 'monkey'], winScore: 15 };
     const { link, sessions } = peers(8, config);
     const brains = [createCpuBrain(config.seed, 0), createCpuBrain(config.seed, 1)] as const;
-    let doubleFrames = 0;
+    let towerFrames = 0;
     for (let tick = 0; tick < 7200; tick++) {
       sessions.forEach((s, side) => s.tick(cpuInput(s.state, side as Side, brains[side as Side])));
-      if (sessions[0].state.effects.some((e) => e.kind === 'monkeyDouble')) doubleFrames++;
+      if (sessions[0].state.effects.some((e) => e.kind === 'hairCloneTower')) towerFrames++;
       link.advance();
     }
     for (let tick = 0; tick < 20; tick++) {
@@ -148,7 +148,7 @@ describe('createPeerSession', () => {
       link.advance();
     }
     const [a, b] = sessions;
-    expect(doubleFrames).toBeGreaterThan(0);
+    expect(towerFrames).toBeGreaterThan(0);
     expect(a.state.frame).toBe(b.state.frame);
     expect(hashState(a.state)).toBe(hashState(b.state));
   });

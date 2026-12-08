@@ -29,8 +29,13 @@ export type SimEventBody =
   | { readonly type: 'clawSpike'; readonly side: Side }
   /** The Tiger's opponent touched the claw ball and is knocked back. `side` = who is knocked. */
   | { readonly type: 'clawKnockback'; readonly side: Side }
-  /** The Monkey's double vanished from (x, y): its time ran out or the rally ended. */
-  | { readonly type: 'doubleVanish'; readonly side: Side; readonly x: number; readonly y: number }
+  /** One of the Monkey's clones vanished from (x, y): its time ran out or the rally ended. */
+  | {
+      readonly type: 'hairCloneVanish';
+      readonly side: Side;
+      readonly x: number;
+      readonly y: number;
+    }
   /** "Ready?" is over: the ball is live. */
   | { readonly type: 'rallyStart' }
   | { readonly type: 'point'; readonly scorer: Side; readonly score: readonly [number, number] }

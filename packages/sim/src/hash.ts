@@ -147,9 +147,11 @@ function hashEffect(h: Hasher, e: ActiveEffect): void {
       h.number(e.framesLeft);
       h.number(e.vx);
       break;
-    case 'monkeyDouble':
+    case 'hairCloneTower':
       h.number(e.framesLeft);
-      hashPlayer(h, e.body);
+      h.number(e.riseFramesLeft);
+      h.number(e.clones.length);
+      for (const body of e.clones) hashPlayer(h, body);
       break;
     case 'decoyBall':
       h.number(e.x);

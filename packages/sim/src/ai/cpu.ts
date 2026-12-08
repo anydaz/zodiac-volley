@@ -22,7 +22,12 @@ import {
 } from '../systems/effects.ts';
 import { planDash } from '../skills/blazing-dash.ts';
 import { decoyBallsOf } from '../skills/decoy-split.ts';
-import { monkeyDoubleOf, mirroredXOf } from '../skills/hair-clone.ts';
+import {
+  HAIR_CLONE_COUNT,
+  TOWER_RISE_FRAMES,
+  TOWER_SPEED_SCALE,
+  topCloneOf,
+} from '../skills/hair-clone.ts';
 import { isPerched } from '../skills/roosters-perch.ts';
 import { isClawArmed } from '../skills/tiger-claw.ts';
 import type { SpecOf } from '../skills/skill-spec.ts';
@@ -331,15 +336,19 @@ function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
         nextChance(brain, SKILL_CHANCE_PER_FRAME.roostersPerch)
       );
     case 'hairClone': {
-      // Call the double when the ball comes down on its side out of its own reach but within
-      // the double's (where it would stand, mirrored).
+      // Build the tower when the ball comes down on its side, near enough to the net to spike,
+      // at the top clone's height, and the slower tower can still get under it once risen.
       const { radius, runSpeed } = physicsOf(p.character);
-      const landing = predictLanding(state, floorYOf(state, p.side) - 2 * radius - 10);
-      const reach = runSpeed * landing.frames + radius;
+      // Each storey is two radii: feet on the hitbox top of the body below.
+      const topFeetY = floorYOf(state, p.side) - HAIR_CLONE_COUNT * 2 * radius;
+      const landing = predictLanding(state, topFeetY - 2 * radius - 10);
+      const walkFrames = landing.frames - TOWER_RISE_FRAMES;
+      const reach = runSpeed * TOWER_SPEED_SCALE * walkFrames + radius;
       return (
+        walkFrames > 0 &&
         onSide(state, p.side, landing.x) &&
-        Math.abs(landing.x - p.x) > reach &&
-        Math.abs(landing.x - mirroredXOf(state, p)) <= reach &&
+        Math.abs(landing.x - state.net.x) < SPIKE_MAX_DISTANCE_FROM_NET &&
+        Math.abs(landing.x - p.x) <= reach &&
         nextChance(brain, SKILL_CHANCE_PER_FRAME.hairClone)
       );
     }
@@ -384,11 +393,12 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
   const ball = state.ball;
   const phase = state.phase;
   const { radius, power } = physicsOf(self.character);
-  const landingX = predictLandingX(state, floorYOf(state, side) - 2 * radius - 10);
-  // With a Monkey's double out, it plays the ball with whichever body is nearer to where the
-  // ball comes down, steering the double with mirrored moves.
-  const double = monkeyDoubleOf(state, side)?.body;
-  const p = double && Math.abs(double.x - landingX) < Math.abs(self.x - landingX) ? double : self;
+  // With a Monkey's tower up, it plays the ball with the top clone: walks the tower under the
+  // ball and spikes from up there.
+  const top = topCloneOf(state, side);
+  const p = top ?? self;
+  const standY = top ? top.y : floorYOf(state, side);
+  const landingX = predictLandingX(state, standY - 2 * radius - 10);
 
   // The prototype re-rolls after every touch and at every new round.
   const touchedLastFrame = state.players.some((q) => q.hitCooldownFrames === HIT_COOLDOWN_FRAMES);
@@ -423,19 +433,19 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
   const edge = radius * PLAYER_EDGE_MARGIN;
   targetX = clamp(targetX, courtMin + edge, courtMax - edge);
   if (Math.abs(targetX - p.x) > MOVE_DEADZONE) moveX = sign(targetX - p.x);
-  if (p !== self) moveX = moveX === 0 ? 0 : moveX === 1 ? -1 : 1;
 
   let skillPressed = false;
   if (phase.kind === 'play') {
     // A perched Rooster plays the ball on both sides of the net, and always goes for the spike.
     const perched = isPerched(state, side);
-    const ballInReach = perched || onSide(state, side, ball.x);
+    const ballInReach = perched || top !== undefined || onSide(state, side, ball.x);
     // Under Moon Leap jumps go higher: plan with the real jump, or it jumps over the ball.
     const jumpScale = jumpScaleOf(state, side);
     if (perched) {
       // On the post: jump for anything that would fly past within reach.
       up = !p.isAirborne && jumpWouldMeet(state, p, 1, true);
     } else if (
+      !top &&
       !p.isAirborne &&
       brain.goesForSpike &&
       ballInReach &&
@@ -446,8 +456,9 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
       up = true;
     }
     const near = len(ball.x - p.x, ball.y - (p.y - radius)) < radius + SPIKE_REACH;
-    // A perched Rooster spikes standing on the post too.
-    const canSpike = p.isAirborne || perched || canSpikeFromGroundOf(state, side);
+    // A perched Rooster spikes standing on the post too, and so does a Monkey tower's top clone.
+    const canSpike =
+      p.isAirborne || perched || top !== undefined || canSpikeFromGroundOf(state, side);
     // A Horse's dash spikes whatever it touches by itself; it only needs an aim, held through
     // the dash and kept while it still lands in.
     const isDashing = ownerMotionOf(state, side) !== null;

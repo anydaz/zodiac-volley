@@ -202,14 +202,16 @@ export type ActiveEffect =
     }
   | {
       /**
-       * Monkey: its double, a second Monkey body on the owner's side (`body.side` is the owner).
-       * It copies the Monkey's moves mirrored, and its touches are the Monkey's. Counts down in
-       * live play.
+       * Monkey: its Hair Clone tower. The clones stand on the Monkey's head, one on another
+       * (`clones[0]` lowest, the last one on top; `body.side` is the owner). Their touches are
+       * the Monkey's. Counts down in live play.
        */
-      kind: 'monkeyDouble';
+      kind: 'hairCloneTower';
       readonly owner: Side;
       framesLeft: number;
-      readonly body: PlayerState;
+      /** Frames left of the clones rising into place; nobody in the tower touches the ball. */
+      riseFramesLeft: number;
+      readonly clones: readonly PlayerState[];
     }
   | ({
       /**

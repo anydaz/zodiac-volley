@@ -1,6 +1,6 @@
 import type { ActiveEffect } from '../types.ts';
 import { blazingDashEffect, blazingDashSkill, dashArmedEffect } from './blazing-dash.ts';
-import { hairCloneSkill, monkeyDoubleEffect } from './hair-clone.ts';
+import { hairCloneSkill, hairCloneTowerEffect } from './hair-clone.ts';
 import { decoyArmedEffect, decoyBallEffect, decoySplitSkill } from './decoy-split.ts';
 import { moonLeapEffect, moonLeapSkill } from './moon-leap.ts';
 import { mountainEffect, mountainSkill } from './mountain.ts';
@@ -43,7 +43,7 @@ const EFFECTS: { readonly [K in EffectKind]: EffectModule<K> } = {
   clawArmed: clawArmedEffect,
   clawBall: clawBallEffect,
   clawKnockback: clawKnockbackEffect,
-  monkeyDouble: monkeyDoubleEffect,
+  hairCloneTower: hairCloneTowerEffect,
 };
 
 // The maps are keyed so each module only ever receives its own spec / effect variant; TypeScript
