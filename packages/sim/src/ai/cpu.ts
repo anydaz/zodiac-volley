@@ -24,9 +24,8 @@ import {
 } from '../skills/hair-clone.ts';
 import { isPerched } from '../skills/roosters-perch.ts';
 import { fenceBodyHalfOf, fenceBoxOn, fenceXOn, showFenceOn } from '../skills/show-jump.ts';
-import { isClawArmed, knockbackOn } from '../skills/tiger-claw.ts';
+import { panicOn, roarWaveOf } from '../skills/terrifying-roar.ts';
 import type { SpecOf } from '../skills/skill-spec.ts';
-import { hitboxCentreY } from '../systems/ball-physics.ts';
 import { spikeVelocity, towardNetOf } from '../systems/ball.ts';
 import { floorYAt, floorYOf, netTopYOf } from '../systems/court.ts';
 import type { PlayerState, RngState, Side, SimState } from '../types.ts';
@@ -52,6 +51,11 @@ export type CpuBrain = {
    * `null` while no fake is in play.
    */
   chasesDecoy: boolean | null;
+  /**
+   * While panicked by a Tiger's roar: frames left before it works out that left and right are
+   * swapped (then it pushes the other way). `null` while not panicked.
+   */
+  panicConfusedFrames: number | null;
 };
 
 // Behaviour tuning (prototype). Higher = more aggressive.
@@ -68,7 +72,7 @@ const SKILL_CHANCE_PER_FRAME = {
   decoySplit: 0.1,
   mountain: 0.03,
   roostersPerch: 0.15,
-  tigerClaw: 0.1,
+  terrifyingRoar: 0.05,
   hairClone: 0.3,
 };
 /** The CPU can't tell a Rat's two balls apart either: the chance it chases the fake one. */
@@ -78,6 +82,8 @@ const STORM_WIND_RANGE = 170;
 const PERCH_LOOKAHEAD_FRAMES = 40;
 /** How far from the hitbox (sideways) a ball still counts as reachable from the post, px. */
 const PERCH_REACH_PX = 30;
+/** How long a panicked CPU runs the wrong way before it works out the swap. Higher = worse. */
+const PANIC_CONFUSED_FRAMES = 45;
 const MOVE_DEADZONE = 4;
 
 /** A CPU brain for `side`, seeded from the match seed on a separate stream. */
@@ -92,6 +98,7 @@ export function createCpuBrain(matchSeed: number, side: Side): CpuBrain {
     goesForSpike: true,
     spikeAim: null,
     chasesDecoy: null,
+    panicConfusedFrames: null,
   };
 }
 
@@ -165,29 +172,13 @@ function jumpWouldMeet(state: SimState, p: PlayerState, jumpScale = 1, anyTime =
   return false;
 }
 
-/**
- * Where the ball leaves a touch by `p`: pushed out of the hitbox, away from its centre. A heavy
- * Tiger claw spike is steep enough for this to decide whether it clears the net.
- */
-function contactPointOf(state: SimState, p: PlayerState): { x: number; y: number } {
-  const { radius } = physicsOf(p.character);
-  const cy = hitboxCentreY(p);
-  const dx = state.ball.x - p.x;
-  const dy = state.ball.y - cy;
-  const d = len(dx, dy) || 1;
-  return {
-    x: p.x + (dx / d) * (BALL_RADIUS + radius + 1),
-    y: cy + (dy / d) * (BALL_RADIUS + radius + 1),
-  };
-}
-
 /** Would a spike with `aim` clear the net and land in the opponent's court? */
 function spikeLandsIn(state: SimState, p: PlayerState, aim: SpikeAim): boolean {
   const v = spikeVelocity(p, aim, spikeBoostOf(state, p.side));
   const windAccel = ballAccelXOf(state) ?? 0;
   const netX = state.net.x;
   const netTopY = netTopYOf(state);
-  let { x, y } = isClawArmed(state, p.side) ? contactPointOf(state, p) : state.ball;
+  let { x, y } = state.ball;
   let { vx, vy } = v;
   for (let i = 0; i < 300; i++) {
     const px = x;
@@ -293,8 +284,6 @@ function pickSpikeAim(state: SimState, p: PlayerState, brain: CpuBrain): SpikeAi
 
 function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
   if (p.skillCooldownFrames > 0 || p.castFrames > 0 || p.stoneFrames > 0) return false;
-  // Knocked back or stunned by a Tiger's claw: the press would be ignored, so don't spend it.
-  if (knockbackOn(state, p.side)) return false;
   if (state.phase.kind !== 'play') return false;
   const opponent = state.players[p.side === 0 ? 1 : 0];
   const ball = state.ball;
@@ -379,16 +368,17 @@ function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
         nextChance(brain, SKILL_CHANCE_PER_FRAME.hairClone)
       );
     }
-    case 'tigerClaw': {
-      // Arm the claw when it's going for a spike and the ball will come down on its side within
-      // reach of the net: the arm waits for the spike.
-      const { radius } = physicsOf(p.character);
-      const landingX = predictLandingX(state, floorYOf(state, p.side) - 2 * radius - 10);
+    case 'terrifyingRoar': {
+      // Roar when the ball is heading to the opponent's side: they will be on the ground,
+      // running to meet it, when the wave gets there.
+      const { radius } = physicsOf(opponent.character);
+      const landingX = predictLandingX(state, floorYOf(state, opponent.side) - 2 * radius - 10);
       return (
-        brain.goesForSpike &&
-        onSide(state, p.side, landingX) &&
-        Math.abs(landingX - state.net.x) < SPIKE_MAX_DISTANCE_FROM_NET &&
-        nextChance(brain, SKILL_CHANCE_PER_FRAME.tigerClaw)
+        !roarWaveOf(state, p.side) &&
+        !panicOn(state, opponent.side) &&
+        !opponent.isAirborne &&
+        onSide(state, opponent.side, landingX) &&
+        nextChance(brain, SKILL_CHANCE_PER_FRAME.terrifyingRoar)
       );
     }
   }
@@ -514,8 +504,26 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
     }
     skillPressed = wantsSkill(state, self, brain);
   }
+  moveX = unpanicked(state, side, brain, moveX);
 
   return toInputFrame(self, { moveX, up, down, hitPressed, skillPressed });
+}
+
+/**
+ * Where to push the stick to go `moveX` under a Tiger's roar: the wrong way at first, then,
+ * once it has worked out the swap, the other way.
+ */
+function unpanicked(state: SimState, side: Side, brain: CpuBrain, moveX: -1 | 0 | 1): -1 | 0 | 1 {
+  if (!panicOn(state, side)) {
+    brain.panicConfusedFrames = null;
+    return moveX;
+  }
+  brain.panicConfusedFrames ??= PANIC_CONFUSED_FRAMES;
+  if (brain.panicConfusedFrames > 0) {
+    brain.panicConfusedFrames -= 1;
+    return moveX;
+  }
+  return moveX === 0 ? 0 : moveX === 1 ? -1 : 1;
 }
 
 /**

@@ -22,10 +22,8 @@ export type SimEventBody =
   | { readonly type: 'decoySplit'; readonly side: Side }
   /** The Rat's fake ball popped at (x, y). `side` = the Rat. */
   | { readonly type: 'decoyPop'; readonly side: Side; readonly x: number; readonly y: number }
-  /** The Tiger hit a claw spike. */
-  | { readonly type: 'clawSpike'; readonly side: Side }
-  /** The Tiger's opponent touched the claw ball and is knocked back. `side` = who is knocked. */
-  | { readonly type: 'clawKnockback'; readonly side: Side }
+  /** The Tiger's shockwave panicked a player. `side` = who panics. */
+  | { readonly type: 'roarPanic'; readonly side: Side }
   /** One of the Monkey's clones vanished from (x, y): its time ran out or the rally ended. */
   | {
       readonly type: 'hairCloneVanish';

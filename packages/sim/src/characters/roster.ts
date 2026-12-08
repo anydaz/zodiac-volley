@@ -148,18 +148,16 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
     id: 'tiger',
     stats: { speed: 2, power: 4, size: 3 },
     skill: {
-      id: 'tigerClaw',
+      id: 'terrifyingRoar',
       cooldownSec: 18,
-      // Arms at once: the claw waits for the Tiger's next spike.
-      windupFrames: 0,
-      // Higher = a faster, steeper claw spike.
-      spikeSpeedScale: 1.5,
-      spikeDropBoost: 4,
-      // Higher = the receiver lands further back and out of position for longer.
-      knockbackPx: 240,
-      knockbackFrames: 18,
-      // Then stunned where the shove left them (0.5 s); the whole lock is shove + this.
-      immobilizeFrames: 30,
+      // The roar before the wave (~0.25 s): the tell an opponent can jump on.
+      windupFrames: 15,
+      // Crosses the 800 px court in about 0.6 s. Higher = harder to time a jump over it.
+      waveSpeedPx: 22,
+      // Higher = the opponent plays with swapped controls for longer.
+      panicSec: 2,
+      // Little scared steps. Lower = slower while panicked.
+      panicRunScale: 0.6,
     },
   },
   monkey: {
