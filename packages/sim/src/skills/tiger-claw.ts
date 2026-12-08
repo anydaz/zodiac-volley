@@ -20,6 +20,7 @@ export const tigerClawSkill: SkillModule<'tigerClaw'> = {
       spikeDropBoost: spec.spikeDropBoost,
       knockbackPx: spec.knockbackPx,
       knockbackFrames: spec.knockbackFrames,
+      immobilizeFrames: spec.immobilizeFrames,
     });
   },
 };
@@ -38,23 +39,37 @@ export const clawArmedEffect: EffectModule<'clawArmed'> = {
 
 export const clawBallEffect: EffectModule<'clawBall'> = { kind: 'clawBall', countdown: 'never' };
 
-// Counted after both players moved, so a knockback of N frames shoves and locks for N frames.
+// Counted after both players moved, so a knockback of N frames locks for N frames: the shove,
+// then the stun.
 export const clawKnockbackEffect: EffectModule<'clawKnockback'> = {
   kind: 'clawKnockback',
   countdown: 'everyFrame',
 };
 
-/** The knockback `side` is under (from the opponent's claw), if any. */
+/** The knockback `side` is under (from the opponent's claw), shove or stun, if any. */
 export function knockbackOn(state: SimState, side: Side): ClawKnockback | undefined {
   return state.effects.find(
     (e): e is ClawKnockback => e.kind === 'clawKnockback' && e.owner !== side,
   );
 }
 
+/** The px `side` is shoved this frame by a claw knockback: 0 once it turns into the stun. */
+export function knockbackShoveOf(state: SimState, side: Side): number {
+  const knockback = knockbackOn(state, side);
+  if (!knockback || knockback.framesLeft <= knockback.immobilizeFrames) return 0;
+  return knockback.vx;
+}
+
+/** True while `side` is stunned after a claw knockback's shove (for the renderer). */
+export function isClawStunned(state: SimState, side: Side): boolean {
+  const knockback = knockbackOn(state, side);
+  return knockback !== undefined && knockback.framesLeft <= knockback.immobilizeFrames;
+}
+
 /**
  * Called on every touch, before the ball's new velocity is set. A touch ends the claw ball; if
- * `p` is the Tiger's opponent, they are knocked back toward their baseline and lose their spike
- * and dive. A Rooster on its perch stays on the post and is only locked.
+ * `p` is the Tiger's opponent, they are knocked back toward their baseline, then stunned, and lose
+ * their spike and dive. A Rooster on its perch stays on the post and is only locked.
  */
 export function strikeClawBall(state: SimState, p: PlayerState, emit: Emit): void {
   const claw = state.effects.find((e) => e.kind === 'clawBall');
@@ -68,8 +83,9 @@ export function strikeClawBall(state: SimState, p: PlayerState, emit: Emit): voi
   state.effects.push({
     kind: 'clawKnockback',
     owner: claw.owner,
-    framesLeft: claw.knockbackFrames,
+    framesLeft: claw.knockbackFrames + claw.immobilizeFrames,
     vx: isShoved ? (towardBaseline * claw.knockbackPx) / claw.knockbackFrames : 0,
+    immobilizeFrames: claw.immobilizeFrames,
   });
   p.spikeFrames = 0;
   p.dive = null;
@@ -89,6 +105,7 @@ export function releaseClaw(state: SimState, side: Side, emit: Emit): void {
     owner: side,
     knockbackPx: armed.knockbackPx,
     knockbackFrames: armed.knockbackFrames,
+    immobilizeFrames: armed.immobilizeFrames,
   });
   emit({ type: 'clawSpike', side });
 }

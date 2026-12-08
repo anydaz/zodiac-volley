@@ -2,6 +2,7 @@ import {
   floorYOf,
   FRAMES_PER_SECOND,
   hitboxRadius,
+  isClawStunned,
   type CharacterId,
   type PlayerState,
   type Side,
@@ -27,7 +28,35 @@ export type PlayerView = {
 const hasMoonLeap = (state: SimState, side: Side): boolean =>
   state.effects.some((e) => e.kind === 'moonLeap' && e.owner === side);
 
-/** One player: shadow, skill glows, the animal and the petrify countdown. */
+// Stunned after a Tiger's claw: little stars circling over the head.
+const STUN_STAR_COUNT = 3;
+const STUN_ORBIT_X = 22;
+const STUN_ORBIT_Y = 5;
+const STUN_SPIN_PER_TICK = 0.18;
+
+function createStunStars(): Container {
+  const stars = new Container();
+  for (let i = 0; i < STUN_STAR_COUNT; i++) {
+    stars.addChild(
+      new Graphics().star(0, 0, 4, 8, 3).fill('#ffe65a').stroke({ width: 1, color: '#7a4a00' }),
+    );
+  }
+  return stars;
+}
+
+function placeStunStars(stars: Container, x: number, y: number, tick: number): void {
+  stars.children.forEach((star, i) => {
+    const angle = tick * STUN_SPIN_PER_TICK + (i * 2 * Math.PI) / STUN_STAR_COUNT;
+    star.position.set(
+      Math.round((x + Math.cos(angle) * STUN_ORBIT_X) / 2) * 2,
+      Math.round((y + Math.sin(angle) * STUN_ORBIT_Y) / 2) * 2,
+    );
+    // The ones behind the head look smaller.
+    star.scale.set(Math.sin(angle) >= 0 ? 1 : 0.7);
+  });
+}
+
+/** One player: shadow, skill glows, the animal, the petrify countdown and the claw stun stars. */
 export function createPlayerView(
   scene: Scene,
   layer: Container,
@@ -42,7 +71,8 @@ export function createPlayerView(
   const shadow = createShadow(scene.shadowFrames);
   const glow = new Graphics().circle(0, 0, 1).fill('#ffffff');
   const stoneTimer = createPixelText(font, { color: '#dddddd' });
-  root.addChild(shadow.view, glow, stoneTimer.root);
+  const stunStars = createStunStars();
+  root.addChild(shadow.view, glow, stoneTimer.root, stunStars);
   layer.addChild(root);
 
   // The body is rebuilt when the sprite choice changes (dev toggle F3), between frames.
@@ -90,6 +120,9 @@ export function createPlayerView(
           Math.round((p.y - radius * 2 - 40) / 2) * 2,
         );
       }
+
+      stunStars.visible = isClawStunned(state, side);
+      if (stunStars.visible) placeStunStars(stunStars, p.x, p.y - radius * 2 - 8, tick);
     },
     destroy: () => {
       body?.destroy();

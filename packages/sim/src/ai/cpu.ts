@@ -30,7 +30,7 @@ import {
   hairCloneTowerOf,
 } from '../skills/hair-clone.ts';
 import { isPerched } from '../skills/roosters-perch.ts';
-import { isClawArmed } from '../skills/tiger-claw.ts';
+import { isClawArmed, knockbackOn } from '../skills/tiger-claw.ts';
 import type { SpecOf } from '../skills/skill-spec.ts';
 import { hitboxCentreY } from '../systems/ball-physics.ts';
 import { spikeVelocity, towardNetOf } from '../systems/ball.ts';
@@ -280,6 +280,8 @@ function pickSpikeAim(state: SimState, p: PlayerState, brain: CpuBrain): SpikeAi
 
 function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
   if (p.skillCooldownFrames > 0 || p.castFrames > 0 || p.stoneFrames > 0) return false;
+  // Knocked back or stunned by a Tiger's claw: the press would be ignored, so don't spend it.
+  if (knockbackOn(state, p.side)) return false;
   if (state.phase.kind !== 'play') return false;
   const opponent = state.players[p.side === 0 ? 1 : 0];
   const ball = state.ball;

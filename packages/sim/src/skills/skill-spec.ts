@@ -106,6 +106,8 @@ export type SkillSpec =
       readonly knockbackPx: number;
       /** Frames the shove takes; the receiver can't act during them. */
       readonly knockbackFrames: number;
+      /** Frames after the shove that the receiver stays stunned: no run, jump, dive or hit. */
+      readonly immobilizeFrames: number;
     }
   | {
       readonly id: 'hairClone';
