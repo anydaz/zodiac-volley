@@ -23,7 +23,9 @@ import {
 import { planDash } from '../skills/blazing-dash.ts';
 import { decoyBallsOf } from '../skills/decoy-split.ts';
 import { isPerched } from '../skills/roosters-perch.ts';
+import { isClawArmed } from '../skills/tiger-claw.ts';
 import type { SpecOf } from '../skills/skill-spec.ts';
+import { hitboxCentreY } from '../systems/ball-physics.ts';
 import { spikeVelocity, towardNetOf } from '../systems/ball.ts';
 import { floorYAt, floorYOf, netTopYOf } from '../systems/court.ts';
 import type { PlayerState, RngState, Side, SimState } from '../types.ts';
@@ -65,6 +67,7 @@ const SKILL_CHANCE_PER_FRAME = {
   decoySplit: 0.1,
   mountain: 0.03,
   roostersPerch: 0.15,
+  tigerClaw: 0.1,
 };
 /** The CPU can't tell a Rat's two balls apart either: the chance it chases the fake one. */
 const CHASES_DECOY_CHANCE = 0.5;
@@ -149,13 +152,26 @@ function jumpWouldMeet(state: SimState, p: PlayerState, jumpScale = 1, anyTime =
   return false;
 }
 
+/**
+ * Where the ball leaves a touch by `p`: pushed out of the hitbox, away from its centre. A heavy
+ * Tiger claw spike is steep enough for this to decide whether it clears the net.
+ */
+function contactPointOf(state: SimState, p: PlayerState): { x: number; y: number } {
+  const { radius } = physicsOf(p.character);
+  const cy = hitboxCentreY(p);
+  const dx = state.ball.x - p.x;
+  const dy = state.ball.y - cy;
+  const d = len(dx, dy) || 1;
+  return { x: p.x + (dx / d) * (BALL_RADIUS + radius + 1), y: cy + (dy / d) * (BALL_RADIUS + radius + 1) };
+}
+
 /** Would a spike with `aim` clear the net and land in the opponent's court? */
 function spikeLandsIn(state: SimState, p: PlayerState, aim: SpikeAim): boolean {
   const v = spikeVelocity(p, aim, spikeBoostOf(state, p.side));
   const windAccel = ballAccelXOf(state) ?? 0;
   const netX = state.net.x;
   const netTopY = netTopYOf(state);
-  let { x, y } = state.ball;
+  let { x, y } = isClawArmed(state, p.side) ? contactPointOf(state, p) : state.ball;
   let { vx, vy } = v;
   for (let i = 0; i < 300; i++) {
     const px = x;
@@ -303,6 +319,18 @@ function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
         perchWouldReach(state, p, skill) &&
         nextChance(brain, SKILL_CHANCE_PER_FRAME.roostersPerch)
       );
+    case 'tigerClaw': {
+      // Arm the claw when it's going for a spike and the ball will come down on its side within
+      // reach of the net: the arm waits for the spike.
+      const { radius } = physicsOf(p.character);
+      const landingX = predictLandingX(state, floorYOf(state, p.side) - 2 * radius - 10);
+      return (
+        brain.goesForSpike &&
+        onSide(state, p.side, landingX) &&
+        Math.abs(landingX - state.net.x) < SPIKE_MAX_DISTANCE_FROM_NET &&
+        nextChance(brain, SKILL_CHANCE_PER_FRAME.tigerClaw)
+      );
+    }
   }
 }
 

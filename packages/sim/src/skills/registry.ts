@@ -9,6 +9,7 @@ import type { EffectKind, EffectModule, SkillModule } from './skill-module.ts';
 import type { SkillId, SkillSpec } from './skill-spec.ts';
 import { stoneGazeSkill } from './stone-gaze.ts';
 import { stormWindEffect, stormWindSkill } from './storm-wind.ts';
+import { clawArmedEffect, clawBallEffect, clawKnockbackEffect, tigerClawSkill } from './tiger-claw.ts';
 
 const SKILLS: { readonly [K in SkillId]: SkillModule<K> } = {
   plow: plowSkill,
@@ -19,6 +20,7 @@ const SKILLS: { readonly [K in SkillId]: SkillModule<K> } = {
   decoySplit: decoySplitSkill,
   mountain: mountainSkill,
   roostersPerch: roostersPerchSkill,
+  tigerClaw: tigerClawSkill,
 };
 
 const EFFECTS: { readonly [K in EffectKind]: EffectModule<K> } = {
@@ -31,6 +33,9 @@ const EFFECTS: { readonly [K in EffectKind]: EffectModule<K> } = {
   decoyBall: decoyBallEffect,
   mountain: mountainEffect,
   perch: perchEffect,
+  clawArmed: clawArmedEffect,
+  clawBall: clawBallEffect,
+  clawKnockback: clawKnockbackEffect,
 };
 
 // The maps are keyed so each module only ever receives its own spec / effect variant; TypeScript

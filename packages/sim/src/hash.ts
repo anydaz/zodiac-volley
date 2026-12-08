@@ -133,6 +133,20 @@ function hashEffect(h: Hasher, e: ActiveEffect): void {
       h.number(e.spreadVxScale);
       h.number(e.spreadVy);
       break;
+    case 'clawArmed':
+      h.number(e.spikeSpeedScale);
+      h.number(e.spikeDropBoost);
+      h.number(e.knockbackPx);
+      h.number(e.knockbackFrames);
+      break;
+    case 'clawBall':
+      h.number(e.knockbackPx);
+      h.number(e.knockbackFrames);
+      break;
+    case 'clawKnockback':
+      h.number(e.framesLeft);
+      h.number(e.vx);
+      break;
     case 'decoyBall':
       h.number(e.x);
       h.number(e.y);

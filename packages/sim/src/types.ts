@@ -168,6 +168,38 @@ export type ActiveEffect =
       /** Frames left in this stage; while perched, live-play frames left on the post. */
       framesLeft: number;
     } & PerchStage)
+  | {
+      /**
+       * Tiger: Tiger Claw is armed. The Tiger's next spike is a claw spike, heavier by these
+       * numbers. Holds the owner's cooldown; used up if the rally ends first.
+       */
+      kind: 'clawArmed';
+      readonly owner: Side;
+      readonly spikeSpeedScale: number;
+      readonly spikeDropBoost: number;
+      readonly knockbackPx: number;
+      readonly knockbackFrames: number;
+    }
+  | {
+      /**
+       * Tiger: the ball was last hit by a claw spike. The next touch ends it; if that touch is
+       * the opponent's, they are knocked back.
+       */
+      kind: 'clawBall';
+      readonly owner: Side;
+      readonly knockbackPx: number;
+      readonly knockbackFrames: number;
+    }
+  | {
+      /**
+       * Tiger: the owner's opponent touched a claw ball and is shoved toward their baseline by
+       * `vx` px per frame (0 for a perched Rooster), unable to act, while it lasts.
+       */
+      kind: 'clawKnockback';
+      readonly owner: Side;
+      framesLeft: number;
+      readonly vx: number;
+    }
   | ({
       /**
        * Rat: the fake ball of a split, a ball like `SimState.ball` that can't score. It pops when

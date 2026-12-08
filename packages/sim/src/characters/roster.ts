@@ -10,6 +10,7 @@ export const CHARACTER_IDS = [
   'rat',
   'goat',
   'rooster',
+  'tiger',
 ] as const;
 
 export type CharacterId = (typeof CHARACTER_IDS)[number];
@@ -140,6 +141,22 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
       hopFrames: 20,
       hopDistancePx: 60,
       hopArcPx: 28,
+    },
+  },
+  tiger: {
+    id: 'tiger',
+    stats: { speed: 2, power: 4, size: 3 },
+    skill: {
+      id: 'tigerClaw',
+      cooldownSec: 18,
+      // Arms at once: the claw waits for the Tiger's next spike.
+      windupFrames: 0,
+      // Higher = a faster, steeper claw spike.
+      spikeSpeedScale: 1.5,
+      spikeDropBoost: 4,
+      // Higher = the receiver lands further back and out of position for longer.
+      knockbackPx: 80,
+      knockbackFrames: 12,
     },
   },
 };
