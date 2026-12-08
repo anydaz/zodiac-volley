@@ -21,8 +21,7 @@ function subjectOf(event: SimEvent): string {
     case 'deflect':
     case 'decoySplit':
     case 'decoyPop':
-    case 'clawSpike':
-    case 'clawKnockback':
+    case 'roarPanic':
     case 'fenceBonk':
     case 'fenceVanish':
       return String(event.side);

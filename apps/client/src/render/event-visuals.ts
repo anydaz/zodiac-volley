@@ -22,8 +22,8 @@ const SHAKE_PX = {
   petrify: 6,
   fenceDrop: 10,
   fenceBonk: 3,
-  claw: 18,
-  knockback: 8,
+  roar: 16,
+  panic: 4,
   point: 6,
 } as const;
 /** Mountain: dust bursts spread across the Goat's side as the ground heaves up. */
@@ -32,6 +32,8 @@ const QUAKE_DUST_COUNT = 4;
 const FENCE_PUFF_ABOVE_FLOOR_PX = 48;
 const SHOUT_COLOR = '#ffe14d';
 const PETRIFIED_COLOR = '#d0d0d0';
+const PANIC_COLOR = '#8fd3ff';
+const PANIC_ABOVE_SHOUT_PX = 28;
 
 const hasMoonLeap = (state: SimState, side: Side): boolean =>
   state.effects.some((e) => e.kind === 'moonLeap' && e.owner === side);
@@ -87,6 +89,13 @@ export function showEventVisuals(
         for (let level = 1; level <= count; level++) {
           vfx.smokePuff(monkey.x, monkey.y - level * 2 * radius - radius);
         }
+      } else if (event.skill === 'terrifyingRoar') {
+        // The roar bursts out of the Tiger and the whole court shakes; the wave rolls from here.
+        const tiger = state.players[event.side];
+        const radius = hitboxRadius(tiger.character);
+        vfx.roarBurst(tiger.x, tiger.y - radius * 1.4);
+        vfx.dust(tiger.x, floorYOf(state, event.side));
+        vfx.shake(SHAKE_PX.roar);
       } else if (event.skill === 'roostersPerch') {
         // Takes off from the floor in a puff of sand (the flap has already lifted it a little).
         vfx.dust(state.players[event.side].x, floorYOf(state, event.side));
@@ -101,15 +110,11 @@ export function showEventVisuals(
         vfx.shake(SHAKE_PX.quake);
       }
       break;
-    case 'clawSpike':
-      // On top of the spike's sparks: claw marks and the biggest shake in the game.
-      vfx.clawSlash(state.ball.x, state.ball.y);
-      vfx.shake(SHAKE_PX.claw);
-      break;
-    case 'clawKnockback': {
-      const p = state.players[event.side];
-      vfx.dust(p.x, floorYOf(state, event.side));
-      vfx.shake(SHAKE_PX.knockback);
+    case 'roarPanic': {
+      const at = overHead(state, event.side);
+      // Above where a skill shout would be, so the two never overlap.
+      vfx.popup(at.x, at.y - PANIC_ABOVE_SHOUT_PX, text.panicked, PANIC_COLOR);
+      vfx.shake(SHAKE_PX.panic);
       break;
     }
     case 'decoySplit':

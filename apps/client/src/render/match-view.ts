@@ -4,7 +4,6 @@ import {
   floorYAt,
   floorYOf,
   hitboxRadius,
-  isClawBall,
   type Side,
   type SimEvent,
   type SimState,
@@ -83,8 +82,10 @@ export function createMatchView(
           vfx.moonTrail(p.x, p.y - hitboxRadius(p.character));
         }
       }
-      if (isClawBall(state) && state.phase.kind === 'play') {
-        vfx.clawTrail(state.ball.x, state.ball.y);
+      if (state.phase.kind === 'play') {
+        for (const effect of state.effects) {
+          if (effect.kind === 'roarWave') vfx.roarRipple(effect.x, floorYAt(state, effect.x));
+        }
       }
       fence.afterStep();
       vfx.afterStep(state);

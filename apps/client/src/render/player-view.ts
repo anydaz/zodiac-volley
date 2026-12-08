@@ -2,7 +2,7 @@ import {
   floorYOf,
   FRAMES_PER_SECOND,
   hitboxRadius,
-  isClawStunned,
+  panicOn,
   type CharacterId,
   type PlayerState,
   type Side,
@@ -28,35 +28,34 @@ export type PlayerView = {
 const hasMoonLeap = (state: SimState, side: Side): boolean =>
   state.effects.some((e) => e.kind === 'moonLeap' && e.owner === side);
 
-// Stunned after a Tiger's claw: little stars circling over the head.
-const STUN_STAR_COUNT = 3;
-const STUN_ORBIT_X = 22;
-const STUN_ORBIT_Y = 5;
-const STUN_SPIN_PER_TICK = 0.18;
+// Panicked by a Tiger's roar: fur on end, a sweat drop, and a nervous shiver.
+const PANIC_FUR_COUNT = 5;
+const PANIC_SHIVER_PX = 2;
+const PANIC_SHIVER_EVERY_TICKS = 3;
 
-function createStunStars(): Container {
-  const stars = new Container();
-  for (let i = 0; i < STUN_STAR_COUNT; i++) {
-    stars.addChild(
-      new Graphics().star(0, 0, 4, 8, 3).fill('#ffe65a').stroke({ width: 1, color: '#7a4a00' }),
-    );
+function createPanicMarks(): Container {
+  const marks = new Container();
+  // Fur standing on end: short spikes fanned over the head.
+  const fur = new Graphics();
+  for (let i = 0; i < PANIC_FUR_COUNT; i++) {
+    const angle = Math.PI * (1.2 + (0.6 * i) / (PANIC_FUR_COUNT - 1));
+    const x = Math.cos(angle) * 10;
+    const y = Math.sin(angle) * 10;
+    fur.moveTo(x, y).lineTo(x * 1.8, y * 1.8);
   }
-  return stars;
+  fur.stroke({ width: 2, color: '#3a2410' });
+  const drop = new Graphics()
+    .moveTo(0, -7)
+    .bezierCurveTo(5, 0, 4, 5, 0, 5)
+    .bezierCurveTo(-4, 5, -5, 0, 0, -7)
+    .fill('#8fd3ff')
+    .stroke({ width: 1, color: '#2a6a9a' });
+  drop.position.set(18, 6);
+  marks.addChild(fur, drop);
+  return marks;
 }
 
-function placeStunStars(stars: Container, x: number, y: number, tick: number): void {
-  stars.children.forEach((star, i) => {
-    const angle = tick * STUN_SPIN_PER_TICK + (i * 2 * Math.PI) / STUN_STAR_COUNT;
-    star.position.set(
-      Math.round((x + Math.cos(angle) * STUN_ORBIT_X) / 2) * 2,
-      Math.round((y + Math.sin(angle) * STUN_ORBIT_Y) / 2) * 2,
-    );
-    // The ones behind the head look smaller.
-    star.scale.set(Math.sin(angle) >= 0 ? 1 : 0.7);
-  });
-}
-
-/** One player: shadow, skill glows, the animal, the petrify countdown and the claw stun stars. */
+/** One player: shadow, skill glows, the animal, the petrify countdown and a roar's panic. */
 export function createPlayerView(
   scene: Scene,
   layer: Container,
@@ -71,8 +70,8 @@ export function createPlayerView(
   const shadow = createShadow(scene.shadowFrames);
   const glow = new Graphics().circle(0, 0, 1).fill('#ffffff');
   const stoneTimer = createPixelText(font, { color: '#dddddd' });
-  const stunStars = createStunStars();
-  root.addChild(shadow.view, glow, stoneTimer.root, stunStars);
+  const panicMarks = createPanicMarks();
+  root.addChild(shadow.view, glow, stoneTimer.root, panicMarks);
   layer.addChild(root);
 
   // The body is rebuilt when the sprite choice changes (dev toggle F3), between frames.
@@ -121,8 +120,14 @@ export function createPlayerView(
         );
       }
 
-      stunStars.visible = isClawStunned(state, side);
-      if (stunStars.visible) placeStunStars(stunStars, p.x, p.y - radius * 2 - 8, tick);
+      const isPanicked = panicOn(state, side) !== undefined;
+      panicMarks.visible = isPanicked;
+      // The shiver moves the whole player (body, glow, marks) but not where the sim has them.
+      const shiver = Math.floor(tick / PANIC_SHIVER_EVERY_TICKS) % 2 === 0 ? 1 : -1;
+      root.position.x = isPanicked ? shiver * PANIC_SHIVER_PX : 0;
+      if (isPanicked) {
+        panicMarks.position.set(Math.round(p.x / 2) * 2, Math.round((p.y - radius * 2) / 2) * 2);
+      }
     },
     destroy: () => {
       body?.destroy();

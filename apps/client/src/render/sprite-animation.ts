@@ -1,10 +1,4 @@
-import {
-  hairCloneTowerOf,
-  knockbackOn,
-  perchOf,
-  type PlayerState,
-  type SimState,
-} from '@zodiac/sim';
+import { hairCloneTowerOf, perchOf, type PlayerState, type SimState } from '@zodiac/sim';
 
 import type { AnimationName } from '../assets/animations';
 import { facingOf, isRunning } from './player-motion';
@@ -13,8 +7,6 @@ import { facingOf, isRunning } from './player-motion';
 export function animationFor(p: PlayerState, state: SimState): AnimationName {
   const phase = state.phase;
   if (phase.kind === 'over') return phase.winner === p.side ? 'win' : 'lose';
-  // Knocked back and then stunned by a Tiger's claw: staggering, whatever else it was doing.
-  if (knockbackOn(state, p.side)) return 'lose';
   if (p.castFrames > 0) return 'skill';
   // Hair Clone tower: the Monkey and the middle clones brace under the one above; the top clone
   // plays as usual.
