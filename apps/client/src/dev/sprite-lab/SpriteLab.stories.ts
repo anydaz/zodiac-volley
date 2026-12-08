@@ -63,6 +63,8 @@ export const Horse: Story = { args: { character: 'horse' } };
 
 export const Goat: Story = { args: { character: 'goat' } };
 
+export const Rooster: Story = { args: { character: 'rooster' } };
+
 export const OxAllAnimations: Story = {
   name: 'Ox · all animations',
   args: { character: 'ox', animation: 'all', zoom: 1 },
@@ -96,4 +98,9 @@ export const HorseAllAnimations: Story = {
 export const GoatAllAnimations: Story = {
   name: 'Goat · all animations',
   args: { character: 'goat', animation: 'all', zoom: 1 },
+};
+
+export const RoosterAllAnimations: Story = {
+  name: 'Rooster · all animations',
+  args: { character: 'rooster', animation: 'all', zoom: 1 },
 };

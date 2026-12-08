@@ -46,6 +46,12 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
     skillName: 'Mountain',
     skillDescription: 'Stomp! Your whole side and the net rise up for 5s. Hit over that!',
   },
+  rooster: {
+    name: 'Rooster',
+    skillName: 'Rooster’s Perch',
+    skillDescription:
+      'From the sand: flap onto the net post for 6s. Jump, bump and spike from up there!',
+  },
 };
 
 /** Who's who in a match: "You" and "CPU", or "Player 1" and "Player 2". */
@@ -121,7 +127,7 @@ export const STRINGS = {
     rivalPicking: 'Rival is choosing…',
     rivalReady: 'Rival is ready',
     getReady: 'Get ready!',
-    selectHint: 'A / D or ← → to choose · Enter to confirm · Esc to leave',
+    selectHint: 'WASD or arrows to choose · Enter to confirm · Esc to leave',
     leave: 'Leave',
     reconnecting: 'Connection lost · reconnecting…',
     rivalDropped: 'Rival lost connection · waiting…',
@@ -161,8 +167,8 @@ export const STRINGS = {
     p1: 'P1',
     p2: 'P2',
     locked: '✓',
-    hintVsCpu: 'A / D or ← → to choose · Enter to confirm · Esc to go back',
-    hintVersus: 'P1: A / D + Z  ·  P2: ← → + Enter  ·  Esc to go back',
+    hintVsCpu: 'WASD or arrows to choose · Enter to confirm · Esc to go back',
+    hintVersus: 'P1: WASD + Z  ·  P2: arrows + Enter  ·  Esc to go back',
   },
   pause: {
     heading: 'Paused',

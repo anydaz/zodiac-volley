@@ -1,4 +1,11 @@
-import { constants, hitboxRadius, type Side, type SimEvent, type SimState } from '@zodiac/sim';
+import {
+  constants,
+  floorYOf,
+  hitboxRadius,
+  type Side,
+  type SimEvent,
+  type SimState,
+} from '@zodiac/sim';
 
 import { assertNever } from '../lib/assert-never';
 import type { MatchText } from './match-text';
@@ -64,6 +71,9 @@ export function showEventVisuals(
         const p = state.players[event.side];
         if (!p.isAirborne) vfx.dust(p.x);
         vfx.shake(SHAKE_PX.dash);
+      } else if (event.skill === 'roostersPerch') {
+        // Takes off from the floor in a puff of sand (the flap has already lifted it a little).
+        vfx.dust(state.players[event.side].x, floorYOf(state, event.side));
       } else if (event.skill === 'mountain') {
         // The whole side heaves up: dust all along it.
         const { NET_CENTER_X, WORLD_WIDTH, GROUND_Y } = constants;

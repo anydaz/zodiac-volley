@@ -188,6 +188,33 @@ const FEATURES: Readonly<Record<CharacterId, Features>> = {
     eyes: 'round',
     cheeks: false,
   },
+  rooster: {
+    // Dark sickle tail feathers, a red comb and wattle, a yellow beak.
+    tail: (g, c) => {
+      outlinedCurve(g, [-16, -30], [-44, -50], [-40, -76], c.dark, c.dark, 7);
+      outlinedCurve(g, [-16, -24], [-50, -30], [-48, -58], c.dark, c.dark, 6);
+    },
+    back: (g, c) => {
+      blob(g, -2, -88, 6, 7, c.accent, c.dark);
+      blob(g, 8, -92, 7, 8, c.accent, c.dark);
+    },
+    front: (g, c) => {
+      blob(g, 18, -88, 6, 7, c.accent, c.dark);
+      triangle(
+        g,
+        [
+          [26, -64],
+          [42, -58],
+          [26, -52],
+        ],
+        c.cheek,
+        c.dark,
+      );
+      blob(g, 26, -46, 4, 7, c.accent, c.dark);
+    },
+    eyes: 'round',
+    cheeks: false,
+  },
 };
 
 /** What changes an animal's drawing (as opposed to its transform). */

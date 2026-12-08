@@ -4,6 +4,7 @@ import type { Emit } from '../events.ts';
 import { clamp } from '../math.ts';
 import { fireSkill, startWindup, tryActivateSkill } from '../skills/activation.ts';
 import { bufferDashHit, isArmedDashDue } from '../skills/blazing-dash.ts';
+import { updatePercher } from '../skills/roosters-perch.ts';
 import type { Side, SimState } from '../types.ts';
 import { feetRangeX, floorYOf } from './court.ts';
 import { canSpikeFromGroundOf, jumpScaleOf, ownerMotionOf } from './effects.ts';
@@ -14,8 +15,8 @@ const DIVE_SPEED_SCALE = 1.5;
 const DIVE_SPEED_FLOOR = 0.15;
 
 /**
- * One frame for one player: timers, skill, then a skill's forced move (a dash) or their own
- * run / dive / jump / spike and gravity, then court bounds.
+ * One frame for one player: timers, skill, then a Rooster's perch, a skill's forced move (a
+ * dash) or their own run / dive / jump / spike and gravity, then court bounds.
  */
 export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: Emit): void {
   const p = state.players[side];
@@ -40,6 +41,9 @@ export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: 
     startWindup(state, side, emit);
     act = NO_INTENT;
   }
+
+  // A Rooster on its perch moves by the perch's rules, not its legs.
+  if (updatePercher(state, side, act, emit)) return;
 
   // A statue doesn't dash; the dash's frames still run out.
   const motion = p.stoneFrames > 0 ? null : ownerMotionOf(state, side);

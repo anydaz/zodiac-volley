@@ -41,6 +41,9 @@ function busyState(phase: MatchPhase = { kind: 'point', framesLeft: 40, scorer: 
     { kind: 'dashArmed', owner: 1, isHitBuffered: true },
     { kind: 'decoyArmed', owner: 0, spreadVxScale: 0.35, spreadVy: 2.5 },
     { kind: 'mountain', owner: 0, framesLeft: 200, totalFrames: 318, rampFrames: 18, heightPx: 45 },
+    { kind: 'perch', owner: 0, framesLeft: 7, stage: 'flap', fromX: 140.5, fromY: 440 },
+    { kind: 'perch', owner: 1, framesLeft: 300, stage: 'perched' },
+    { kind: 'perch', owner: 0, framesLeft: 12, stage: 'hop', fromX: 400, fromY: 250.5, toX: 340 },
     { kind: 'decoyBall', owner: 1, x: 210.5, y: 99.25, vx: -3.5, vy: 1.75, isPowered: true },
   ];
   s.score = [3, 11];

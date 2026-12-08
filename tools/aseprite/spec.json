@@ -86,6 +86,15 @@
       "default": 2,
       "durationMs": 250,
       "loop": true
+    },
+    {
+      "name": "perch",
+      "frames": [2, 4],
+      "default": 2,
+      "durationMs": 250,
+      "loop": true,
+      "optional": true,
+      "note": "Rooster only: standing on the net post. Optional tags are drawn only for animals that list them in characters.json frames"
     }
   ],
   "paletteSlots": ["body", "belly", "dark", "accent", "cheek", "extra"],

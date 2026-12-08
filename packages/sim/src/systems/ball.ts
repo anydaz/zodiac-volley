@@ -108,7 +108,7 @@ export function updateLiveBall(state: SimState, intents: PerSide<Intent>, emit: 
 
   let isTouched = false;
   for (const p of state.players) {
-    if (!canTouch(p, ball)) continue;
+    if (!canTouch(state, p, ball)) continue;
     touchBall(state, p, intents[p.side], emit);
     isTouched = true;
   }

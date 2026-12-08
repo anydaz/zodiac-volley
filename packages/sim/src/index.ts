@@ -62,6 +62,7 @@ export {
 export { step, type StepResult } from './step.ts';
 export { cooldownFramesOf, skillConditionMet, skillOf } from './skills/activation.ts';
 export { decoyBallsOf } from './skills/decoy-split.ts';
+export { perchOf } from './skills/roosters-perch.ts';
 export { floorYAt, floorYOf, netTopYOf } from './systems/court.ts';
 export { isSkillArmed, ownerMotionOf } from './systems/effects.ts';
 export type { SkillId, SkillSpec } from './skills/skill-spec.ts';

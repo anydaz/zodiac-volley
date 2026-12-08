@@ -92,6 +92,14 @@ export function touchSpikesOf(state: SimState, side: Side): boolean {
   );
 }
 
+/** True if an effect `side` owns makes the ball pass through them this frame. */
+export function touchesIgnoredOf(state: SimState, side: Side): boolean {
+  return state.effects.some(
+    (effect) =>
+      effect.owner === side && effectModuleOf(effect).ignoresOwnerTouches?.(effect) === true,
+  );
+}
+
 /** True if `side`'s skill is armed and waiting for its moment (Rat's trick, Horse's dash). */
 export function isSkillArmed(state: SimState, side: Side): boolean {
   const owner = state.players[side];

@@ -45,6 +45,8 @@ export const SOUNDS = {
   // Goat: a deep rumble rising in pitch as the ground heaves up.
   quake: [tone(55, 0.5, 'sawtooth', 0.1, 40), tone(80, 0.45, 'square', 0.06, 60, 0.08)],
   dash: [tone(180, 0.25, 'sawtooth', 0.08, 900), tone(90, 0.3, 'square', 0.05, -40, 0.05)],
+  // Rooster: two quick wing beats on the way up to the post.
+  flap: [tone(320, 0.08, 'triangle', 0.07, 200), tone(380, 0.08, 'triangle', 0.07, 240, 0.12)],
 } as const satisfies Record<string, readonly Tone[]>;
 
 export type SoundId = keyof typeof SOUNDS;

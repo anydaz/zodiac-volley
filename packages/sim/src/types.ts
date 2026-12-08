@@ -160,12 +160,39 @@ export type ActiveEffect =
     }
   | ({
       /**
+       * Rooster: on (or getting on or off) the net post. It flaps up along a fixed path, stands
+       * on the net top for its duration (live play only), then hops down to its own side.
+       */
+      kind: 'perch';
+      readonly owner: Side;
+      /** Frames left in this stage; while perched, live-play frames left on the post. */
+      framesLeft: number;
+    } & PerchStage)
+  | ({
+      /**
        * Rat: the fake ball of a split, a ball like `SimState.ball` that can't score. It pops when
        * a player touches it, when it lands, or when the real ball is touched or lands.
        */
       kind: 'decoyBall';
       readonly owner: Side;
     } & BallState);
+
+/** Where a Rooster's perch is: each stage of the move carries what its path needs. */
+export type PerchStage =
+  | {
+      /** Flapping up from (fromX, fromY) onto the net top. Untouchable. */
+      readonly stage: 'flap';
+      readonly fromX: number;
+      readonly fromY: number;
+    }
+  | { readonly stage: 'perched' }
+  | {
+      /** Hopping down from (fromX, fromY) to `toX` on its own floor. Input is ignored. */
+      readonly stage: 'hop';
+      readonly fromX: number;
+      readonly fromY: number;
+      readonly toX: number;
+    };
 
 /** Match flow. Menus, character select and pause live in the client, not the sim. */
 export type MatchPhase =

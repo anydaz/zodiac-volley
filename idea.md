@@ -56,20 +56,20 @@ Prototype formulas (in `STAT` in `prototype/zodiac-volley.html`):
 
 ## 4. Roster
 
-| Animal     | Speed | Power | Size | Feel                     | Skill          | Cooldown |
-| ---------- | ----- | ----- | ---- | ------------------------ | -------------- | -------- |
-| 🐀 Rat     | 5     | 3     | 1    | Tiny, quick, high jumper | Decoy Split    | 20s      |
-| 🐂 Ox      | 1     | 3     | 5    | Slow wall                | Plow the Field | 30s      |
-| 🐅 Tiger   | 2     | 4     | 3    | Heavy hitter             | Tiger Claw     | 18s      |
-| 🐇 Rabbit  | 4     | 3     | 2    | Jumper                   | Moon Leap      | 18s      |
-| 🐉 Dragon  | 3     | 3     | 3    | All-rounder              | Storm Wind     | 22s      |
-| 🐍 Snake   | 4     | 2     | 3    | Slippery                 | Stone Gaze     | 25s      |
-| 🐎 Horse   | 5     | 2     | 2    | Fastest runner           | Blazing Dash   | 15s      |
-| 🐐 Goat    | 2     | 3     | 4    | Defender                 | Mountain       | 20s      |
-| 🐒 Monkey  | 4     | 2     | 3    | Agile trickster          | Clone          | 25s      |
-| 🐓 Rooster | 3     | 4     | 2    | Aggressive               | Dawn Crow      | 22s      |
-| 🐕 Dog     | 3     | 2     | 4    | Reliable receiver        | Guardian       | 25s      |
-| 🐖 Pig     | 2     | 2     | 5    | Big and lucky            | Lucky Feast    | 20s      |
+| Animal     | Speed | Power | Size | Feel                     | Skill           | Cooldown |
+| ---------- | ----- | ----- | ---- | ------------------------ | --------------- | -------- |
+| 🐀 Rat     | 5     | 3     | 1    | Tiny, quick, high jumper | Decoy Split     | 20s      |
+| 🐂 Ox      | 1     | 3     | 5    | Slow wall                | Plow the Field  | 30s      |
+| 🐅 Tiger   | 2     | 4     | 3    | Heavy hitter             | Tiger Claw      | 18s      |
+| 🐇 Rabbit  | 4     | 3     | 2    | Jumper                   | Moon Leap       | 18s      |
+| 🐉 Dragon  | 3     | 3     | 3    | All-rounder              | Storm Wind      | 22s      |
+| 🐍 Snake   | 4     | 2     | 3    | Slippery                 | Stone Gaze      | 25s      |
+| 🐎 Horse   | 5     | 2     | 2    | Fastest runner           | Blazing Dash    | 15s      |
+| 🐐 Goat    | 2     | 3     | 4    | Defender                 | Mountain        | 20s      |
+| 🐒 Monkey  | 4     | 2     | 3    | Agile trickster          | Clone           | 25s      |
+| 🐓 Rooster | 3     | 4     | 2    | Aggressive               | Rooster's Perch | 22s      |
+| 🐕 Dog     | 3     | 2     | 4    | Reliable receiver        | Guardian        | 25s      |
+| 🐖 Pig     | 2     | 2     | 5    | Big and lucky            | Lucky Feast     | 20s      |
 
 All numbers are starting guesses for playtesting.
 
@@ -178,10 +178,27 @@ over.
 A copy mirrors the Monkey's moves for 3s, doubling court coverage.
 _Folklore:_ Sun Wukong's hair clones.
 
-### 🐓 Rooster — Dawn Crow (Disrupt)
+### 🐓 Rooster — Rooster's Perch (Self)
 
-A flash hides the ball on the opponent's side for 0.8s.
-_Folklore:_ crowing at sunrise.
+The Rooster flaps up onto the net post (~0.3s) and stands on top of the net for 6s, where it can
+play any ball that comes near, on either side.
+
+- Only from the floor, during a rally, with the ball on either side.
+- On the way up it can't touch the ball, and nothing can touch it.
+- On the post: feet on the net top, body over the net. It moves with the net (an Ox's Plow, a
+  Goat's Mountain). Left and right do nothing; the jump is its normal one and lands back on the
+  post. No double jump, no steering in the air.
+- It can bump and spike any ball it touches on either side of the net, aimed as usual. A touch
+  from the post is a normal touch for its team.
+- The 6s count only in live play. There is no early cancel. When they run out, it hops down
+  to its own side, about 60px from the net, and can't act until it lands. The 22s cooldown
+  starts then.
+- Stone Gaze freezes it on the post (the 6s keep running; it hops down once free). Storm Wind
+  doesn't push it off. It ends with the rally: the next rally starts with the Rooster in its
+  normal spot.
+- The risk: its court is empty while it's up there.
+- Replaces the first idea, Dawn Crow (a flash hides the ball on the opponent's side for 0.8s).
+  _Folklore:_ the rooster crowing from the highest perch at dawn.
 
 ### 🐕 Dog — Guardian (Self)
 
