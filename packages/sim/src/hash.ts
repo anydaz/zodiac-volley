@@ -138,14 +138,17 @@ function hashEffect(h: Hasher, e: ActiveEffect): void {
       h.number(e.spikeDropBoost);
       h.number(e.knockbackPx);
       h.number(e.knockbackFrames);
+      h.number(e.immobilizeFrames);
       break;
     case 'clawBall':
       h.number(e.knockbackPx);
       h.number(e.knockbackFrames);
+      h.number(e.immobilizeFrames);
       break;
     case 'clawKnockback':
       h.number(e.framesLeft);
       h.number(e.vx);
+      h.number(e.immobilizeFrames);
       break;
     case 'hairCloneTower':
       h.number(e.framesLeft);

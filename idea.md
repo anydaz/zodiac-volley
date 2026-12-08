@@ -114,13 +114,16 @@ The next spike is very fast and knocks the receiver back.
 - The Tiger's next spike is the claw spike: ×1.5 the speed of its normal spike with 4 px/frame
   more drop, aimed as usual. Bumps don't use it up. One claw per charge.
 - The first opponent touch of a claw ball is still a normal touch (the ball pops up as usual),
-  but the receiver is shoved 80px toward their own baseline over 12 frames (~0.2s) and can't act
-  during them. They stay inside their court, on whatever floor is under them (an Ox's Plow, a
-  Goat's Mountain). A Rooster on its perch isn't moved off the post; it only gets the 12 frames
-  of lock. If nobody touches the claw ball, nobody is knocked back.
+  but the receiver is shoved 240px toward their own baseline over 18 frames (0.3s), then stunned
+  where the shove left them for 30 frames (0.5s): no run, jump, dive, bump or spike for the whole
+  0.8s (in the air they fall and land, then stay put). They stay inside their court, on whatever
+  floor is under them (an Ox's Plow, a Goat's Mountain). A Rooster on its perch isn't moved off
+  the post; it only gets the 48 frames of lock. If nobody touches the claw ball, nobody is
+  knocked back. Stars circle over a stunned player's head.
 - The 18s cooldown waits while armed and starts when the claw spike is hit. If the rally ends
-  first, the arm is lost and the cooldown starts then. A knockback also ends with the rally.
-- Stone Gaze and the knockback each run on their own clock: a statue is still shoved.
+  first, the arm is lost and the cooldown starts then. The knockback and stun also end with the
+  rally.
+- Stone Gaze and the knockback/stun each run on their own clock: a statue is still shoved.
   _Folklore:_ ferocity and strength.
 
 ### 🐇 Rabbit — Moon Leap (Self)

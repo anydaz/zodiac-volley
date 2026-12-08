@@ -6,7 +6,7 @@ import { fireSkill, startWindup, tryActivateSkill } from '../skills/activation.t
 import { bufferDashHit, isArmedDashDue } from '../skills/blazing-dash.ts';
 import { updatePercher } from '../skills/roosters-perch.ts';
 import { hairCloneTowerOf, TOWER_SPEED_SCALE, updateHairCloneTower } from '../skills/hair-clone.ts';
-import { knockbackOn } from '../skills/tiger-claw.ts';
+import { knockbackOn, knockbackShoveOf } from '../skills/tiger-claw.ts';
 import type { PlayerState, Side, SimState } from '../types.ts';
 import { feetRangeX, floorYOf } from './court.ts';
 import { canSpikeFromGroundOf, jumpScaleOf, ownerMotionOf } from './effects.ts';
@@ -35,7 +35,7 @@ export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: 
     if (p.castFrames === 0) fireSkill(state, side, emit);
     act = NO_INTENT;
   }
-  // Knocked back by a Tiger's claw: no control until the shove ends.
+  // Knocked back by a Tiger's claw: no control until the shove and the stun after it end.
   const knockback = knockbackOn(state, side);
   if (knockback) act = NO_INTENT;
   if (act.skillPressed) tryActivateSkill(state, side, emit);
@@ -50,7 +50,7 @@ export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: 
   // A Rooster on its perch moves by the perch's rules, not its legs.
   if (updatePercher(state, side, act, emit)) return;
 
-  const shoveVx = knockback?.vx ?? 0;
+  const shoveVx = knockbackShoveOf(state, side);
   if (hairCloneTowerOf(state, side)) {
     // The Monkey is the tower's base: it walks (slower) and jumps with the clones on its head;
     // the top clone spikes.
