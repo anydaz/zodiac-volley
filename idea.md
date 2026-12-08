@@ -27,7 +27,7 @@ Rules:
 - A cooldown ring around the portrait in the score display shows when a skill is ready, for both players.
 - Some skills only work with the ball on the caster's side (Rat). While such a skill is
   charged but the ball is on the other side, its ring is grey.
-- An armed skill (Horse's dash, Rat's trick) waiting for its moment shows ARMED by the ring.
+- An armed skill (Rat's trick, Tiger's claw) waiting for its moment shows ARMED by the ring.
 - Every skill has a short **wind-up** (~0.3s animation + sound) so the opponent can see it coming.
 - Skills that affect the opponent should be **visible and dodgeable** where possible.
 
@@ -64,7 +64,7 @@ Prototype formulas (in `STAT` in `prototype/zodiac-volley.html`):
 | 🐇 Rabbit  | 4     | 3     | 2    | Jumper                   | Moon Leap       | 18s      |
 | 🐉 Dragon  | 3     | 3     | 3    | All-rounder              | Storm Wind      | 22s      |
 | 🐍 Snake   | 4     | 2     | 3    | Slippery                 | Stone Gaze      | 25s      |
-| 🐎 Horse   | 5     | 2     | 2    | Fastest runner           | Blazing Dash    | 15s      |
+| 🐎 Horse   | 5     | 2     | 2    | Fastest runner           | Show Jump       | 20s      |
 | 🐐 Goat    | 2     | 3     | 4    | Defender                 | Mountain        | 20s      |
 | 🐒 Monkey  | 4     | 2     | 3    | Agile trickster          | Hair Clone      | 25s      |
 | 🐓 Rooster | 3     | 4     | 2    | Aggressive               | Rooster's Perch | 22s      |
@@ -114,13 +114,16 @@ The next spike is very fast and knocks the receiver back.
 - The Tiger's next spike is the claw spike: ×1.5 the speed of its normal spike with 4 px/frame
   more drop, aimed as usual. Bumps don't use it up. One claw per charge.
 - The first opponent touch of a claw ball is still a normal touch (the ball pops up as usual),
-  but the receiver is shoved 80px toward their own baseline over 12 frames (~0.2s) and can't act
-  during them. They stay inside their court, on whatever floor is under them (an Ox's Plow, a
-  Goat's Mountain). A Rooster on its perch isn't moved off the post; it only gets the 12 frames
-  of lock. If nobody touches the claw ball, nobody is knocked back.
+  but the receiver is shoved 240px toward their own baseline over 18 frames (0.3s), then stunned
+  where the shove left them for 30 frames (0.5s): no run, jump, dive, bump or spike for the whole
+  0.8s (in the air they fall and land, then stay put). They stay inside their court, on whatever
+  floor is under them (an Ox's Plow, a Goat's Mountain). A Rooster on its perch isn't moved off
+  the post; it only gets the 48 frames of lock. If nobody touches the claw ball, nobody is
+  knocked back. Stars circle over a stunned player's head.
 - The 18s cooldown waits while armed and starts when the claw spike is hit. If the rally ends
-  first, the arm is lost and the cooldown starts then. A knockback also ends with the rally.
-- Stone Gaze and the knockback each run on their own clock: a statue is still shoved.
+  first, the arm is lost and the cooldown starts then. The knockback and stun also end with the
+  rally.
+- Stone Gaze and the knockback/stun each run on their own clock: a statue is still shoved.
   _Folklore:_ ferocity and strength.
 
 ### 🐇 Rabbit — Moon Leap (Self)
@@ -152,25 +155,26 @@ The Snake glares and the opponent is **instantly** petrified for ~0.6s (no proje
 - A full 1s freeze was judged too strong (a spike crosses the court in under a second).
 - Possible extra limit: only usable while the ball is on the Snake's side.
 
-### 🐎 Horse — Blazing Dash (Self)
+### 🐎 Horse — Show Jump (Field)
 
-Press it any time it's charged. With the ball on its side, the Horse rears up (~0.17s
-wind-up), then dashes in a straight line, very fast, to a **spike point**: across, and up
-through the air if needed. With the ball on the other side the dash is **armed** and goes off
-by itself the moment the ball comes over.
+The Horse neighs and stamps (~0.3s wind-up), then a **show-jumping fence** drops onto the
+opponent's court with a thud: two striped wing stands with red-and-white poles across them.
 
-- The dash aims where the ball will be at spike height (the hitbox at or above the net top)
-  within 200px of the net, so it arrives with the ball, not behind it. A ball that never gets
-  that high: its peak. One that would land first: the landing spot, faster than usual. The
-  ball is never out of reach. The dash stops at the net and never crosses it.
-- The dash spikes whatever it touches, aimed with the direction held. No hit press needed.
-- Hit pressed any time from activation (armed, wind-up, dash) is kept: if the dash ends without
-  a touch, the first touch in the short combo window after it spikes too, even from the
-  ground. No extra power.
-- An armed dash that never fires is used up when the rally ends. The 18s cooldown starts on
-  activation.
-- Replaces the first idea, Gallop (double running speed for 3s).
-  _Folklore:_ the horse's speed and spirit.
+- It lands in the middle of the opponent's half, on their floor, so it follows a net moved by
+  Plow and a floor raised by Mountain.
+- About ⅔ of a normal jump high (96px). Fixed: it never gets lower, so even the Ox clears it.
+- **Players:** the fence is solid. The opponent can't run through it and has to **jump over
+  it**: feet above the top pole clear it. Running or a mistimed jump into it bonks and stops
+  them (a dive ends too); landing on top slides them off to one side.
+- **Ball:** a ball that hits the fence bounces off it, off the top pole or the stands, and play
+  goes on.
+- Lasts 5s of live play and ends early when the rally ends. Castable any time in live play,
+  ball on either side. The 20s cooldown is held while the fence stands.
+- Feel: a thud and a sand cloud when it lands, a bonk and a wobble when a player or the ball
+  hits it, a poof when it goes.
+- Replaces Blazing Dash (a straight-line dash to a spike point), which before it replaced the
+  first idea, Gallop (double running speed for 3s).
+  _Folklore:_ the horse's speed and spirit; show jumping is its sport.
 
 ### 🐐 Goat — Mountain (Field)
 

@@ -1,5 +1,6 @@
 import {
   constants,
+  fenceBoxOn,
   floorYOf,
   hitboxRadius,
   hairCloneTowerOf,
@@ -19,13 +20,16 @@ const SHAKE_PX = {
   stomp: 14,
   quake: 12,
   petrify: 6,
-  dash: 5,
+  fenceDrop: 10,
+  fenceBonk: 3,
   claw: 18,
   knockback: 8,
   point: 6,
 } as const;
 /** Mountain: dust bursts spread across the Goat's side as the ground heaves up. */
 const QUAKE_DUST_COUNT = 4;
+/** Where the Horse's fence goes up in smoke, above its base, px. */
+const FENCE_PUFF_ABOVE_FLOOR_PX = 48;
 const SHOUT_COLOR = '#ffe14d';
 const PETRIFIED_COLOR = '#d0d0d0';
 
@@ -69,11 +73,12 @@ export function showEventVisuals(
         vfx.beam(event.side);
         vfx.popup(at.x, at.y, text.petrified, PETRIFIED_COLOR);
         vfx.shake(SHAKE_PX.petrify);
-      } else if (event.skill === 'blazingDash') {
-        // Kicks off from where it stands.
-        const p = state.players[event.side];
-        if (!p.isAirborne) vfx.dust(p.x);
-        vfx.shake(SHAKE_PX.dash);
+      } else if (event.skill === 'showJump') {
+        // The fence thuds down in the opponent's half in a cloud of sand.
+        const target: Side = event.side === 0 ? 1 : 0;
+        const box = fenceBoxOn(state, target);
+        if (box) vfx.dust(box.x, box.floorY);
+        vfx.shake(SHAKE_PX.fenceDrop);
       } else if (event.skill === 'hairClone') {
         // Each clone pops up in a puff of smoke where it will stand.
         const monkey = state.players[event.side];
@@ -113,6 +118,13 @@ export function showEventVisuals(
       break;
     case 'decoyPop':
       vfx.pop(event.x, event.y);
+      break;
+    case 'fenceBonk':
+      // The fence itself wobbles (fence-view); a little knock on top.
+      vfx.shake(SHAKE_PX.fenceBonk);
+      break;
+    case 'fenceVanish':
+      vfx.smokePuff(event.x, event.y - FENCE_PUFF_ABOVE_FLOOR_PX);
       break;
     case 'hairCloneVanish':
       vfx.smokePuff(event.x, event.y - hitboxRadius(state.players[event.side].character));

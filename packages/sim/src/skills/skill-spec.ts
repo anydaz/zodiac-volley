@@ -46,15 +46,16 @@ export type SkillSpec =
       readonly accel: number;
     }
   | {
-      readonly id: 'blazingDash';
+      readonly id: 'showJump';
+      /** Held while the fence stands; counted from when it goes. */
       readonly cooldownSec: number;
       readonly windupFrames: number;
-      /** Top dash speed, px per frame. The dash may go faster to reach a ball about to land. */
-      readonly dashSpeed: number;
-      /** The dash aims for the ball at spike height (at or above the net top) this close to the net, px. */
-      readonly spikeZonePx: number;
-      /** After the dash, frames in which hit still arms a spike from the ground. */
-      readonly comboFrames: number;
+      /** How long the fence stands, in live play. */
+      readonly durationSec: number;
+      /** Height of the fence's top pole above the opponent's floor, px. */
+      readonly fenceHeightPx: number;
+      /** Half the fence's width, px. */
+      readonly fenceHalfWidthPx: number;
     }
   | {
       readonly id: 'decoySplit';
@@ -106,6 +107,8 @@ export type SkillSpec =
       readonly knockbackPx: number;
       /** Frames the shove takes; the receiver can't act during them. */
       readonly knockbackFrames: number;
+      /** Frames after the shove that the receiver stays stunned: no run, jump, dive or hit. */
+      readonly immobilizeFrames: number;
     }
   | {
       readonly id: 'hairClone';

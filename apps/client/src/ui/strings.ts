@@ -31,9 +31,9 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
   },
   horse: {
     name: 'Horse',
-    skillName: 'Blazing Dash',
+    skillName: 'Show Jump',
     skillDescription:
-      'Ball on your side: dash straight to where it will be. Press hit to spike, even low.',
+      'Neigh! A show-jumping fence drops in the middle of their court for 5s. Jump it or bonk!',
   },
   rat: {
     name: 'Rat',

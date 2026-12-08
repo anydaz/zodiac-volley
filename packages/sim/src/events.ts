@@ -10,10 +10,7 @@ export type SimEventBody =
   /** The ball bounced off a petrified player. */
   | { readonly type: 'deflect'; readonly side: Side }
   | { readonly type: 'bounce'; readonly surface: 'wall' | 'net' }
-  /**
-   * Skill started: `windupFrames` > 0 means a visible wind-up before `skillFire`. An armed
-   * Blazing Dash winds up later, when the ball comes to the Horse's side.
-   */
+  /** Skill started: `windupFrames` > 0 means a visible wind-up before `skillFire`. */
   | {
       readonly type: 'skillCast';
       readonly side: Side;
@@ -36,6 +33,10 @@ export type SimEventBody =
       readonly x: number;
       readonly y: number;
     }
+  /** A player or the ball bumped into the Horse's fence. `side` = the Horse. */
+  | { readonly type: 'fenceBonk'; readonly side: Side }
+  /** The Horse's fence went, from its base at (x, y): its time ran out or the rally ended. */
+  | { readonly type: 'fenceVanish'; readonly side: Side; readonly x: number; readonly y: number }
   /** "Ready?" is over: the ball is live. */
   | { readonly type: 'rallyStart' }
   | { readonly type: 'point'; readonly scorer: Side; readonly score: readonly [number, number] }

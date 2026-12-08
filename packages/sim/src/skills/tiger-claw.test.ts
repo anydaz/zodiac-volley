@@ -14,12 +14,16 @@ import { liveMatch } from '../test-support.ts';
 import type { BallState, CharacterId, PlayerState, SimState } from '../index.ts';
 import { cooldownFramesOf, skillConditionMet } from './activation.ts';
 import { perchOf } from './roosters-perch.ts';
-import { knockbackOn } from './tiger-claw.ts';
+import { isClawStunned, knockbackOn } from './tiger-claw.ts';
 
 const tigerSkill = CHARACTERS.tiger.skill;
 if (tigerSkill.id !== 'tigerClaw') throw new Error('the Tiger should have Tiger Claw');
 const spec = tigerSkill;
 const COOLDOWN_FRAMES = cooldownFramesOf(spec);
+/** The whole lock: the shove, then the stun. */
+const LOCK_FRAMES = spec.knockbackFrames + spec.immobilizeFrames;
+/** Where the receiver starts, near enough the net that the full shove fits in their court. */
+const RECEIVER_X = 460;
 
 /** Out of everyone's reach, high on the left: re-placed every frame so the rally never ends. */
 const PARKED_BALL: BallState = { x: 100, y: 40, vx: 0, vy: 0, isPowered: false };
@@ -198,9 +202,15 @@ describe('Tiger Claw (Tiger)', () => {
   });
 
   describe('knockback', () => {
-    it('lets the first opponent touch bump normally, then shoves them 80 px over 12 frames', () => {
+    it('uses the tuned numbers: 240 px over 18 frames, then 30 frames stunned', () => {
+      expect(spec.knockbackPx).toBe(240);
+      expect(spec.knockbackFrames).toBe(18);
+      expect(spec.immobilizeFrames).toBe(30);
+    });
+
+    it('lets the first opponent touch bump normally, then shoves them back and stuns them', () => {
       const start = clawBallAt('ox', (s) => {
-        s.players[1].x = 520;
+        s.players[1].x = RECEIVER_X;
       });
       const { state: touched, events } = touch(start);
       expect(events).toContainEqual(expect.objectContaining({ type: 'bump', side: 1 }));
@@ -208,19 +218,45 @@ describe('Tiger Claw (Tiger)', () => {
       expect(touched.effects.some((e) => e.kind === 'clawBall')).toBe(false);
       const x0 = touched.players[1].x;
 
-      // Held buttons are ignored while knocked back: it can't run back to the net or jump.
-      const { states } = run(touched, spec.knockbackFrames, () => [
+      // Held buttons are ignored for the whole lock: it can't run back to the net, jump or dive.
+      const { states } = run(touched, LOCK_FRAMES, () => [
         NO_INPUT,
         inputOf(Button.Left, Button.Up, Button.Hit),
       ]);
-      const last = states[spec.knockbackFrames - 1];
-      expect(last?.players[1].x).toBeCloseTo(x0 + spec.knockbackPx, 9);
-      expect(last?.players[1].isAirborne).toBe(false);
+      const shoved = states[spec.knockbackFrames - 1];
+      expect(shoved?.players[1].x).toBeCloseTo(x0 + spec.knockbackPx, 9);
+      expect(shoved && isClawStunned(shoved, 1)).toBe(true);
+      for (const s of states.slice(0, spec.knockbackFrames - 1)) {
+        expect(isClawStunned(s, 1)).toBe(false);
+      }
+      // Stunned where the shove left it.
+      for (const s of states.slice(spec.knockbackFrames)) {
+        expect(s.players[1].x).toBeCloseTo(x0 + spec.knockbackPx, 9);
+        expect(s.players[1].isAirborne).toBe(false);
+        expect(s.players[1].dive).toBeNull();
+        expect(s.players[1].spikeFrames).toBe(0);
+      }
+      const last = states[LOCK_FRAMES - 1];
       expect(last && knockbackOn(last, 1)).toBeUndefined();
 
-      // Free again on the next frame.
+      // Free again on frame 49.
       const { state: free } = run(last ?? touched, 1, () => [NO_INPUT, inputOf(Button.Left)]);
       expect(free.players[1].x).toBeLessThan(x0 + spec.knockbackPx);
+    });
+
+    it('lets an airborne receiver fall and land during the stun, then stay put', () => {
+      const start = clawBallAt('ox', (s) => {
+        s.players[1].x = RECEIVER_X;
+        s.players[1].y = 300;
+        s.players[1].vy = -10;
+        s.players[1].isAirborne = true;
+      });
+      const { state: touched } = touch(start);
+      const { states } = run(touched, LOCK_FRAMES, () => [NO_INPUT, inputOf(Button.Up)]);
+      const last = states.at(-1);
+      expect(last?.players[1].isAirborne).toBe(false);
+      expect(last?.players[1].y).toBe(last && floorYOf(last, 1));
+      expect(last?.players[1].x).toBeCloseTo(RECEIVER_X + spec.knockbackPx, 9);
     });
 
     it('is clamped to the court', () => {
@@ -228,7 +264,7 @@ describe('Tiger Claw (Tiger)', () => {
         s.players[1].x = 760;
       });
       const { state: touched } = touch(start);
-      const { state } = run(touched, spec.knockbackFrames, idle);
+      const { state } = run(touched, LOCK_FRAMES, idle);
       expect(state.players[1].x).toBe(feetRangeX(state, state.players[1]).max);
     });
 
@@ -240,7 +276,7 @@ describe('Tiger Claw (Tiger)', () => {
         s.players[1].x = 700;
       });
       const { state: touched } = touch(start);
-      const { states } = run(touched, spec.knockbackFrames, idle);
+      const { states } = run(touched, LOCK_FRAMES, idle);
       for (const s of states) {
         const range = feetRangeX(s, s.players[1]);
         expect(s.players[1].x).toBeGreaterThanOrEqual(range.min);
@@ -258,19 +294,19 @@ describe('Tiger Claw (Tiger)', () => {
           rampFrames: 18,
           heightPx: 45,
         });
-        s.players[1].x = 520;
+        s.players[1].x = RECEIVER_X;
         s.players[1].y = floorYOf(s, 1);
       });
       const { state: touched } = touch(start);
-      const { states } = run(touched, spec.knockbackFrames, idle);
+      const { states } = run(touched, LOCK_FRAMES, idle);
       for (const s of states) {
         expect(s.players[1].y).toBe(floorYOf(s, 1));
         expect(s.players[1].isAirborne).toBe(false);
       }
-      expect(states.at(-1)?.players[1].x).toBeCloseTo(520 + spec.knockbackPx, 9);
+      expect(states.at(-1)?.players[1].x).toBeCloseTo(RECEIVER_X + spec.knockbackPx, 9);
     });
 
-    it('only locks a perched Rooster: it stays on the post', () => {
+    it('only locks a perched Rooster, for the whole lock: it stays on the post', () => {
       const start = clawBallAt('rooster', (s) => {
         s.effects.push({ kind: 'perch', owner: 1, framesLeft: 300, stage: 'perched' });
         s.players[1].x = NET_CENTER_X;
@@ -278,8 +314,9 @@ describe('Tiger Claw (Tiger)', () => {
       });
       const { state: touched, events } = touch(start);
       expect(events).toContainEqual(expect.objectContaining({ type: 'clawKnockback', side: 1 }));
-      const { states } = run(touched, spec.knockbackFrames, () => [NO_INPUT, inputOf(Button.Up)]);
-      for (const s of states.slice(0, spec.knockbackFrames - 1)) {
+      const { states } = run(touched, LOCK_FRAMES, () => [NO_INPUT, inputOf(Button.Up)]);
+      expect(states).toHaveLength(LOCK_FRAMES);
+      for (const s of states) {
         expect(perchOf(s, 1)?.stage).toBe('perched');
         expect(s.players[1].x).toBe(NET_CENTER_X);
         // Jump is held but ignored.
@@ -292,27 +329,32 @@ describe('Tiger Claw (Tiger)', () => {
 
     it('overlaps with Stone Gaze: a statue is shoved and stays a statue', () => {
       const start = clawBallAt('snake', (s) => {
-        s.players[1].x = 520;
+        s.players[1].x = RECEIVER_X;
         s.players[1].stoneFrames = 30;
       });
       const { state: touched, events } = touch(start);
       expect(events).toContainEqual(expect.objectContaining({ type: 'deflect', side: 1 }));
-      const { state } = run(touched, spec.knockbackFrames, idle);
-      expect(state.players[1].x).toBeCloseTo(520 + spec.knockbackPx, 9);
-      expect(state.players[1].stoneFrames).toBe(30 - 1 - spec.knockbackFrames);
+      const { state: shoved } = run(touched, spec.knockbackFrames, idle);
+      expect(shoved.players[1].x).toBeCloseTo(RECEIVER_X + spec.knockbackPx, 9);
+      expect(shoved.players[1].stoneFrames).toBe(30 - 1 - spec.knockbackFrames);
+      // The statue thaws during the stun; the stun still runs to its end.
+      const { state } = run(shoved, spec.immobilizeFrames, idle);
+      expect(state.players[1].stoneFrames).toBe(0);
+      expect(state.players[1].x).toBeCloseTo(RECEIVER_X + spec.knockbackPx, 9);
       expect(knockbackOn(state, 1)).toBeUndefined();
     });
 
     it('lets a knocked-back player be petrified, and both run out on their own clocks', () => {
       const start = clawBallAt('snake', (s) => {
-        s.players[1].x = 520;
+        s.players[1].x = RECEIVER_X;
       });
       const { state: touched } = touch(start);
-      touched.players[1].stoneFrames = 20;
-      const { state: shoved } = run(touched, spec.knockbackFrames, idle);
-      expect(shoved.players[1].x).toBeCloseTo(520 + spec.knockbackPx, 9);
-      expect(shoved.players[1].stoneFrames).toBe(20 - spec.knockbackFrames);
-      const { state } = run(shoved, 20, idle);
+      touched.players[1].stoneFrames = 60;
+      const { state: locked } = run(touched, LOCK_FRAMES, idle);
+      expect(locked.players[1].x).toBeCloseTo(RECEIVER_X + spec.knockbackPx, 9);
+      expect(knockbackOn(locked, 1)).toBeUndefined();
+      expect(locked.players[1].stoneFrames).toBe(60 - LOCK_FRAMES);
+      const { state } = run(locked, 60 - LOCK_FRAMES, idle);
       expect(state.players[1].stoneFrames).toBe(0);
     });
 
@@ -348,12 +390,24 @@ describe('Tiger Claw (Tiger)', () => {
 
     it('ends the claw ball and the knockback', () => {
       const start = clawBallAt('ox', (s) => {
-        s.players[1].x = 520;
+        s.players[1].x = RECEIVER_X;
       });
       const { state } = touch(start);
       expect(knockbackOn(state, 1)).toBeDefined();
       startRound(state);
       expect(state.effects.some((e) => e.kind.startsWith('claw'))).toBe(false);
+    });
+
+    it('ends the stun at once', () => {
+      const start = clawBallAt('ox', (s) => {
+        s.players[1].x = RECEIVER_X;
+      });
+      const { state: touched } = touch(start);
+      const { state } = run(touched, spec.knockbackFrames + 5, idle);
+      expect(isClawStunned(state, 1)).toBe(true);
+      startRound(state);
+      expect(knockbackOn(state, 1)).toBeUndefined();
+      expect(isClawStunned(state, 1)).toBe(false);
     });
   });
 });

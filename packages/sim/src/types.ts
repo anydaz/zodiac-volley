@@ -109,30 +109,17 @@ export type ActiveEffect =
     }
   | {
       /**
-       * Horse: Blazing Dash is armed. It lasts from activation until the dash fires: while the
-       * ball is on the other side it waits, then the wind-up starts on the first frame the ball
-       * is on the Horse's side. Used up if the rally ends first.
+       * Horse: a show-jumping fence standing in the middle of the opponent's half, on their
+       * floor. Solid for the opponent's players (they must jump it) and for the ball. Counts down
+       * in live play.
        */
-      kind: 'dashArmed';
-      readonly owner: Side;
-      /** Hit was pressed since activation: the combo spike is already armed. */
-      isHitBuffered: boolean;
-    }
-  | {
-      /**
-       * Horse: a straight-line dash to a spike point, then a short combo window. While
-       * `framesLeft > comboFrames` the Horse moves by (vx, vy) each frame instead of its legs and
-       * spikes whatever it touches; through the whole effect, hit arms a spike even from the
-       * ground.
-       */
-      kind: 'blazingDash';
+      kind: 'showFence';
       readonly owner: Side;
       framesLeft: number;
-      readonly comboFrames: number;
-      readonly vx: number;
-      readonly vy: number;
-      /** Hit was pressed since activation: touches in the combo window spike too. */
-      isHitBuffered: boolean;
+      /** Height of the top pole above the floor, px. */
+      readonly heightPx: number;
+      /** Half the fence's width, stand to stand, px. */
+      readonly halfWidthPx: number;
     }
   | {
       /**
@@ -179,6 +166,7 @@ export type ActiveEffect =
       readonly spikeDropBoost: number;
       readonly knockbackPx: number;
       readonly knockbackFrames: number;
+      readonly immobilizeFrames: number;
     }
   | {
       /**
@@ -189,16 +177,19 @@ export type ActiveEffect =
       readonly owner: Side;
       readonly knockbackPx: number;
       readonly knockbackFrames: number;
+      readonly immobilizeFrames: number;
     }
   | {
       /**
-       * Tiger: the owner's opponent touched a claw ball and is shoved toward their baseline by
-       * `vx` px per frame (0 for a perched Rooster), unable to act, while it lasts.
+       * Tiger: the owner's opponent touched a claw ball. They can't act while it lasts: first
+       * shoved toward their baseline by `vx` px per frame (0 for a perched Rooster), then stunned
+       * in place for the last `immobilizeFrames`.
        */
       kind: 'clawKnockback';
       readonly owner: Side;
       framesLeft: number;
       readonly vx: number;
+      readonly immobilizeFrames: number;
     }
   | {
       /**

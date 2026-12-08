@@ -1,7 +1,6 @@
 import {
   hairCloneTowerOf,
   knockbackOn,
-  ownerMotionOf,
   perchOf,
   type PlayerState,
   type SimState,
@@ -14,7 +13,7 @@ import { facingOf, isRunning } from './player-motion';
 export function animationFor(p: PlayerState, state: SimState): AnimationName {
   const phase = state.phase;
   if (phase.kind === 'over') return phase.winner === p.side ? 'win' : 'lose';
-  // Knocked back by a Tiger's claw: staggering, whatever else it was doing.
+  // Knocked back and then stunned by a Tiger's claw: staggering, whatever else it was doing.
   if (knockbackOn(state, p.side)) return 'lose';
   if (p.castFrames > 0) return 'skill';
   // Hair Clone tower: the Monkey and the middle clones brace under the one above; the top clone
@@ -25,12 +24,6 @@ export function animationFor(p: PlayerState, state: SimState): AnimationName {
   const perch = perchOf(state, p.side);
   if (perch?.stage === 'flap') return 'skill';
   if (perch?.stage === 'perched' && !p.isAirborne) return 'perch';
-  // Blazing Dash: a lunge pose, toward the net or away; the spike pose once hit is pressed.
-  const dash = p.stoneFrames > 0 ? null : ownerMotionOf(state, p.side);
-  if (dash) {
-    if (p.spikeFrames > 0) return 'spike';
-    return dash.vx * facingOf(p.side) >= 0 ? 'dive-forward' : 'dive-back';
-  }
   // Diving toward the net (the way the art faces) is a forward dive; away from it, a back dive.
   if (p.dive) return p.dive.dir === facingOf(p.side) ? 'dive-forward' : 'dive-back';
   if (p.isAirborne) return p.spikeFrames > 0 ? 'spike' : 'jump';
