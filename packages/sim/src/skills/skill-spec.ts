@@ -106,6 +106,14 @@ export type SkillSpec =
       readonly knockbackPx: number;
       /** Frames the shove takes; the receiver can't act during them. */
       readonly knockbackFrames: number;
+    }
+  | {
+      readonly id: 'hairClone';
+      /** Held while the double is out; counted from when it vanishes. */
+      readonly cooldownSec: number;
+      readonly windupFrames: number;
+      /** How long the double lasts, in live play, from the cast. */
+      readonly durationSec: number;
     };
 
 export type SkillId = SkillSpec['id'];
