@@ -4,6 +4,8 @@ import dragonData from './sprites/dragon.json';
 import dragonImageUrl from './sprites/dragon.png';
 import goatData from './sprites/goat.json';
 import goatImageUrl from './sprites/goat.png';
+import monkeyData from './sprites/monkey.json';
+import monkeyImageUrl from './sprites/monkey.png';
 import horseData from './sprites/horse.json';
 import horseImageUrl from './sprites/horse.png';
 import oxData from './sprites/ox.json';
@@ -16,6 +18,8 @@ import roosterData from './sprites/rooster.json';
 import roosterImageUrl from './sprites/rooster.png';
 import snakeData from './sprites/snake.json';
 import snakeImageUrl from './sprites/snake.png';
+import tigerData from './sprites/tiger.json';
+import tigerImageUrl from './sprites/tiger.png';
 
 /**
  * Every character sprite sheet, by character id. Exports come from
@@ -30,6 +34,8 @@ export const CHARACTER_SPRITES = {
   horse: { imageUrl: horseImageUrl, data: horseData as unknown },
   goat: { imageUrl: goatImageUrl, data: goatData as unknown },
   rooster: { imageUrl: roosterImageUrl, data: roosterData as unknown },
+  tiger: { imageUrl: tigerImageUrl, data: tigerData as unknown },
+  monkey: { imageUrl: monkeyImageUrl, data: monkeyData as unknown },
 } as const;
 
 /** A character with a sprite sheet: every sim animal, plus art made ahead of the roster. */
@@ -60,4 +66,6 @@ export const MATCH_READY_SPRITES: readonly SpriteId[] = [
   'rat',
   'goat',
   'rooster',
+  'tiger',
+  'monkey',
 ];

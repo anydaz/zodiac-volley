@@ -66,7 +66,7 @@ Prototype formulas (in `STAT` in `prototype/zodiac-volley.html`):
 | 🐍 Snake   | 4     | 2     | 3    | Slippery                 | Stone Gaze      | 25s      |
 | 🐎 Horse   | 5     | 2     | 2    | Fastest runner           | Blazing Dash    | 15s      |
 | 🐐 Goat    | 2     | 3     | 4    | Defender                 | Mountain        | 20s      |
-| 🐒 Monkey  | 4     | 2     | 3    | Agile trickster          | Clone           | 25s      |
+| 🐒 Monkey  | 4     | 2     | 3    | Agile trickster          | Hair Clone      | 25s      |
 | 🐓 Rooster | 3     | 4     | 2    | Aggressive               | Rooster's Perch | 22s      |
 | 🐕 Dog     | 3     | 2     | 4    | Reliable receiver        | Guardian        | 25s      |
 | 🐖 Pig     | 2     | 2     | 5    | Big and lucky            | Lucky Feast     | 20s      |
@@ -108,7 +108,20 @@ The Ox only has a small area to defend, while the opponent must cover three time
 ### 🐅 Tiger — Tiger Claw (Ball)
 
 The next spike is very fast and knocks the receiver back.
-_Folklore:_ ferocity and strength.
+
+- Arm it any time in a rally: on the ground or in the air, with the ball on either side. The HUD
+  shows ARMED. Pressing it again while armed does nothing.
+- The Tiger's next spike is the claw spike: ×1.5 the speed of its normal spike with 4 px/frame
+  more drop, aimed as usual. Bumps don't use it up. One claw per charge.
+- The first opponent touch of a claw ball is still a normal touch (the ball pops up as usual),
+  but the receiver is shoved 80px toward their own baseline over 12 frames (~0.2s) and can't act
+  during them. They stay inside their court, on whatever floor is under them (an Ox's Plow, a
+  Goat's Mountain). A Rooster on its perch isn't moved off the post; it only gets the 12 frames
+  of lock. If nobody touches the claw ball, nobody is knocked back.
+- The 18s cooldown waits while armed and starts when the claw spike is hit. If the rally ends
+  first, the arm is lost and the cooldown starts then. A knockback also ends with the rally.
+- Stone Gaze and the knockback each run on their own clock: a statue is still shoved.
+  _Folklore:_ ferocity and strength.
 
 ### 🐇 Rabbit — Moon Leap (Self)
 
@@ -173,10 +186,27 @@ over.
 - Replaces the first idea, Mountain Wall (only the net rises, for 3s).
   _Folklore:_ the mountain climber.
 
-### 🐒 Monkey — Clone (Self)
+### 🐒 Monkey — Hair Clone (Self)
 
 A copy mirrors the Monkey's moves for 3s, doubling court coverage.
-_Folklore:_ Sun Wukong's hair clones.
+
+- Cast it any time in a rally: on the ground or in the air, with the ball on either side, so its
+  ring is never grey.
+- The double appears in a puff of smoke on the Monkey's side, mirrored around the centre of the
+  Monkey's half (Monkey near the net → double near the baseline), at the Monkey's height.
+- Each frame it copies the Monkey's input with left and right swapped: it runs the other way
+  across that centre line and jumps, dives, bumps and spikes at the same moments. Spike aim is
+  copied as held, not mirrored. It has the Monkey's stats and physics, stays in the Monkey's half
+  (net and wall), and stands on whatever floor is there (an Ox's Plow, a Goat's Mountain).
+- It has the Monkey's hitbox and can bump and spike. Its touches are the Monkey's; if both could
+  touch the ball on the same frame, the Monkey takes it, and a touch by either makes both wait
+  before the next one.
+- It lasts 3s (180 frames) of live play from the cast, then vanishes in a puff. It also vanishes
+  at once when the rally ends. The 25s cooldown waits while it's out and starts when it vanishes.
+- Stone Gaze on the Monkey freezes the double too. Storm Wind only pushes the ball, as always.
+  Opponents can only reach the double through the ball.
+- Drawn as the Monkey, see-through with a pale halo, so it reads as a copy.
+  _Folklore:_ Sun Wukong's hair clones.
 
 ### 🐓 Rooster — Rooster's Perch (Self)
 

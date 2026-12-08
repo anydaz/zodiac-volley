@@ -3,8 +3,10 @@ import { BALL_GRAVITY, BALL_RADIUS, HIT_COOLDOWN_FRAMES, POINT_FRAMES } from '..
 import type { Emit } from '../events.ts';
 import { clamp, len } from '../math.ts';
 import { nextRange } from '../rng.ts';
+import { monkeyDoubleOf } from '../skills/hair-clone.ts';
 import { flyDecoys, resolveDecoys, splitArmedDecoys } from '../skills/decoy-split.ts';
 import type { SpikeBoost } from '../skills/skill-module.ts';
+import { releaseClaw, strikeClawBall } from '../skills/tiger-claw.ts';
 import type { PerSide, PlayerState, SimState } from '../types.ts';
 import {
   bounceOffFloor,
@@ -70,6 +72,7 @@ function touchBall(state: SimState, p: PlayerState, intent: Intent, emit: Emit):
   // Push the ball just outside the hitbox so it can't be touched twice.
   ball.x = p.x + (dx / d) * (BALL_RADIUS + radius + 1);
   ball.y = cy + (dy / d) * (BALL_RADIUS + radius + 1);
+  strikeClawBall(state, p, emit);
 
   if (p.stoneFrames > 0) {
     // A statue only deflects.
@@ -84,6 +87,7 @@ function touchBall(state: SimState, p: PlayerState, intent: Intent, emit: Emit):
     ball.vy = v.vy;
     ball.isPowered = true;
     emit({ type: 'spike', side: p.side });
+    releaseClaw(state, p.side, emit);
   } else {
     const max = BUMP_MAX_SPEED * power;
     const jitter = nextRange(state, -BUMP_JITTER, BUMP_JITTER);
@@ -108,8 +112,14 @@ export function updateLiveBall(state: SimState, intents: PerSide<Intent>, emit: 
 
   let isTouched = false;
   for (const p of state.players) {
-    if (!canTouch(state, p, ball)) continue;
-    touchBall(state, p, intents[p.side], emit);
+    // A Monkey's double touches for the Monkey; on a tie the Monkey takes it. One touch makes
+    // both wait, so they never hit the same ball twice in a row.
+    const double = monkeyDoubleOf(state, p.side)?.body;
+    const bodies = double ? [p, double] : [p];
+    const toucher = bodies.find((body) => canTouch(state, body, ball));
+    if (!toucher) continue;
+    touchBall(state, toucher, intents[p.side], emit);
+    for (const body of bodies) body.hitCooldownFrames = HIT_COOLDOWN_FRAMES;
     isTouched = true;
   }
 

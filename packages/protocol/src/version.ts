@@ -1,5 +1,5 @@
 /** Bump on every breaking message change. The server rejects clients on another version. */
-export const PROTOCOL_VERSION = 6;
+export const PROTOCOL_VERSION = 8;
 
 /** True when a client on `clientVersion` may join this server. */
 export function isCompatibleProtocol(clientVersion: number): boolean {

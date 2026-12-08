@@ -93,6 +93,27 @@ export type SkillSpec =
       readonly hopDistancePx: number;
       /** Height of the hop's arc, px. */
       readonly hopArcPx: number;
+    }
+  | {
+      readonly id: 'tigerClaw';
+      /** Held while armed; counted from the claw spike (or the end of the rally). */
+      readonly cooldownSec: number;
+      readonly windupFrames: number;
+      /** The claw spike: speed multiplier, then extra downward speed (px per frame). */
+      readonly spikeSpeedScale: number;
+      readonly spikeDropBoost: number;
+      /** How far the first receiver of a claw ball is shoved toward their baseline, px. */
+      readonly knockbackPx: number;
+      /** Frames the shove takes; the receiver can't act during them. */
+      readonly knockbackFrames: number;
+    }
+  | {
+      readonly id: 'hairClone';
+      /** Held while the double is out; counted from when it vanishes. */
+      readonly cooldownSec: number;
+      readonly windupFrames: number;
+      /** How long the double lasts, in live play, from the cast. */
+      readonly durationSec: number;
     };
 
 export type SkillId = SkillSpec['id'];

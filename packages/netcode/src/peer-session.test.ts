@@ -113,6 +113,46 @@ describe('createPeerSession', () => {
     expect(hashState(a.state)).toBe(hashState(b.state));
   });
 
+  it('stays in sync through Tiger claws (arm, claw ball and knockback are rolled-back state)', () => {
+    const config: MatchConfig = { ...TEST_CONFIG, characters: ['tiger', 'tiger'], winScore: 15 };
+    const { link, sessions } = peers(8, config);
+    const brains = [createCpuBrain(config.seed, 0), createCpuBrain(config.seed, 1)] as const;
+    let knockbackFrames = 0;
+    for (let tick = 0; tick < 7200; tick++) {
+      sessions.forEach((s, side) => s.tick(cpuInput(s.state, side as Side, brains[side as Side])));
+      if (sessions[0].state.effects.some((e) => e.kind === 'clawKnockback')) knockbackFrames++;
+      link.advance();
+    }
+    for (let tick = 0; tick < 20; tick++) {
+      sessions.forEach((s) => s.poll());
+      link.advance();
+    }
+    const [a, b] = sessions;
+    expect(knockbackFrames).toBeGreaterThan(0);
+    expect(a.state.frame).toBe(b.state.frame);
+    expect(hashState(a.state)).toBe(hashState(b.state));
+  });
+
+  it('stays in sync through Monkey doubles (the double is rolled-back state)', () => {
+    const config: MatchConfig = { ...TEST_CONFIG, characters: ['monkey', 'monkey'], winScore: 15 };
+    const { link, sessions } = peers(8, config);
+    const brains = [createCpuBrain(config.seed, 0), createCpuBrain(config.seed, 1)] as const;
+    let doubleFrames = 0;
+    for (let tick = 0; tick < 7200; tick++) {
+      sessions.forEach((s, side) => s.tick(cpuInput(s.state, side as Side, brains[side as Side])));
+      if (sessions[0].state.effects.some((e) => e.kind === 'monkeyDouble')) doubleFrames++;
+      link.advance();
+    }
+    for (let tick = 0; tick < 20; tick++) {
+      sessions.forEach((s) => s.poll());
+      link.advance();
+    }
+    const [a, b] = sessions;
+    expect(doubleFrames).toBeGreaterThan(0);
+    expect(a.state.frame).toBe(b.state.frame);
+    expect(hashState(a.state)).toBe(hashState(b.state));
+  });
+
   it('measures the round trip in frames', () => {
     const { link, sessions } = peers(4);
     for (let tick = 0; tick < 120; tick++) {

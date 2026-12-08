@@ -47,6 +47,12 @@ export const SOUNDS = {
   dash: [tone(180, 0.25, 'sawtooth', 0.08, 900), tone(90, 0.3, 'square', 0.05, -40, 0.05)],
   // Rooster: two quick wing beats on the way up to the post.
   flap: [tone(320, 0.08, 'triangle', 0.07, 200), tone(380, 0.08, 'triangle', 0.07, 240, 0.12)],
+  // Tiger: a low growl when the claw is armed, a rip on the claw spike, a thump on the knockback.
+  growl: [tone(110, 0.3, 'sawtooth', 0.08, -30), tone(70, 0.3, 'square', 0.05, 20, 0.05)],
+  slash: [tone(1400, 0.12, 'sawtooth', 0.06, -1100), tone(120, 0.25, 'square', 0.08, -60, 0.03)],
+  thump: [tone(150, 0.18, 'square', 0.08, -90)],
+  // Monkey: a soft puff of smoke when the double appears and when it vanishes.
+  poof: [tone(520, 0.14, 'triangle', 0.06, -380), tone(260, 0.12, 'sine', 0.04, -120, 0.04)],
 } as const satisfies Record<string, readonly Tone[]>;
 
 export type SoundId = keyof typeof SOUNDS;

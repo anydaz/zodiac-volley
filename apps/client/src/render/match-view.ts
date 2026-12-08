@@ -4,6 +4,7 @@ import {
   floorYAt,
   floorYOf,
   hitboxRadius,
+  isClawBall,
   ownerMotionOf,
   type Side,
   type SimEvent,
@@ -11,6 +12,7 @@ import {
 } from '@zodiac/sim';
 
 import { createBallView } from './ball-view';
+import { createDoubleView } from './double-view';
 import { showEventVisuals } from './event-visuals';
 import { createHudView } from './hud-view';
 import type { MatchText } from './match-text';
@@ -42,6 +44,10 @@ export function createMatchView(
   const players = initial.players.map((p) =>
     createPlayerView(scene, layers.players, p, text, spriteFor),
   );
+  // A Monkey's double, drawn behind the players.
+  const doubles = initial.players
+    .filter((p) => p.character === 'monkey')
+    .map((p) => createDoubleView(scene, layers.players, p.side, spriteFor));
   const ball = createBallView(layers.ball, scene.ballFrames, scene.shadowFrames);
   // A Rat's fake ball, one per Rat (by owner), drawn exactly like the real one.
   const decoys = ([0, 1] as const).map(() =>
@@ -76,11 +82,15 @@ export function createMatchView(
         const dash = p.stoneFrames > 0 ? null : ownerMotionOf(state, p.side);
         if (dash) vfx.dashFlame(p.x, p.y - hitboxRadius(p.character), dash.vx, dash.vy);
       }
+      if (isClawBall(state) && state.phase.kind === 'play') {
+        vfx.clawTrail(state.ball.x, state.ball.y);
+      }
       vfx.afterStep(state);
     },
     draw: (state) => {
       const riseOf = (side: Side): number => constants.GROUND_Y - floorYOf(state, side);
       scene.court.drawNet(state.net.x, [riseOf(0), riseOf(1)]);
+      for (const double of doubles) double.draw(state, scene.tick);
       for (const player of players) player.draw(state, scene.tick);
       ball.draw(state.ball, floorYAt(state, state.ball.x));
       decoys.forEach((view, owner) => {
@@ -93,6 +103,7 @@ export function createMatchView(
     },
     destroy: () => {
       for (const player of players) player.destroy();
+      for (const double of doubles) double.destroy();
       ball.destroy();
       for (const view of decoys) view.destroy();
       vfx.destroy();

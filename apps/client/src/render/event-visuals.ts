@@ -2,6 +2,7 @@ import {
   constants,
   floorYOf,
   hitboxRadius,
+  monkeyDoubleOf,
   type Side,
   type SimEvent,
   type SimState,
@@ -19,6 +20,8 @@ const SHAKE_PX = {
   quake: 12,
   petrify: 6,
   dash: 5,
+  claw: 18,
+  knockback: 8,
   point: 6,
 } as const;
 /** Mountain: dust bursts spread across the Goat's side as the ground heaves up. */
@@ -71,6 +74,10 @@ export function showEventVisuals(
         const p = state.players[event.side];
         if (!p.isAirborne) vfx.dust(p.x);
         vfx.shake(SHAKE_PX.dash);
+      } else if (event.skill === 'hairClone') {
+        // The double appears in a puff of smoke.
+        const double = monkeyDoubleOf(state, event.side)?.body;
+        if (double) vfx.smokePuff(double.x, double.y - hitboxRadius(double.character));
       } else if (event.skill === 'roostersPerch') {
         // Takes off from the floor in a puff of sand (the flap has already lifted it a little).
         vfx.dust(state.players[event.side].x, floorYOf(state, event.side));
@@ -85,12 +92,26 @@ export function showEventVisuals(
         vfx.shake(SHAKE_PX.quake);
       }
       break;
+    case 'clawSpike':
+      // On top of the spike's sparks: claw marks and the biggest shake in the game.
+      vfx.clawSlash(state.ball.x, state.ball.y);
+      vfx.shake(SHAKE_PX.claw);
+      break;
+    case 'clawKnockback': {
+      const p = state.players[event.side];
+      vfx.dust(p.x, floorYOf(state, event.side));
+      vfx.shake(SHAKE_PX.knockback);
+      break;
+    }
     case 'decoySplit':
       // Both balls fly out of one puff, so neither looks like the original.
       vfx.smokePuff(state.ball.x, state.ball.y);
       break;
     case 'decoyPop':
       vfx.pop(event.x, event.y);
+      break;
+    case 'doubleVanish':
+      vfx.smokePuff(event.x, event.y - hitboxRadius(state.players[event.side].character));
       break;
     case 'point':
       vfx.shake(SHAKE_PX.point);

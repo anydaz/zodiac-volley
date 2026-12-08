@@ -46,7 +46,9 @@ import {
   createSelect,
   moveCursor,
   pointCursor,
+  stepOnGrid,
   tickSelect,
+  type Move,
   type SelectState,
   type Slot,
 } from './state/character-select';
@@ -417,6 +419,9 @@ mount(App, {
 
 // ---------- per-tick input on screens driven by game controls ----------
 
+/** Directions that move a select cursor around the card grid. */
+const GRID_MOVES: readonly Move[] = ['left', 'right', 'up', 'down'];
+
 function tickSelectScreen(): void {
   const mode = selectState.mode;
   const frames: [InputFrame, InputFrame] =
@@ -426,8 +431,9 @@ function tickSelectScreen(): void {
   let next = selectState;
   for (const slot of [0, 1] as const) {
     const pressed = frames[slot] & ~prevSelectInputs[slot];
-    if (pressed & ACTION_BUTTON.left) next = moveCursor(next, slot, -1);
-    if (pressed & ACTION_BUTTON.right) next = moveCursor(next, slot, 1);
+    for (const move of GRID_MOVES) {
+      if (pressed & ACTION_BUTTON[move]) next = moveCursor(next, slot, move);
+    }
     if (pressed & ACTION_BUTTON.hit) next = confirm(next, slot);
     if (pressed & ACTION_BUTTON.skill) next = cancel(next, slot);
   }
@@ -456,10 +462,9 @@ function tickOnlineSelect(): void {
   const pressed = frame & ~prevOnlineInput;
   prevOnlineInput = frame;
   if (!canMoveOnlineCursor()) return;
-  const count = CHARACTER_IDS.length;
-  const dir = pressed & ACTION_BUTTON.left ? -1 : pressed & ACTION_BUTTON.right ? 1 : 0;
-  if (dir !== 0) {
-    setOnlineCursor((onlineCursorIndex + dir + count) % count);
+  const move = GRID_MOVES.find((m) => pressed & ACTION_BUTTON[m]);
+  if (move) {
+    setOnlineCursor(stepOnGrid(onlineCursorIndex, move));
     connection.selectCharacter(characterAt(onlineCursorIndex));
     audio.play('select');
   }

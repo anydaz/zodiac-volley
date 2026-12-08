@@ -52,6 +52,18 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
     skillDescription:
       'From the sand: flap onto the net post for 6s. Jump, bump and spike from up there!',
   },
+  tiger: {
+    name: 'Tiger',
+    skillName: 'Tiger Claw',
+    skillDescription:
+      'Arm it any time: your next spike is a claw. Faster, steeper, and it knocks the receiver back!',
+  },
+  monkey: {
+    name: 'Monkey',
+    skillName: 'Hair Clone',
+    skillDescription:
+      'Any time: a mirror double joins you for 3s. It moves the other way and bumps and spikes for you!',
+  },
 };
 
 /** Who's who in a match: "You" and "CPU", or "Player 1" and "Player 2". */
@@ -127,7 +139,7 @@ export const STRINGS = {
     rivalPicking: 'Rival is choosing…',
     rivalReady: 'Rival is ready',
     getReady: 'Get ready!',
-    selectHint: 'A / D or ← → to choose · Enter to confirm · Esc to leave',
+    selectHint: 'WASD or arrows to choose · Enter to confirm · Esc to leave',
     leave: 'Leave',
     reconnecting: 'Connection lost · reconnecting…',
     rivalDropped: 'Rival lost connection · waiting…',
@@ -167,8 +179,8 @@ export const STRINGS = {
     p1: 'P1',
     p2: 'P2',
     locked: '✓',
-    hintVsCpu: 'A / D or ← → to choose · Enter to confirm · Esc to go back',
-    hintVersus: 'P1: A / D + Z  ·  P2: ← → + Enter  ·  Esc to go back',
+    hintVsCpu: 'WASD or arrows to choose · Enter to confirm · Esc to go back',
+    hintVersus: 'P1: WASD + Z  ·  P2: arrows + Enter  ·  Esc to go back',
   },
   pause: {
     heading: 'Paused',

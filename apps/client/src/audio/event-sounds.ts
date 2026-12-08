@@ -44,6 +44,10 @@ export function soundsForEvent(event: SimEvent): readonly SoundId[] {
           return ['quake'];
         case 'roostersPerch':
           return ['flap'];
+        case 'tigerClaw':
+          return ['growl'];
+        case 'hairClone':
+          return ['poof'];
         default:
           return assertNever(event.skill);
       }
@@ -51,6 +55,12 @@ export function soundsForEvent(event: SimEvent): readonly SoundId[] {
       return ['split'];
     case 'decoyPop':
       return ['pop'];
+    case 'clawSpike':
+      return ['slash'];
+    case 'clawKnockback':
+      return ['thump'];
+    case 'doubleVanish':
+      return ['poof'];
     case 'rallyStart':
     case 'roundStart':
       return NONE;

@@ -10,6 +10,8 @@ export const CHARACTER_IDS = [
   'rat',
   'goat',
   'rooster',
+  'tiger',
+  'monkey',
 ] as const;
 
 export type CharacterId = (typeof CHARACTER_IDS)[number];
@@ -140,6 +142,35 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
       hopFrames: 20,
       hopDistancePx: 60,
       hopArcPx: 28,
+    },
+  },
+  tiger: {
+    id: 'tiger',
+    stats: { speed: 2, power: 4, size: 3 },
+    skill: {
+      id: 'tigerClaw',
+      cooldownSec: 18,
+      // Arms at once: the claw waits for the Tiger's next spike.
+      windupFrames: 0,
+      // Higher = a faster, steeper claw spike.
+      spikeSpeedScale: 1.5,
+      spikeDropBoost: 4,
+      // Higher = the receiver lands further back and out of position for longer.
+      knockbackPx: 80,
+      knockbackFrames: 12,
+    },
+  },
+  monkey: {
+    id: 'monkey',
+    stats: { speed: 4, power: 2, size: 3 },
+    skill: {
+      id: 'hairClone',
+      // Counted from when the double vanishes.
+      cooldownSec: 25,
+      // No wind-up: the puff of smoke is the tell.
+      windupFrames: 0,
+      // Higher = the double covers the court for longer.
+      durationSec: 3,
     },
   },
 };
