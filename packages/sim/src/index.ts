@@ -65,8 +65,9 @@ export { decoyBallsOf } from './skills/decoy-split.ts';
 export { perchOf } from './skills/roosters-perch.ts';
 export { isClawBall, isClawStunned, knockbackOn } from './skills/tiger-claw.ts';
 export { hairCloneTowerOf, topCloneOf } from './skills/hair-clone.ts';
+export { fenceBoxOn, showFenceOn, type FenceBox } from './skills/show-jump.ts';
 export { floorYAt, floorYOf, netTopYOf } from './systems/court.ts';
-export { isSkillArmed, ownerMotionOf } from './systems/effects.ts';
+export { isSkillArmed } from './systems/effects.ts';
 export type { SkillId, SkillSpec } from './skills/skill-spec.ts';
 export { FRAMES_PER_SECOND, secToFrames } from './time.ts';
 export type {

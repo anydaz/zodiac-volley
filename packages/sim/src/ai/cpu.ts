@@ -13,14 +13,7 @@ import {
 import { Button, isHeld, NO_INPUT, type InputFrame } from '../input.ts';
 import { clamp, len, sign } from '../math.ts';
 import { nextChance, nextInt, nextRange, seedRng } from '../rng.ts';
-import {
-  ballAccelXOf,
-  canSpikeFromGroundOf,
-  jumpScaleOf,
-  ownerMotionOf,
-  spikeBoostOf,
-} from '../systems/effects.ts';
-import { planDash } from '../skills/blazing-dash.ts';
+import { ballAccelXOf, jumpScaleOf, spikeBoostOf } from '../systems/effects.ts';
 import { decoyBallsOf } from '../skills/decoy-split.ts';
 import {
   HAIR_CLONE_COUNT,
@@ -30,6 +23,7 @@ import {
   hairCloneTowerOf,
 } from '../skills/hair-clone.ts';
 import { isPerched } from '../skills/roosters-perch.ts';
+import { fenceBodyHalfOf, fenceBoxOn, fenceXOn, showFenceOn } from '../skills/show-jump.ts';
 import { isClawArmed, knockbackOn } from '../skills/tiger-claw.ts';
 import type { SpecOf } from '../skills/skill-spec.ts';
 import { hitboxCentreY } from '../systems/ball-physics.ts';
@@ -70,7 +64,7 @@ const SKILL_CHANCE_PER_FRAME = {
   stoneGaze: 0.03,
   moonLeap: 0.5,
   stormWind: 0.12,
-  blazingDash: 0.08,
+  showJump: 0.05,
   decoySplit: 0.1,
   mountain: 0.03,
   roostersPerch: 0.15,
@@ -79,8 +73,6 @@ const SKILL_CHANCE_PER_FRAME = {
 };
 /** The CPU can't tell a Rat's two balls apart either: the chance it chases the fake one. */
 const CHASES_DECOY_CHANCE = 0.5;
-/** How far ahead the Horse looks for the ball coming over, frames. */
-const DASH_LOOKAHEAD_FRAMES = 90;
 const STORM_WIND_RANGE = 170;
 /** How far past the flap the Rooster looks for a ball to play from the post, frames. */
 const PERCH_LOOKAHEAD_FRAMES = 40;
@@ -217,25 +209,46 @@ function spikeLandsIn(state: SimState, p: PlayerState, aim: SpikeAim): boolean {
   return false;
 }
 
-/**
- * Would an armed Blazing Dash end in a spike? Follows the ball (walls bounce, the net is
- * ignored) until it is on the Horse's side, where the arm goes off, then through the wind-up,
- * and plans the dash from there.
- */
-function dashWouldSpike(state: SimState, p: PlayerState, spec: SpecOf<'blazingDash'>): boolean {
-  const ball = { ...state.ball };
-  const fly = (): void => {
-    ball.vy += BALL_GRAVITY;
-    ball.x += ball.vx;
-    ball.y += ball.vy;
-    if (ball.x < BALL_RADIUS || ball.x > WORLD_WIDTH - BALL_RADIUS) ball.vx = -ball.vx;
-  };
-  for (let i = 0; !onSide(state, p.side, ball.x); i++) {
-    if (i >= DASH_LOOKAHEAD_FRAMES || ball.y + BALL_RADIUS >= floorYAt(state, ball.x)) return false;
-    fly();
+/** Frames a jump from the floor takes to lift the feet `heightPx` up, or `null` if it never does. */
+function framesToRise(jumpVelocity: number, heightPx: number): number | null {
+  let rise = 0;
+  let vy = jumpVelocity;
+  for (let k = 1; vy < 0; k++) {
+    vy += PLAYER_GRAVITY;
+    rise -= vy;
+    if (rise > heightPx) return k;
   }
-  for (let i = 0; i < spec.windupFrames; i++) fly();
-  return planDash({ ...state, ball }, p, spec).target === 'spike';
+  return null;
+}
+
+/** `targetX`, or beside a Horse's fence on the near side if it falls inside it. */
+function clearOfFence(state: SimState, p: PlayerState, targetX: number): number {
+  const box = fenceBoxOn(state, p.side);
+  if (!box) return targetX;
+  const reach = box.halfWidth + fenceBodyHalfOf(p) + MOVE_DEADZONE;
+  if (Math.abs(targetX - box.x) >= reach) return targetX;
+  return box.x + (p.x < box.x ? -1 : 1) * reach;
+}
+
+/**
+ * Should `p`, running toward `targetX` with `moveX`, jump a Horse's fence now? Yes when the
+ * target is past the fence and the jump would get their feet over the top pole by the time they
+ * reach it (or they are already against it).
+ */
+function shouldHurdle(
+  state: SimState,
+  p: PlayerState,
+  moveX: -1 | 0 | 1,
+  targetX: number,
+): boolean {
+  const box = fenceBoxOn(state, p.side);
+  if (!box || moveX === 0 || p.isAirborne) return false;
+  if ((box.x - p.x) * moveX <= 0 || (targetX - box.x) * moveX <= 0) return false;
+  const gap = Math.abs(box.x - p.x) - box.halfWidth - fenceBodyHalfOf(p);
+  const { runSpeed, jumpVelocity } = physicsOf(p.character);
+  const speed = hairCloneTowerOf(state, p.side) ? runSpeed * TOWER_SPEED_SCALE : runSpeed;
+  const riseFrames = framesToRise(jumpVelocity * jumpScaleOf(state, p.side), box.floorY - box.topY);
+  return riseFrames === null || gap <= speed * riseFrames;
 }
 
 /**
@@ -318,15 +331,19 @@ function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
         nextChance(brain, SKILL_CHANCE_PER_FRAME.stormWind)
       );
     }
-    case 'blazingDash':
-      // Arm it when the ball will come over high enough to spike near the net, even while it is
-      // still on the opponent's side: the dash goes off when it crosses.
+    case 'showJump': {
+      // Drop the fence when the ball will come down on the opponent's side, across the middle
+      // of their half from where they stand: they will have to jump it to get there.
+      const fenceX = fenceXOn(state, opponent.side);
+      const { radius } = physicsOf(opponent.character);
+      const landingX = predictLandingX(state, floorYOf(state, opponent.side) - 2 * radius - 10);
       return (
-        brain.goesForSpike &&
-        (ballOnMySide || ball.vx * towardNetOf(p) < 0) &&
-        nextChance(brain, SKILL_CHANCE_PER_FRAME.blazingDash) &&
-        dashWouldSpike(state, p, skill)
+        !showFenceOn(state, opponent.side) &&
+        onSide(state, opponent.side, landingX) &&
+        (opponent.x - fenceX) * (landingX - fenceX) < 0 &&
+        nextChance(brain, SKILL_CHANCE_PER_FRAME.showJump)
       );
+    }
     case 'decoySplit':
       // Arm the trick while the ball rises off its own touch: the wind-up won't cost the return.
       return ballOnMySide && ball.vy < 0 && nextChance(brain, SKILL_CHANCE_PER_FRAME.decoySplit);
@@ -441,7 +458,7 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
     }
   }
   const edge = radius * PLAYER_EDGE_MARGIN;
-  targetX = clamp(targetX, courtMin + edge, courtMax - edge);
+  targetX = clearOfFence(state, self, clamp(targetX, courtMin + edge, courtMax - edge));
   if (Math.abs(targetX - p.x) > MOVE_DEADZONE) moveX = sign(targetX - p.x);
 
   let skillPressed = false;
@@ -475,17 +492,14 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
     ) {
       // The whole tower jumps for a ball passing above the standing top clone.
       up = true;
+    } else if (shouldHurdle(state, self, moveX, targetX)) {
+      // A Horse's fence in the way: jump it (a Monkey jumps its whole tower).
+      up = true;
     }
     const near = len(ball.x - p.x, ball.y - (p.y - radius)) < radius + SPIKE_REACH;
     // A perched Rooster spikes standing on the post too, and so does a Monkey tower's top clone.
-    const canSpike =
-      p.isAirborne || perched || top !== undefined || canSpikeFromGroundOf(state, side);
-    // A Horse's dash spikes whatever it touches by itself; it only needs an aim, held through
-    // the dash and kept while it still lands in.
-    const isDashing = ownerMotionOf(state, side) !== null;
-    if (isDashing && !(brain.spikeAim && spikeLandsIn(state, p, brain.spikeAim))) {
-      brain.spikeAim = pickSpikeAim(state, p, brain) ?? null;
-    } else if (canSpike && p.spikeFrames === 0 && ballInReach && near) {
+    const canSpike = p.isAirborne || perched || top !== undefined;
+    if (canSpike && p.spikeFrames === 0 && ballInReach && near) {
       // Only spike if some aim actually clears the net and lands in.
       const chosen = pickSpikeAim(state, p, brain);
       if (chosen) {
@@ -493,7 +507,7 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
         brain.spikeAim = chosen;
       }
     }
-    if ((isDashing || (canSpike && p.spikeFrames > 0)) && brain.spikeAim) {
+    if (canSpike && p.spikeFrames > 0 && brain.spikeAim) {
       moveX = brain.spikeAim.x;
       down = brain.spikeAim.down;
       up = brain.spikeAim.up;

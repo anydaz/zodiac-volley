@@ -1,11 +1,11 @@
 import type { ActiveEffect } from '../types.ts';
-import { blazingDashEffect, blazingDashSkill, dashArmedEffect } from './blazing-dash.ts';
 import { hairCloneSkill, hairCloneTowerEffect } from './hair-clone.ts';
 import { decoyArmedEffect, decoyBallEffect, decoySplitSkill } from './decoy-split.ts';
 import { moonLeapEffect, moonLeapSkill } from './moon-leap.ts';
 import { mountainEffect, mountainSkill } from './mountain.ts';
 import { plowEffect, plowSkill } from './plow.ts';
 import { perchEffect, roostersPerchSkill } from './roosters-perch.ts';
+import { showFenceEffect, showJumpSkill } from './show-jump.ts';
 import type { EffectKind, EffectModule, SkillModule } from './skill-module.ts';
 import type { SkillId, SkillSpec } from './skill-spec.ts';
 import { stoneGazeSkill } from './stone-gaze.ts';
@@ -22,7 +22,7 @@ const SKILLS: { readonly [K in SkillId]: SkillModule<K> } = {
   stoneGaze: stoneGazeSkill,
   moonLeap: moonLeapSkill,
   stormWind: stormWindSkill,
-  blazingDash: blazingDashSkill,
+  showJump: showJumpSkill,
   decoySplit: decoySplitSkill,
   mountain: mountainSkill,
   roostersPerch: roostersPerchSkill,
@@ -34,8 +34,7 @@ const EFFECTS: { readonly [K in EffectKind]: EffectModule<K> } = {
   plow: plowEffect,
   stormWind: stormWindEffect,
   moonLeap: moonLeapEffect,
-  blazingDash: blazingDashEffect,
-  dashArmed: dashArmedEffect,
+  showFence: showFenceEffect,
   decoyArmed: decoyArmedEffect,
   decoyBall: decoyBallEffect,
   mountain: mountainEffect,
