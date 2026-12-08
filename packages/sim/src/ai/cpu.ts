@@ -162,7 +162,10 @@ function contactPointOf(state: SimState, p: PlayerState): { x: number; y: number
   const dx = state.ball.x - p.x;
   const dy = state.ball.y - cy;
   const d = len(dx, dy) || 1;
-  return { x: p.x + (dx / d) * (BALL_RADIUS + radius + 1), y: cy + (dy / d) * (BALL_RADIUS + radius + 1) };
+  return {
+    x: p.x + (dx / d) * (BALL_RADIUS + radius + 1),
+    y: cy + (dy / d) * (BALL_RADIUS + radius + 1),
+  };
 }
 
 /** Would a spike with `aim` clear the net and land in the opponent's court? */

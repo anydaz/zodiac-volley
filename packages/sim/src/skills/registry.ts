@@ -9,7 +9,12 @@ import type { EffectKind, EffectModule, SkillModule } from './skill-module.ts';
 import type { SkillId, SkillSpec } from './skill-spec.ts';
 import { stoneGazeSkill } from './stone-gaze.ts';
 import { stormWindEffect, stormWindSkill } from './storm-wind.ts';
-import { clawArmedEffect, clawBallEffect, clawKnockbackEffect, tigerClawSkill } from './tiger-claw.ts';
+import {
+  clawArmedEffect,
+  clawBallEffect,
+  clawKnockbackEffect,
+  tigerClawSkill,
+} from './tiger-claw.ts';
 
 const SKILLS: { readonly [K in SkillId]: SkillModule<K> } = {
   plow: plowSkill,
