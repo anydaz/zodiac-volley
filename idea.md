@@ -27,7 +27,7 @@ Rules:
 - A cooldown ring around the portrait in the score display shows when a skill is ready, for both players.
 - Some skills only work with the ball on the caster's side (Rat). While such a skill is
   charged but the ball is on the other side, its ring is grey.
-- An armed skill (Rat's trick, Tiger's claw) waiting for its moment shows ARMED by the ring.
+- An armed skill (Rat's trick) waiting for its moment shows ARMED by the ring.
 - Every skill has a short **wind-up** (~0.3s animation + sound) so the opponent can see it coming.
 - Skills that affect the opponent should be **visible and dodgeable** where possible.
 
@@ -60,7 +60,7 @@ Prototype formulas (in `STAT` in `prototype/zodiac-volley.html`):
 | ---------- | ----- | ----- | ---- | ------------------------ | --------------- | -------- |
 | 🐀 Rat     | 5     | 3     | 1    | Tiny, quick, high jumper | Decoy Split     | 20s      |
 | 🐂 Ox      | 1     | 3     | 5    | Slow wall                | Plow the Field  | 30s      |
-| 🐅 Tiger   | 2     | 4     | 3    | Heavy hitter             | Tiger Claw      | 18s      |
+| 🐅 Tiger   | 2     | 4     | 3    | Heavy hitter             | Terrifying Roar | 18s      |
 | 🐇 Rabbit  | 4     | 3     | 2    | Jumper                   | Moon Leap       | 18s      |
 | 🐉 Dragon  | 3     | 3     | 3    | All-rounder              | Storm Wind      | 22s      |
 | 🐍 Snake   | 4     | 2     | 3    | Slippery                 | Stone Gaze      | 25s      |
@@ -105,26 +105,24 @@ The Ox only has a small area to defend, while the opponent must cover three time
 - One of the strongest skills → longest cooldown, short duration.
   _Folklore:_ the ox plows the fields.
 
-### 🐅 Tiger — Tiger Claw (Ball)
+### 🐅 Tiger — Terrifying Roar (Disrupt)
 
-The next spike is very fast and knocks the receiver back.
+The Tiger roars and a shockwave rolls across the court. Whoever it catches on the ground panics:
+left and right swap for 2s.
 
-- Arm it any time in a rally: on the ground or in the air, with the ball on either side. The HUD
-  shows ARMED. Pressing it again while armed does nothing.
-- The Tiger's next spike is the claw spike: ×1.5 the speed of its normal spike with 4 px/frame
-  more drop, aimed as usual. Bumps don't use it up. One claw per charge.
-- The first opponent touch of a claw ball is still a normal touch (the ball pops up as usual),
-  but the receiver is shoved 240px toward their own baseline over 18 frames (0.3s), then stunned
-  where the shove left them for 30 frames (0.5s): no run, jump, dive, bump or spike for the whole
-  0.8s (in the air they fall and land, then stay put). They stay inside their court, on whatever
-  floor is under them (an Ox's Plow, a Goat's Mountain). A Rooster on its perch isn't moved off
-  the post; it only gets the 48 frames of lock. If nobody touches the claw ball, nobody is
-  knocked back. Stars circle over a stunned player's head.
-- The 18s cooldown waits while armed and starts when the claw spike is hit. If the rally ends
-  first, the arm is lost and the cooldown starts then. The knockback and stun also end with the
-  rally.
-- Stone Gaze and the knockback/stun each run on their own clock: a statue is still shoved.
-  _Folklore:_ ferocity and strength.
+- Any time in a rally, with the ball on either side. A short roar first (15 frames, 0.25s), with
+  a big roar sound and screen shake: the tell.
+- The shockwave starts at the Tiger and rolls along the ground, through the net and across the
+  opponent's half (22 px/frame: the whole court in about 0.6s), drawn as a ripple of sand.
+- An opponent on the ground when it passes panics for 2s of play: **left and right are
+  swapped**, and they run at 0.6× speed in little scared steps (fur on end, a sweat drop, a
+  shiver). Jump, bump, spike and dive still work (a dive goes the swapped way). One hit per roar.
+- Dodge it by being in the air when it passes. A Rooster on its perch is above it and safe. A
+  Monkey's tower stands on the Monkey: the whole tower panics.
+- Works on a petrified player, on a Goat's raised floor and on an Ox's plowed court alike.
+- The 18s cooldown starts at the cast. The wave and the panic end with the rally.
+- Replaces Tiger Claw (a heavier spike that knocked the receiver back), which felt useless.
+  _Folklore:_ the tiger's roar, king of the beasts.
 
 ### 🐇 Rabbit — Moon Leap (Self)
 
