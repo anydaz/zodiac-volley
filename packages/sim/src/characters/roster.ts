@@ -156,8 +156,10 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
       spikeSpeedScale: 1.5,
       spikeDropBoost: 4,
       // Higher = the receiver lands further back and out of position for longer.
-      knockbackPx: 80,
-      knockbackFrames: 12,
+      knockbackPx: 240,
+      knockbackFrames: 18,
+      // Then stunned where the shove left them (0.5 s); the whole lock is shove + this.
+      immobilizeFrames: 30,
     },
   },
   monkey: {

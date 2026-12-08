@@ -179,6 +179,7 @@ export type ActiveEffect =
       readonly spikeDropBoost: number;
       readonly knockbackPx: number;
       readonly knockbackFrames: number;
+      readonly immobilizeFrames: number;
     }
   | {
       /**
@@ -189,16 +190,19 @@ export type ActiveEffect =
       readonly owner: Side;
       readonly knockbackPx: number;
       readonly knockbackFrames: number;
+      readonly immobilizeFrames: number;
     }
   | {
       /**
-       * Tiger: the owner's opponent touched a claw ball and is shoved toward their baseline by
-       * `vx` px per frame (0 for a perched Rooster), unable to act, while it lasts.
+       * Tiger: the owner's opponent touched a claw ball. They can't act while it lasts: first
+       * shoved toward their baseline by `vx` px per frame (0 for a perched Rooster), then stunned
+       * in place for the last `immobilizeFrames`.
        */
       kind: 'clawKnockback';
       readonly owner: Side;
       framesLeft: number;
       readonly vx: number;
+      readonly immobilizeFrames: number;
     }
   | {
       /**
