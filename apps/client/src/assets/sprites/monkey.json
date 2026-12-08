@@ -262,6 +262,22 @@
     "spriteSourceSize": { "x": 0, "y": 0, "w": 64, "h": 64 },
     "sourceSize": { "w": 64, "h": 64 },
     "duration": 400
+   },
+   "monkey_33": {
+    "frame": { "x": 198, "y": 330, "w": 64, "h": 64 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 64, "h": 64 },
+    "sourceSize": { "w": 64, "h": 64 },
+    "duration": 250
+   },
+   "monkey_34": {
+    "frame": { "x": 264, "y": 330, "w": 64, "h": 64 },
+    "rotated": false,
+    "trimmed": false,
+    "spriteSourceSize": { "x": 0, "y": 0, "w": 64, "h": 64 },
+    "sourceSize": { "w": 64, "h": 64 },
+    "duration": 250
    }
  },
  "meta": {
@@ -280,7 +296,8 @@
    { "name": "dive-back", "from": 20, "to": 22, "direction": "forward", "repeat": "1", "color": "#000000ff" },
    { "name": "skill", "from": 23, "to": 25, "direction": "forward", "repeat": "1", "color": "#000000ff" },
    { "name": "win", "from": 26, "to": 29, "direction": "forward", "color": "#000000ff" },
-   { "name": "lose", "from": 30, "to": 32, "direction": "forward", "color": "#000000ff" }
+   { "name": "lose", "from": 30, "to": 32, "direction": "forward", "color": "#000000ff" },
+   { "name": "brace", "from": 33, "to": 34, "direction": "forward", "color": "#000000ff" }
   ]
  }
 }

@@ -230,7 +230,8 @@
         "dive-back": 3,
         "skill": 3,
         "win": 4,
-        "lose": 3
+        "lose": 3,
+        "brace": 2
       }
     }
   ]

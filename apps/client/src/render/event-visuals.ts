@@ -2,7 +2,7 @@ import {
   constants,
   floorYOf,
   hitboxRadius,
-  monkeyDoubleOf,
+  hairCloneTowerOf,
   type Side,
   type SimEvent,
   type SimState,
@@ -75,9 +75,13 @@ export function showEventVisuals(
         if (!p.isAirborne) vfx.dust(p.x);
         vfx.shake(SHAKE_PX.dash);
       } else if (event.skill === 'hairClone') {
-        // The double appears in a puff of smoke.
-        const double = monkeyDoubleOf(state, event.side)?.body;
-        if (double) vfx.smokePuff(double.x, double.y - hitboxRadius(double.character));
+        // Each clone pops up in a puff of smoke where it will stand.
+        const monkey = state.players[event.side];
+        const radius = hitboxRadius(monkey.character);
+        const count = hairCloneTowerOf(state, event.side)?.clones.length ?? 0;
+        for (let level = 1; level <= count; level++) {
+          vfx.smokePuff(monkey.x, monkey.y - level * 2 * radius - radius);
+        }
       } else if (event.skill === 'roostersPerch') {
         // Takes off from the floor in a puff of sand (the flap has already lifted it a little).
         vfx.dust(state.players[event.side].x, floorYOf(state, event.side));
@@ -110,7 +114,7 @@ export function showEventVisuals(
     case 'decoyPop':
       vfx.pop(event.x, event.y);
       break;
-    case 'doubleVanish':
+    case 'hairCloneVanish':
       vfx.smokePuff(event.x, event.y - hitboxRadius(state.players[event.side].character));
       break;
     case 'point':
