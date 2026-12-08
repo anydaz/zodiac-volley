@@ -11,6 +11,7 @@ export const CHARACTER_IDS = [
   'goat',
   'rooster',
   'tiger',
+  'monkey',
 ] as const;
 
 export type CharacterId = (typeof CHARACTER_IDS)[number];
@@ -157,6 +158,19 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
       // Higher = the receiver lands further back and out of position for longer.
       knockbackPx: 80,
       knockbackFrames: 12,
+    },
+  },
+  monkey: {
+    id: 'monkey',
+    stats: { speed: 4, power: 2, size: 3 },
+    skill: {
+      id: 'hairClone',
+      // Counted from when the double vanishes.
+      cooldownSec: 25,
+      // No wind-up: the puff of smoke is the tell.
+      windupFrames: 0,
+      // Higher = the double covers the court for longer.
+      durationSec: 3,
     },
   },
 };

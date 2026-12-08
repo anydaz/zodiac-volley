@@ -54,6 +54,26 @@ function busyState(phase: MatchPhase = { kind: 'point', framesLeft: 40, scorer: 
     },
     { kind: 'clawBall', owner: 0, knockbackPx: 80, knockbackFrames: 12 },
     { kind: 'clawKnockback', owner: 0, framesLeft: 7, vx: 6.5 },
+    {
+      kind: 'monkeyDouble',
+      owner: 0,
+      framesLeft: 90,
+      body: {
+        side: 0,
+        character: 'monkey',
+        x: 250.5,
+        y: 300.25,
+        vy: -4.5,
+        isAirborne: true,
+        spikeFrames: 3,
+        dive: { framesLeft: 5, dir: 1 },
+        hitCooldownFrames: 2,
+        skillCooldownFrames: 0,
+        castFrames: 0,
+        stoneFrames: 4,
+        prevInput: 0,
+      },
+    },
     { kind: 'decoyBall', owner: 1, x: 210.5, y: 99.25, vx: -3.5, vy: 1.75, isPowered: true },
   ];
   s.score = [3, 11];

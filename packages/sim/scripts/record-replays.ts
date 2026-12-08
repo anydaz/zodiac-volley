@@ -60,6 +60,7 @@ const cpuConfigs: MatchConfig[] = [
   { seed: 107, characters: ['goat', 'horse'], winScore: 15 },
   { seed: 108, characters: ['dragon', 'rooster'], winScore: 15 },
   { seed: 109, characters: ['tiger', 'rooster'], winScore: 15 },
+  { seed: 110, characters: ['monkey', 'tiger'], winScore: 15 },
 ];
 write(
   'cpu-matches.json',

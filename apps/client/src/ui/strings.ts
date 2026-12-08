@@ -58,6 +58,12 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
     skillDescription:
       'Arm it any time: your next spike is a claw. Faster, steeper, and it knocks the receiver back!',
   },
+  monkey: {
+    name: 'Monkey',
+    skillName: 'Hair Clone',
+    skillDescription:
+      'Any time: a mirror double joins you for 3s. It moves the other way and bumps and spikes for you!',
+  },
 };
 
 /** Who's who in a match: "You" and "CPU", or "Player 1" and "Player 2". */

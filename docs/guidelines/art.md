@@ -99,13 +99,13 @@ character. It is never exported.
 
 - Radius in world px = `28 + 4 × size` (from the prototype). In art px: `14 + 2 × size`.
 
-  | Size | Radius (art px) | Diameter (art px) | Animals                |
-  | ---- | --------------- | ----------------- | ---------------------- |
-  | 1    | 16              | 32                | Rat                    |
-  | 2    | 18              | 36                | Rabbit, Horse, Rooster |
-  | 3    | 20              | 40                | Snake, Dragon, Tiger   |
-  | 4    | 22              | 44                | Goat                   |
-  | 5    | 24              | 48                | Ox                     |
+  | Size | Radius (art px) | Diameter (art px) | Animals                      |
+  | ---- | --------------- | ----------------- | ---------------------------- |
+  | 1    | 16              | 32                | Rat                          |
+  | 2    | 18              | 36                | Rabbit, Horse, Rooster       |
+  | 3    | 20              | 40                | Snake, Dragon, Tiger, Monkey |
+  | 4    | 22              | 44                | Goat                         |
+  | 5    | 24              | 48                | Ox                           |
 
 - Standing: circle centre is one radius above the feet. **Dive** frames: centre drops to half a radius above the
   feet, so the guide sits lower.

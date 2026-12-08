@@ -147,6 +147,10 @@ function hashEffect(h: Hasher, e: ActiveEffect): void {
       h.number(e.framesLeft);
       h.number(e.vx);
       break;
+    case 'monkeyDouble':
+      h.number(e.framesLeft);
+      hashPlayer(h, e.body);
+      break;
     case 'decoyBall':
       h.number(e.x);
       h.number(e.y);

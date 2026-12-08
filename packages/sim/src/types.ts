@@ -200,6 +200,17 @@ export type ActiveEffect =
       framesLeft: number;
       readonly vx: number;
     }
+  | {
+      /**
+       * Monkey: its double, a second Monkey body on the owner's side (`body.side` is the owner).
+       * It copies the Monkey's moves mirrored, and its touches are the Monkey's. Counts down in
+       * live play.
+       */
+      kind: 'monkeyDouble';
+      readonly owner: Side;
+      framesLeft: number;
+      readonly body: PlayerState;
+    }
   | ({
       /**
        * Rat: the fake ball of a split, a ball like `SimState.ball` that can't score. It pops when

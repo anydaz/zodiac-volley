@@ -231,6 +231,25 @@ const FEATURES: Readonly<Record<CharacterId, Features>> = {
     eyes: 'round',
     cheeks: true,
   },
+  monkey: {
+    // A curly tail, big side ears and a tan face.
+    tail: (g, c) => {
+      outlinedCurve(g, [-16, -26], [-50, -24], [-44, -56], c.body, c.dark, 5);
+      outlinedCurve(g, [-44, -56], [-36, -66], [-32, -54], c.body, c.dark, 5);
+    },
+    back: (g, c) => {
+      blob(g, -18, -64, 9, 10, c.body, c.dark);
+      blob(g, -18, -64, 5, 6, c.belly);
+    },
+    front: (g, c) => {
+      blob(g, 14, -66, 9, 10, c.accent);
+      blob(g, 24, -52, 12, 8, c.accent, c.dark);
+      blob(g, 26, -54, 1.6, 1.4, c.dark);
+      blob(g, 31, -54, 1.6, 1.4, c.dark);
+    },
+    eyes: 'round',
+    cheeks: false,
+  },
 };
 
 /** What changes an animal's drawing (as opposed to its transform). */

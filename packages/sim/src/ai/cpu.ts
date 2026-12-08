@@ -22,6 +22,7 @@ import {
 } from '../systems/effects.ts';
 import { planDash } from '../skills/blazing-dash.ts';
 import { decoyBallsOf } from '../skills/decoy-split.ts';
+import { monkeyDoubleOf, mirroredXOf } from '../skills/hair-clone.ts';
 import { isPerched } from '../skills/roosters-perch.ts';
 import { isClawArmed } from '../skills/tiger-claw.ts';
 import type { SpecOf } from '../skills/skill-spec.ts';
@@ -68,6 +69,7 @@ const SKILL_CHANCE_PER_FRAME = {
   mountain: 0.03,
   roostersPerch: 0.15,
   tigerClaw: 0.1,
+  hairClone: 0.3,
 };
 /** The CPU can't tell a Rat's two balls apart either: the chance it chases the fake one. */
 const CHASES_DECOY_CHANCE = 0.5;
@@ -105,9 +107,15 @@ const reroll = (brain: CpuBrain): void => {
 
 /** Where the ball will cross height `levelY` on its way down (walls bounce, the net is ignored). */
 export function predictLandingX(state: SimState, levelY: number): number {
+  return predictLanding(state, levelY).x;
+}
+
+/** Where and in how many frames the ball will cross height `levelY` on its way down. */
+function predictLanding(state: SimState, levelY: number): { x: number; frames: number } {
   let { x, y, vx, vy } = state.ball;
   const windAccel = ballAccelXOf(state) ?? 0;
-  for (let i = 0; i < 400; i++) {
+  let frames = 0;
+  for (; frames < 400; frames++) {
     if (vy > 0 && y >= levelY) break;
     vy += BALL_GRAVITY;
     x += vx;
@@ -122,7 +130,7 @@ export function predictLandingX(state: SimState, levelY: number): number {
       vx = -vx;
     }
   }
-  return x;
+  return { x, frames };
 }
 
 /** Where `p` lands from a jump: their floor, or the net top for a perched Rooster. */
@@ -322,6 +330,19 @@ function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
         perchWouldReach(state, p, skill) &&
         nextChance(brain, SKILL_CHANCE_PER_FRAME.roostersPerch)
       );
+    case 'hairClone': {
+      // Call the double when the ball comes down on its side out of its own reach but within
+      // the double's (where it would stand, mirrored).
+      const { radius, runSpeed } = physicsOf(p.character);
+      const landing = predictLanding(state, floorYOf(state, p.side) - 2 * radius - 10);
+      const reach = runSpeed * landing.frames + radius;
+      return (
+        onSide(state, p.side, landing.x) &&
+        Math.abs(landing.x - p.x) > reach &&
+        Math.abs(landing.x - mirroredXOf(state, p)) <= reach &&
+        nextChance(brain, SKILL_CHANCE_PER_FRAME.hairClone)
+      );
+    }
     case 'tigerClaw': {
       // Arm the claw when it's going for a spike and the ball will come down on its side within
       // reach of the net: the arm waits for the spike.
@@ -359,10 +380,15 @@ function perceivedState(state: SimState, side: Side, brain: CpuBrain): SimState 
  */
 export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFrame {
   const state = perceivedState(actual, side, brain);
-  const p = state.players[side];
+  const self = state.players[side];
   const ball = state.ball;
   const phase = state.phase;
-  const { radius, power } = physicsOf(p.character);
+  const { radius, power } = physicsOf(self.character);
+  const landingX = predictLandingX(state, floorYOf(state, side) - 2 * radius - 10);
+  // With a Monkey's double out, it plays the ball with whichever body is nearer to where the
+  // ball comes down, steering the double with mirrored moves.
+  const double = monkeyDoubleOf(state, side)?.body;
+  const p = double && Math.abs(double.x - landingX) < Math.abs(self.x - landingX) ? double : self;
 
   // The prototype re-rolls after every touch and at every new round.
   const touchedLastFrame = state.players.some((q) => q.hitCooldownFrames === HIT_COOLDOWN_FRAMES);
@@ -383,7 +409,6 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
   // Stand where the bump will send the ball away from the opponent.
   let targetX = (courtMin + courtMax) / 2 + dir * -20;
   if (phase.kind === 'play' || phase.kind === 'serve') {
-    const landingX = predictLandingX(state, floorYOf(state, side) - 2 * radius - 10);
     if (onSide(state, side, landingX)) {
       const oppMin = side === 1 ? 0 : netX;
       const oppMax = side === 1 ? netX : WORLD_WIDTH;
@@ -398,6 +423,7 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
   const edge = radius * PLAYER_EDGE_MARGIN;
   targetX = clamp(targetX, courtMin + edge, courtMax - edge);
   if (Math.abs(targetX - p.x) > MOVE_DEADZONE) moveX = sign(targetX - p.x);
+  if (p !== self) moveX = moveX === 0 ? 0 : moveX === 1 ? -1 : 1;
 
   let skillPressed = false;
   if (phase.kind === 'play') {
@@ -440,10 +466,10 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
       down = brain.spikeAim.down;
       up = brain.spikeAim.up;
     }
-    skillPressed = wantsSkill(state, p, brain);
+    skillPressed = wantsSkill(state, self, brain);
   }
 
-  return toInputFrame(p, { moveX, up, down, hitPressed, skillPressed });
+  return toInputFrame(self, { moveX, up, down, hitPressed, skillPressed });
 }
 
 /**
