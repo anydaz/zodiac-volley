@@ -69,6 +69,8 @@ export const Tiger: Story = { args: { character: 'tiger' } };
 
 export const Monkey: Story = { args: { character: 'monkey' } };
 
+export const Pig: Story = { args: { character: 'pig' } };
+
 export const OxAllAnimations: Story = {
   name: 'Ox · all animations',
   args: { character: 'ox', animation: 'all', zoom: 1 },
@@ -117,4 +119,9 @@ export const TigerAllAnimations: Story = {
 export const MonkeyAllAnimations: Story = {
   name: 'Monkey · all animations',
   args: { character: 'monkey', animation: 'all', zoom: 1 },
+};
+
+export const PigAllAnimations: Story = {
+  name: 'Pig · all animations',
+  args: { character: 'pig', animation: 'all', zoom: 1 },
 };

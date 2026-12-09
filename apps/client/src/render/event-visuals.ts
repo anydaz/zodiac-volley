@@ -24,6 +24,7 @@ const SHAKE_PX = {
   fenceBonk: 3,
   roar: 16,
   panic: 4,
+  sploosh: 12,
   point: 6,
 } as const;
 /** Mountain: dust bursts spread across the Goat's side as the ground heaves up. */
@@ -96,6 +97,13 @@ export function showEventVisuals(
         vfx.roarBurst(tiger.x, tiger.y - radius * 1.4);
         vfx.dust(tiger.x, floorYOf(state, event.side));
         vfx.shake(SHAKE_PX.roar);
+      } else if (event.skill === 'mudBath') {
+        // SPLOOSH: the Pig flops and the mud flies over the net onto the opponent's sand.
+        const pig = state.players[event.side];
+        const floorY = floorYOf(state, event.side);
+        vfx.mudSplash(pig.x, floorY - 10, event.side === 0 ? 1 : -1);
+        vfx.mudSplat(pig.x, floorY);
+        vfx.shake(SHAKE_PX.sploosh);
       } else if (event.skill === 'roostersPerch') {
         // Takes off from the floor in a puff of sand (the flap has already lifted it a little).
         vfx.dust(state.players[event.side].x, floorYOf(state, event.side));
@@ -140,6 +148,11 @@ export function showEventVisuals(
     case 'roundStart':
       vfx.clear();
       break;
+    case 'mudHop': {
+      const p = state.players[event.side];
+      vfx.mudSplat(p.x, floorYOf(state, event.side));
+      break;
+    }
     case 'jump':
     case 'dive':
     case 'bump':

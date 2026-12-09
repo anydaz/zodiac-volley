@@ -64,6 +64,12 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
     skillDescription:
       'Any time: a mirror double joins you for 3s. It moves the other way and bumps and spikes for you!',
   },
+  pig: {
+    name: 'Pig',
+    skillName: 'Mud Bath',
+    skillDescription:
+      'Belly-flop any time: mud covers their court for 4s. They run slower and can only squelch-hop. No spikes!',
+  },
 };
 
 /** Who's who in a match: "You" and "CPU", or "Player 1" and "Player 2". */

@@ -4,6 +4,7 @@ import {
   floorYAt,
   floorYOf,
   hitboxRadius,
+  mudOn,
   type Side,
   type SimEvent,
   type SimState,
@@ -11,6 +12,7 @@ import {
 
 import { createBallView } from './ball-view';
 import { createFenceView } from './fence-view';
+import { createMudView } from './mud-view';
 import { createTowerView } from './tower-view';
 import { showEventVisuals } from './event-visuals';
 import { createHudView } from './hud-view';
@@ -21,6 +23,8 @@ import { createVfx } from './vfx';
 
 /** While Moon Leap lasts, the Rabbit leaves a sparkle every this many frames. */
 const MOON_TRAIL_EVERY_FRAMES = 3;
+/** A player running through a Pig's mud kicks up a splat every this many frames. */
+const MUD_STEP_EVERY_FRAMES = 10;
 
 export type MatchView = {
   /** Effects for one sim event, already de-duplicated by the presenter (P2.4). */
@@ -49,6 +53,9 @@ export function createMatchView(
     .map((p) => createTowerView(scene, layers.players, p.side, spriteFor));
   // A Horse's Show Jump fence, drawn behind the players.
   const fence = createFenceView(layers.players);
+  // A Pig's mud on the sand, behind everything on the players' layer.
+  const mud = createMudView(layers.players);
+  const lastX = initial.players.map((p) => p.x);
   const ball = createBallView(layers.ball, scene.ballFrames, scene.shadowFrames);
   // A Rat's fake ball, one per Rat (by owner), drawn exactly like the real one.
   const decoys = ([0, 1] as const).map(() =>
@@ -87,12 +94,21 @@ export function createMatchView(
           if (effect.kind === 'roarWave') vfx.roarRipple(effect.x, floorYAt(state, effect.x));
         }
       }
+      for (const p of state.players) {
+        const isStepping = Math.abs(p.x - (lastX[p.side] ?? p.x)) > 0.5 && !p.isAirborne;
+        lastX[p.side] = p.x;
+        if (isStepping && mudOn(state, p.side) && state.frame % MUD_STEP_EVERY_FRAMES === 0) {
+          vfx.mudSplat(p.x, floorYOf(state, p.side));
+        }
+      }
+      mud.afterStep(state);
       fence.afterStep();
       vfx.afterStep(state);
     },
     draw: (state) => {
       const riseOf = (side: Side): number => constants.GROUND_Y - floorYOf(state, side);
       scene.court.drawNet(state.net.x, [riseOf(0), riseOf(1)]);
+      mud.draw(state);
       fence.draw(state);
       for (const tower of towers) tower.draw(state, scene.tick);
       for (const player of players) player.draw(state, scene.tick);
@@ -109,6 +125,7 @@ export function createMatchView(
       for (const player of players) player.destroy();
       for (const tower of towers) tower.destroy();
       fence.destroy();
+      mud.destroy();
       ball.destroy();
       for (const view of decoys) view.destroy();
       vfx.destroy();
