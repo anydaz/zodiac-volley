@@ -69,7 +69,7 @@ Prototype formulas (in `STAT` in `prototype/zodiac-volley.html`):
 | 🐒 Monkey  | 4     | 2     | 3    | Agile trickster          | Hair Clone      | 25s      |
 | 🐓 Rooster | 3     | 4     | 2    | Aggressive               | Rooster's Perch | 22s      |
 | 🐕 Dog     | 3     | 2     | 4    | Reliable receiver        | Guardian        | 25s      |
-| 🐖 Pig     | 2     | 2     | 5    | Big and lucky            | Lucky Feast     | 20s      |
+| 🐖 Pig     | 2     | 2     | 5    | Big and muddy            | Mud Bath        | 25s      |
 
 All numbers are starting guesses for playtesting.
 
@@ -247,10 +247,27 @@ play any ball that comes near, on either side.
 Automatically saves the next ball that would land on the Dog's side.
 _Folklore:_ loyal protector.
 
-### 🐖 Pig — Lucky Feast (Wildcard)
+### 🐖 Pig — Mud Bath (Disrupt)
 
-Borrows a random skill from another animal.
-_Folklore:_ last in the Great Race, but lucky.
+The Pig belly-flops with a big _SPLOOSH_ and mud splashes over the opponent's whole half. Stuck
+in it, they're slow and can't really jump.
+
+- Any time in a rally, on the ground or in the air, with the ball on either side. A short wind-up
+  first (18 frames, 0.3s): the Pig rears up with an oink, then flops.
+- The mud covers the opponent's half for 4s of play from when it lands (brown goo on their sand,
+  mud splats on their feet), then dries and fades. It follows their floor (a Goat's Mountain)
+  and their court (wherever an Ox's Plow puts the net). The Pig's own side is never muddy.
+- In the mud they **run at 0.75×**, the jump is a tiny **squelch hop** (about 15% of the normal
+  height) that can't spike, so a touch in it is a bump: no spikes or blocks above the net. A
+  dive is a short **belly-slide** (half the distance). The ball is never touched by the mud.
+- Someone in the air when it lands isn't muddy until they come down into it.
+- A Rabbit with Moon Leap up bounds over the mud (unaffected). A Monkey's tower can't jump and
+  walks at 0.75× its tower speed. A Rooster on its perch is above it; if it hops down while
+  the mud is still there, it lands in it. Two Pigs each have their own mud.
+- The 25s cooldown is held while the mud is down and starts when it dries. The mud ends with
+  the rally.
+- Replaces Lucky Feast (borrows a random skill from another animal).
+  _Folklore:_ last in the Great Race, because it stopped for a nap in the mud.
 
 ## 6. Game modes
 
