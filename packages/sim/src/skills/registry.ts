@@ -2,6 +2,7 @@ import type { ActiveEffect } from '../types.ts';
 import { hairCloneSkill, hairCloneTowerEffect } from './hair-clone.ts';
 import { decoyArmedEffect, decoyBallEffect, decoySplitSkill } from './decoy-split.ts';
 import { moonLeapEffect, moonLeapSkill } from './moon-leap.ts';
+import { mudBathEffect, mudBathSkill } from './mud-bath.ts';
 import { mountainEffect, mountainSkill } from './mountain.ts';
 import { plowEffect, plowSkill } from './plow.ts';
 import { perchEffect, roostersPerchSkill } from './roosters-perch.ts';
@@ -23,6 +24,7 @@ const SKILLS: { readonly [K in SkillId]: SkillModule<K> } = {
   roostersPerch: roostersPerchSkill,
   terrifyingRoar: terrifyingRoarSkill,
   hairClone: hairCloneSkill,
+  mudBath: mudBathSkill,
 };
 
 const EFFECTS: { readonly [K in EffectKind]: EffectModule<K> } = {
@@ -37,6 +39,7 @@ const EFFECTS: { readonly [K in EffectKind]: EffectModule<K> } = {
   roarWave: roarWaveEffect,
   roarPanic: roarPanicEffect,
   hairCloneTower: hairCloneTowerEffect,
+  mudBath: mudBathEffect,
 };
 
 // The maps are keyed so each module only ever receives its own spec / effect variant; TypeScript

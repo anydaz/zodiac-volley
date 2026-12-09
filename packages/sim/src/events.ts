@@ -31,6 +31,8 @@ export type SimEventBody =
       readonly x: number;
       readonly y: number;
     }
+  /** A muddy player's jump: only a squelchy little hop. */
+  | { readonly type: 'mudHop'; readonly side: Side }
   /** A player or the ball bumped into the Horse's fence. `side` = the Horse. */
   | { readonly type: 'fenceBonk'; readonly side: Side }
   /** The Horse's fence went, from its base at (x, y): its time ran out or the rally ended. */

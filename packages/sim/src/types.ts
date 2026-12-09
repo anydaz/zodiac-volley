@@ -195,6 +195,21 @@ export type ActiveEffect =
       riseFramesLeft: number;
       readonly clones: readonly PlayerState[];
     }
+  | {
+      /**
+       * Pig: mud covers the owner's opponent's half. Once they stand in it they run slower, jump
+       * only a tiny hop (no spike) and dive a short belly-slide. Counts down in live play.
+       */
+      kind: 'mudBath';
+      readonly owner: Side;
+      framesLeft: number;
+      /** Set once the opponent has stood in it: a player in the air when it lands isn't muddy yet. */
+      hasLandedIn: boolean;
+      readonly runScale: number;
+      /** Multiplies the jump take-off speed: the square root of the hop's height share. */
+      readonly hopVelocityScale: number;
+      readonly slideScale: number;
+    }
   | ({
       /**
        * Rat: the fake ball of a split, a ball like `SimState.ball` that can't score. It pops when
