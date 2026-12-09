@@ -553,12 +553,9 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
     ) {
       // The whole tower jumps for a ball passing above the standing top clone.
       up = true;
-<<<<<<< HEAD
-=======
     } else if (shouldHurdle(state, self, moveX, targetX)) {
       // A Horse's fence in the way: jump it (a Monkey jumps its whole tower).
       up = true;
->>>>>>> origin/main
     }
     const near = len(ball.x - p.x, ball.y - (p.y - radius)) < radius + SPIKE_REACH;
     // A perched Rooster spikes standing on the post too, and so does a Monkey tower's top clone.
