@@ -23,4 +23,8 @@ export type MatchText = {
   readonly petrified: string;
   /** Popup over a player a Tiger's roar has panicked. */
   readonly panicked: string;
+  /** Popups for a Dog's Fetch!: the catch, the spit, and a spit that scores. */
+  readonly chomp: string;
+  readonly ptoo: string;
+  readonly goodBoy: string;
 };

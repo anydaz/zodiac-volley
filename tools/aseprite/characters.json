@@ -257,6 +257,30 @@
         "win": 4,
         "lose": 3
       }
+    },
+    {
+      "id": "dog",
+      "name": "Dog",
+      "size": 4,
+      "palette": {
+        "body": ["#e6bb85", "#c98f4f", "#8e6142"],
+        "belly": ["#fff6e3", "#f6e6c8", "#b3a18f"],
+        "dark": ["#9a7258", "#6b4630", "#4a3128"],
+        "accent": ["#b48a66", "#8a5d3d", "#62433a"],
+        "cheek": ["#f8b9c0", "#ef8f9c", "#a9616f"]
+      },
+      "frames": {
+        "idle": 4,
+        "run": 6,
+        "jump": 3,
+        "spike": 4,
+        "dive-forward": 3,
+        "dive-back": 3,
+        "skill": 3,
+        "win": 4,
+        "lose": 3,
+        "carry": 4
+      }
     }
   ]
 }

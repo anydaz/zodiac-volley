@@ -1,4 +1,10 @@
-import { hairCloneTowerOf, perchOf, type PlayerState, type SimState } from '@zodiac/sim';
+import {
+  fetchCarryOf,
+  hairCloneTowerOf,
+  perchOf,
+  type PlayerState,
+  type SimState,
+} from '@zodiac/sim';
 
 import type { AnimationName } from '../assets/animations';
 import { facingOf, isRunning } from './player-motion';
@@ -16,6 +22,8 @@ export function animationFor(p: PlayerState, state: SimState): AnimationName {
   const perch = perchOf(state, p.side);
   if (perch?.stage === 'flap') return 'skill';
   if (perch?.stage === 'perched' && !p.isAirborne) return 'perch';
+  // Fetch!: the Dog trots with the ball in its mouth, standing, running or jumping.
+  if (fetchCarryOf(state, p.side) && state.players[p.side] === p) return 'carry';
   // Diving toward the net (the way the art faces) is a forward dive; away from it, a back dive.
   if (p.dive) return p.dive.dir === facingOf(p.side) ? 'dive-forward' : 'dive-back';
   if (p.isAirborne) return p.spikeFrames > 0 ? 'spike' : 'jump';

@@ -25,8 +25,8 @@ type FetchCarry = Fetch & { readonly stage: 'carry' };
 
 // Where the mouth is, as a share of the hitbox radius: forward (toward the net) and up from the
 // feet. The carried ball's centre sits here.
-const MOUTH_FORWARD_SHARE = 0.7;
-const MOUTH_UP_SHARE = 1.35;
+const MOUTH_FORWARD_SHARE = 1;
+const MOUTH_UP_SHARE = 1.4;
 /**
  * The carried ball stays at least this far (px) behind the net's near edge (and a Horse's fence
  * when it's below its top), and a carrying Dog trots back from the net to keep it there. Lower = spits from right at the net, but those must pop up very

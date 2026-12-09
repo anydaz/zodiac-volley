@@ -16,6 +16,8 @@ export const ANIMATIONS = [
   { name: 'perch', loop: true, fallback: 'idle' },
   // Optional: only the Monkey has it (a lower body of its Hair Clone tower).
   { name: 'brace', loop: true, fallback: 'idle' },
+  // Optional: only the Dog has it (trotting with the ball in its mouth, Fetch!).
+  { name: 'carry', loop: true, fallback: 'run' },
 ] as const;
 
 export type AnimationName = (typeof ANIMATIONS)[number]['name'];
