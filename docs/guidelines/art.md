@@ -104,7 +104,7 @@ character. It is never exported.
   | 1    | 16              | 32                | Rat                          |
   | 2    | 18              | 36                | Rabbit, Horse, Rooster       |
   | 3    | 20              | 40                | Snake, Dragon, Tiger, Monkey |
-  | 4    | 22              | 44                | Goat                         |
+  | 4    | 22              | 44                | Goat, Dog                    |
   | 5    | 24              | 48                | Ox, Pig                      |
 
 - Standing: circle centre is one radius above the feet. **Dive** frames: centre drops to half a radius above the
@@ -124,19 +124,20 @@ Bottom to top: `body` (silhouette and main colours), `details` (face, markings, 
 Tag names are the animation names the client uses. Lowercase, exactly as below. Frame ranges are min–max.
 The script creates the default count with default durations. Add frames within the range and adjust timing freely.
 
-| Tag            | Frames | Default ms/frame | Plays | Notes                                                                              |
-| -------------- | ------ | ---------------- | ----- | ---------------------------------------------------------------------------------- |
-| `idle`         | 2–4    | 250              | loop  | breathing, a blink                                                                 |
-| `run`          | 4–6    | 100              | loop  |                                                                                    |
-| `jump`         | 3      | 100              | once  | rise, apex, fall: the renderer picks the frame from vertical speed                 |
-| `spike`        | 3–4    | 70               | once  | big, fast, clearly readable swing                                                  |
-| `dive-forward` | 2–3    | 100              | once  | dive toward the net. Body low and long. Uses the dive hitbox                       |
-| `dive-back`    | 2–3    | 100              | once  | dive away from the net, still facing it (backward lunge). Uses the dive hitbox     |
-| `skill`        | 2–4    | 100              | once  | ~0.3 s wind-up / cast. **Must be readable** so the opponent can react              |
-| `win`          | 2–4    | 200              | loop  |                                                                                    |
-| `lose`         | 2–4    | 250              | loop  |                                                                                    |
-| `perch`        | 2–4    | 250              | loop  | **Optional**, Rooster only: standing on the net post (perched idle)                |
-| `brace`        | 2–4    | 250              | loop  | **Optional**, Monkey only: lower body of the tower, arms up holding the feet above |
+| Tag            | Frames | Default ms/frame | Plays | Notes                                                                                     |
+| -------------- | ------ | ---------------- | ----- | ----------------------------------------------------------------------------------------- |
+| `idle`         | 2–4    | 250              | loop  | breathing, a blink                                                                        |
+| `run`          | 4–6    | 100              | loop  |                                                                                           |
+| `jump`         | 3      | 100              | once  | rise, apex, fall: the renderer picks the frame from vertical speed                        |
+| `spike`        | 3–4    | 70               | once  | big, fast, clearly readable swing                                                         |
+| `dive-forward` | 2–3    | 100              | once  | dive toward the net. Body low and long. Uses the dive hitbox                              |
+| `dive-back`    | 2–3    | 100              | once  | dive away from the net, still facing it (backward lunge). Uses the dive hitbox            |
+| `skill`        | 2–4    | 100              | once  | ~0.3 s wind-up / cast. **Must be readable** so the opponent can react                     |
+| `win`          | 2–4    | 200              | loop  |                                                                                           |
+| `lose`         | 2–4    | 250              | loop  |                                                                                           |
+| `perch`        | 2–4    | 250              | loop  | **Optional**, Rooster only: standing on the net post (perched idle)                       |
+| `brace`        | 2–4    | 250              | loop  | **Optional**, Monkey only: lower body of the tower, arms up holding the feet above        |
+| `carry`        | 2–4    | 110              | loop  | **Optional**, Dog only: trotting with the ball in its mouth (Fetch!), jaws open around it |
 
 Optional tags (`"optional": true` in `spec.json`) are skill poses only some animals have. `new-character.sh` adds
 one only when the animal lists it in its `characters.json` `frames`; the asset lint checks its frame count when it
