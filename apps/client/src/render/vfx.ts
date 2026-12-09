@@ -49,6 +49,10 @@ export type Vfx = {
   roarBurst: (x: number, y: number) => void;
   /** The roar's shockwave front on the floor at (x, y): sand kicked up in a rolling ripple. */
   roarRipple: (x: number, y: number) => void;
+  /** Pig's belly-flop: a wave of mud thrown from (x, y) over the net toward `dir`. */
+  mudSplash: (x: number, y: number, dir: 1 | -1) => void;
+  /** A squelch in the mud at a player's feet (x, y): a few brown blobs. */
+  mudSplat: (x: number, y: number) => void;
   /** Rat's ball splitting: a puff of smoke the two balls fly out of. */
   smokePuff: (x: number, y: number) => void;
   /** A Rat's fake ball popping. */
@@ -161,6 +165,28 @@ export function createVfx(layers: Layers, font: PixelFont): Vfx {
           (Math.random() - 0.5) * 2,
           -2 - Math.random() * 3,
           18,
+          color,
+        );
+      }
+    },
+    mudSplash: (x, y, dir) => {
+      for (let i = 0; i < 36; i++) {
+        // Thrown high and far toward the opponent: it rains down over their half.
+        const speed = 6 + Math.random() * 9;
+        const lift = 6 + Math.random() * 6;
+        const color = i % 3 === 0 ? '#a87b52' : '#7c5432';
+        spawn(x + (Math.random() - 0.5) * 30, y, dir * speed * 0.6, -lift, 40, color);
+      }
+    },
+    mudSplat: (x, y) => {
+      for (let i = 0; i < 6; i++) {
+        const color = i % 2 === 0 ? '#7c5432' : '#a87b52';
+        spawn(
+          x + (Math.random() - 0.5) * 24,
+          y,
+          (Math.random() - 0.5) * 3,
+          -1 - Math.random() * 2.5,
+          16,
           color,
         );
       }

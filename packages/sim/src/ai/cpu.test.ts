@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { GROUND_Y } from '../constants.ts';
+import { GROUND_Y, NET_TOP_Y } from '../constants.ts';
 import { Button, isHeld } from '../input.ts';
 import { step } from '../step.ts';
 import { liveMatch } from '../test-support.ts';
@@ -99,5 +99,27 @@ describe('CPU wind prediction (P1.11)', () => {
       vx += accel;
     }
     expect(predictLandingX(windyDrop(accel), level)).toBe(x);
+  });
+
+  it('jumps from the post as a perched Rooster even with mud on its side', () => {
+    const s = liveMatch('pig', 'rooster');
+    const rooster = s.players[1];
+    rooster.x = s.net.x;
+    rooster.y = NET_TOP_Y;
+    s.effects.push({ kind: 'perch', owner: 1, framesLeft: 300, stage: 'perched' });
+    // A ball dropping just above the post, within a jump's reach.
+    s.ball = { x: s.net.x + 10, y: NET_TOP_Y - 120, vx: 0, vy: 0, isPowered: false };
+    expect(isHeld(cpuInput(s, 1, createCpuBrain(1, 1)), Button.Up)).toBe(true);
+    // The Rooster stood in the mud before it flapped up: the mud has been landed in.
+    s.effects.push({
+      kind: 'mudBath',
+      owner: 0,
+      framesLeft: 200,
+      hasLandedIn: true,
+      runScale: 0.75,
+      hopVelocityScale: 0.39,
+      slideScale: 0.5,
+    });
+    expect(isHeld(cpuInput(s, 1, createCpuBrain(1, 1)), Button.Up)).toBe(true);
   });
 });

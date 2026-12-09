@@ -2,6 +2,7 @@ import {
   floorYOf,
   FRAMES_PER_SECOND,
   hitboxRadius,
+  mudOn,
   panicOn,
   type CharacterId,
   type PlayerState,
@@ -55,7 +56,29 @@ function createPanicMarks(): Container {
   return marks;
 }
 
-/** One player: shadow, skill glows, the animal, the petrify countdown and a roar's panic. */
+// Stuck in a Pig's mud: brown splats caked on the feet.
+const MUD_SPLATS: readonly (readonly [number, number, number])[] = [
+  [-14, -3, 5],
+  [-5, -1, 4],
+  [6, -2, 5],
+  [15, -1, 3],
+  [0, -8, 3],
+];
+
+function createMudSplats(radius: number): Graphics {
+  const g = new Graphics();
+  const spread = radius / 40;
+  for (const [x, y, r] of MUD_SPLATS) g.circle(x * spread, y, r);
+  g.fill('#7c5432').stroke({ width: 1, color: '#573b23' });
+  for (const [x, y, r] of MUD_SPLATS) g.circle(x * spread - 1, y - 1, r * 0.35);
+  g.fill('#a87b52');
+  return g;
+}
+
+/**
+ * One player: shadow, skill glows, the animal, the petrify countdown, a roar's panic and mud on
+ * the feet.
+ */
 export function createPlayerView(
   scene: Scene,
   layer: Container,
@@ -71,7 +94,8 @@ export function createPlayerView(
   const glow = new Graphics().circle(0, 0, 1).fill('#ffffff');
   const stoneTimer = createPixelText(font, { color: '#dddddd' });
   const panicMarks = createPanicMarks();
-  root.addChild(shadow.view, glow, stoneTimer.root, panicMarks);
+  const mudSplats = createMudSplats(radius);
+  root.addChild(shadow.view, glow, stoneTimer.root, panicMarks, mudSplats);
   layer.addChild(root);
 
   // The body is rebuilt when the sprite choice changes (dev toggle F3), between frames.
@@ -128,6 +152,10 @@ export function createPlayerView(
       if (isPanicked) {
         panicMarks.position.set(Math.round(p.x / 2) * 2, Math.round((p.y - radius * 2) / 2) * 2);
       }
+
+      mudSplats.visible = mudOn(state, side) !== undefined;
+      if (mudSplats.visible)
+        mudSplats.position.set(Math.round(p.x / 2) * 2, Math.round(p.y / 2) * 2);
     },
     destroy: () => {
       body?.destroy();

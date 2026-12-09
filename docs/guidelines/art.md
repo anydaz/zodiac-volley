@@ -105,7 +105,7 @@ character. It is never exported.
   | 2    | 18              | 36                | Rabbit, Horse, Rooster       |
   | 3    | 20              | 40                | Snake, Dragon, Tiger, Monkey |
   | 4    | 22              | 44                | Goat                         |
-  | 5    | 24              | 48                | Ox                           |
+  | 5    | 24              | 48                | Ox, Pig                      |
 
 - Standing: circle centre is one radius above the feet. **Dive** frames: centre drops to half a radius above the
   feet, so the guide sits lower.

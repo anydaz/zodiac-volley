@@ -12,6 +12,7 @@ export const CHARACTER_IDS = [
   'rooster',
   'tiger',
   'monkey',
+  'pig',
 ] as const;
 
 export type CharacterId = (typeof CHARACTER_IDS)[number];
@@ -172,6 +173,25 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
       windupFrames: 0,
       // Higher = the tower stands for longer.
       durationSec: 6,
+    },
+  },
+  pig: {
+    id: 'pig',
+    stats: { speed: 2, power: 2, size: 5 },
+    skill: {
+      id: 'mudBath',
+      // Held while the mud is down; counted from when it dries.
+      cooldownSec: 25,
+      // The belly-flop (the art's skill animation) before the mud lands (~0.3 s).
+      windupFrames: 18,
+      // How long the opponent's half stays muddy, in live play, from when it lands.
+      durationSec: 4,
+      // Lower = slower through the mud.
+      runScale: 0.75,
+      // The squelch hop reaches this share of the normal jump height. Too low to spike or block.
+      hopHeightShare: 0.15,
+      // A dive is a belly-slide this share of the normal dive's distance.
+      slideScale: 0.5,
     },
   },
 };

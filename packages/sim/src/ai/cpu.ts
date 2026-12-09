@@ -22,6 +22,7 @@ import {
   topCloneOf,
   hairCloneTowerOf,
 } from '../skills/hair-clone.ts';
+import { mudBathOn, mudOn } from '../skills/mud-bath.ts';
 import { isPerched } from '../skills/roosters-perch.ts';
 import { fenceBodyHalfOf, fenceBoxOn, fenceXOn, showFenceOn } from '../skills/show-jump.ts';
 import { panicOn, roarWaveOf } from '../skills/terrifying-roar.ts';
@@ -74,6 +75,7 @@ const SKILL_CHANCE_PER_FRAME = {
   roostersPerch: 0.15,
   terrifyingRoar: 0.05,
   hairClone: 0.3,
+  mudBath: 0.08,
 };
 /** The CPU can't tell a Rat's two balls apart either: the chance it chases the fake one. */
 const CHASES_DECOY_CHANCE = 0.5;
@@ -381,6 +383,18 @@ function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
         nextChance(brain, SKILL_CHANCE_PER_FRAME.terrifyingRoar)
       );
     }
+    case 'mudBath': {
+      // Splash when the ball is flying over to the opponent (best off its own attack): they
+      // have to dig it out of the mud, with no jump to spike it back.
+      const { radius } = physicsOf(opponent.character);
+      const landingX = predictLandingX(state, floorYOf(state, opponent.side) - 2 * radius - 10);
+      return (
+        !mudBathOn(state, opponent.side) &&
+        ball.vx * towardNetOf(p) > 0 &&
+        onSide(state, opponent.side, landingX) &&
+        nextChance(brain, SKILL_CHANCE_PER_FRAME.mudBath)
+      );
+    }
   }
 }
 
@@ -458,7 +472,12 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
     const ballInReach = perched || top !== undefined || onSide(state, side, ball.x);
     // Under Moon Leap jumps go higher: plan with the real jump, or it jumps over the ball.
     const jumpScale = jumpScaleOf(state, side);
-    if (perched) {
+    // In a Pig's mud the jump is a useless hop: it plays everything off the ground. A perched
+    // Rooster stands above the mud (the post isn't muddy) and jumps as usual.
+    const isMuddy = !perched && mudOn(state, side) !== undefined;
+    if (isMuddy) {
+      up = false;
+    } else if (perched) {
       // On the post: jump for anything that would fly past within reach.
       up = !p.isAirborne && jumpWouldMeet(state, p, 1, true);
     } else if (
@@ -488,7 +507,7 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
     }
     const near = len(ball.x - p.x, ball.y - (p.y - radius)) < radius + SPIKE_REACH;
     // A perched Rooster spikes standing on the post too, and so does a Monkey tower's top clone.
-    const canSpike = p.isAirborne || perched || top !== undefined;
+    const canSpike = (p.isAirborne && !isMuddy) || perched || top !== undefined;
     if (canSpike && p.spikeFrames === 0 && ballInReach && near) {
       // Only spike if some aim actually clears the net and lands in.
       const chosen = pickSpikeAim(state, p, brain);

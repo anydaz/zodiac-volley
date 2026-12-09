@@ -114,6 +114,20 @@ export type SkillSpec =
       readonly windupFrames: number;
       /** How long the tower lasts, in live play, from the cast. */
       readonly durationSec: number;
+    }
+  | {
+      readonly id: 'mudBath';
+      /** Held while the mud is down; counted from when it dries. */
+      readonly cooldownSec: number;
+      readonly windupFrames: number;
+      /** How long the mud lasts, in live play, from when it lands. */
+      readonly durationSec: number;
+      /** A muddy player's run speed, as a share of their normal run. */
+      readonly runScale: number;
+      /** A muddy player's jump reaches this share of the normal jump height. */
+      readonly hopHeightShare: number;
+      /** A muddy player's dive covers this share of the normal dive distance. */
+      readonly slideScale: number;
     };
 
 export type SkillId = SkillSpec['id'];

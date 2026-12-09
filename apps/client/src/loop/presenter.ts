@@ -15,6 +15,7 @@ export const DEDUP_WINDOW_FRAMES = 60;
 function subjectOf(event: SimEvent): string {
   switch (event.type) {
     case 'jump':
+    case 'mudHop':
     case 'dive':
     case 'bump':
     case 'spike':

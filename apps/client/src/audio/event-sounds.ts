@@ -14,6 +14,8 @@ export function soundsForEvent(event: SimEvent): readonly SoundId[] {
       return ['spike'];
     case 'jump':
       return ['jump'];
+    case 'mudHop':
+      return ['squelch'];
     case 'dive':
       return ['dive'];
     case 'bounce':
@@ -25,9 +27,10 @@ export function soundsForEvent(event: SimEvent): readonly SoundId[] {
       return ['win'];
     case 'skillCast':
       // Instant skills make their sound when they fire, on the same frame. The Horse neighs,
-      // the Tiger roars.
+      // the Tiger roars, the Pig oinks as it rears up.
       if (event.windupFrames === 0) return NONE;
       if (event.skill === 'showJump') return ['neigh'];
+      if (event.skill === 'mudBath') return ['oink'];
       return event.skill === 'terrifyingRoar' ? ['roar'] : ['cast'];
     case 'skillFire':
       switch (event.skill) {
@@ -51,6 +54,8 @@ export function soundsForEvent(event: SimEvent): readonly SoundId[] {
           return ['rumble'];
         case 'hairClone':
           return ['poof'];
+        case 'mudBath':
+          return ['sploosh'];
         default:
           return assertNever(event.skill);
       }

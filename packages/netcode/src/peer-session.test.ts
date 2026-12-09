@@ -153,6 +153,26 @@ describe('createPeerSession', () => {
     expect(hashState(a.state)).toBe(hashState(b.state));
   });
 
+  it('stays in sync through Pig mud (the mud is rolled-back state)', () => {
+    const config: MatchConfig = { ...TEST_CONFIG, characters: ['pig', 'pig'], winScore: 15 };
+    const { link, sessions } = peers(8, config);
+    const brains = [createCpuBrain(config.seed, 0), createCpuBrain(config.seed, 1)] as const;
+    let mudFrames = 0;
+    for (let tick = 0; tick < 7200; tick++) {
+      sessions.forEach((s, side) => s.tick(cpuInput(s.state, side as Side, brains[side as Side])));
+      if (sessions[0].state.effects.some((e) => e.kind === 'mudBath')) mudFrames++;
+      link.advance();
+    }
+    for (let tick = 0; tick < 20; tick++) {
+      sessions.forEach((s) => s.poll());
+      link.advance();
+    }
+    const [a, b] = sessions;
+    expect(mudFrames).toBeGreaterThan(0);
+    expect(a.state.frame).toBe(b.state.frame);
+    expect(hashState(a.state)).toBe(hashState(b.state));
+  });
+
   it('measures the round trip in frames', () => {
     const { link, sessions } = peers(4);
     for (let tick = 0; tick < 120; tick++) {

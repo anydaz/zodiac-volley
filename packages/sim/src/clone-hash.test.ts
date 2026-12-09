@@ -47,6 +47,15 @@ function busyState(phase: MatchPhase = { kind: 'point', framesLeft: 40, scorer: 
     },
     { kind: 'roarPanic', owner: 1, framesLeft: 77, runScale: 0.6 },
     {
+      kind: 'mudBath',
+      owner: 1,
+      framesLeft: 150,
+      hasLandedIn: true,
+      runScale: 0.75,
+      hopVelocityScale: 0.38,
+      slideScale: 0.5,
+    },
+    {
       kind: 'hairCloneTower',
       owner: 0,
       framesLeft: 90,

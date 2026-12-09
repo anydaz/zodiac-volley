@@ -66,6 +66,15 @@ export const SOUNDS = {
   yelp: [tone(900, 0.08, 'square', 0.06, 500), tone(1300, 0.1, 'triangle', 0.05, -400, 0.08)],
   // Monkey: a soft puff of smoke when the double appears and when it vanishes.
   poof: [tone(520, 0.14, 'triangle', 0.06, -380), tone(260, 0.12, 'sine', 0.04, -120, 0.04)],
+  // Pig: an oink as it rears up, a big wet SPLOOSH as it belly-flops, and a squelch for every
+  // hop (and step burst) in the mud.
+  oink: [tone(260, 0.1, 'sawtooth', 0.06, -60), tone(220, 0.14, 'sawtooth', 0.06, -80, 0.11)],
+  sploosh: [
+    tone(110, 0.4, 'sawtooth', 0.11, -60),
+    tone(600, 0.25, 'triangle', 0.05, -480, 0.03),
+    tone(70, 0.45, 'square', 0.06, -20, 0.06),
+  ],
+  squelch: [tone(180, 0.09, 'triangle', 0.07, -110), tone(340, 0.06, 'sine', 0.04, -200, 0.05)],
 } as const satisfies Record<string, readonly Tone[]>;
 
 export type SoundId = keyof typeof SOUNDS;

@@ -140,6 +140,13 @@ function hashEffect(h: Hasher, e: ActiveEffect): void {
       h.number(e.framesLeft);
       h.number(e.runScale);
       break;
+    case 'mudBath':
+      h.number(e.framesLeft);
+      h.boolean(e.hasLandedIn);
+      h.number(e.runScale);
+      h.number(e.hopVelocityScale);
+      h.number(e.slideScale);
+      break;
     case 'hairCloneTower':
       h.number(e.framesLeft);
       h.number(e.riseFramesLeft);
