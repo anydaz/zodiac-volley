@@ -251,16 +251,22 @@ The Dog catches the next ball **in its mouth**, trots around with it, then spits
 - Its next touch of the ball on its side is a **catch** (a chomp) instead of a bump or spike: the
   ball stops in its mouth. It counts as the Dog's touch. One catch per cast. Touching a Rat's fake
   ball just pops it, and the Dog stays armed.
-- It carries the ball for up to **1.5s** of play: it runs at its normal speed and can jump, but
-  can't dive. Nobody else can touch the ball, and the Dog keeps it a little back from the net, so
-  it can't be carried over. Stone Gaze freezes it with the ball (the 1.5s keep running); mud
-  slows it and a Horse's fence blocks it as usual.
-- **Hit** spits it (_ptoo!_) at any time; when the 1.5s run out it spits by itself, with whatever
-  direction is held then. Held toward the net: a fast, flat drive deep into the back court.
-  Nothing held: a high lob to mid-court. Held away: a short dink just over the tape. It never
-  flies faster sideways than the Dog's flat spike, and every spit clears the net from anywhere
-  on its half, even a Goat's raised net or a net an Ox's Plow is sliding (a Plow cast while it
-  flies can still steal it). After the spit the ball is a normal ball.
+- It carries the ball for up to **1.5s** of play: it runs at its normal speed and can't dive, but
+  jumps **1.5× as high**, so it can run in to the net and rise above it. Nobody else can touch the
+  ball, and it never passes the net (or a Horse's fence): at the net it stays on the Dog's side.
+  Stone Gaze freezes it with the ball (the 1.5s keep running); mud slows it and a Horse's fence
+  blocks it as usual.
+- **Hit** spits it (_ptoo!_) at any time, aimed with the held direction like a spike:
+  - **Held toward the net, or Down in the air:** a powered shot at **1.5× a Tiger's spike speed**,
+    aimed like a normal spike: Down + toward the net is a steep spike, Down alone steeper, Down +
+    away the steepest, and toward the net alone a flat, hard drive. It's aimed, not solved: a bad
+    one hits the net or flies into the back wall. From the ground the drive usually hits the net,
+    so the Dog wants to jump first.
+  - **Nothing held:** a high lob to mid-court. **Held away:** a short dink just over the tape.
+    These always clear the net from anywhere on its half, even a Goat's raised net or a net an Ox's
+    Plow is sliding (a Plow cast while it flies can still steal it).
+  - When the 1.5s run out it spits by itself, a safe solved shot with whatever direction is held
+    (toward the net: a deep drive that always clears). After the spit the ball is a normal ball.
 - A spit that scores untouched gets a "good boy" heart pop.
 - The 20s cooldown is held from arming until the spit.
 - Replaces Guardian (automatically saves the next ball that would land on the Dog's side).
