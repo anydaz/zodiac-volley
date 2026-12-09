@@ -1,9 +1,16 @@
 import { describe, expect, it } from 'vitest';
 
-import { CHARACTERS, type CharacterId } from '../characters/roster.ts';
+import { CHARACTER_IDS, CHARACTERS, type CharacterId } from '../characters/roster.ts';
 import { physicsOf } from '../characters/stats.ts';
 import { cloneState } from '../clone.ts';
-import { BALL_RADIUS, GROUND_Y, NET_HALF_WIDTH, POINT_FRAMES, WORLD_WIDTH } from '../constants.ts';
+import {
+  BALL_RADIUS,
+  GROUND_Y,
+  NET_HALF_WIDTH,
+  PLAYER_GRAVITY,
+  POINT_FRAMES,
+  WORLD_WIDTH,
+} from '../constants.ts';
 import type { SimEvent } from '../events.ts';
 import { hashState } from '../hash.ts';
 import { Button, inputOf, NO_INPUT, type InputFrame } from '../input.ts';
@@ -11,6 +18,8 @@ import { step } from '../step.ts';
 import { hitboxCentreY } from '../systems/ball-physics.ts';
 import { feetRangeX, floorYOf, netTopYOf } from '../systems/court.ts';
 import { isSkillArmed } from '../systems/effects.ts';
+import type { Intent } from '../systems/intent.ts';
+import { spikeVelocity } from '../systems/spike.ts';
 import { liveMatch } from '../test-support.ts';
 import { len } from '../math.ts';
 import { secToFrames } from '../time.ts';
@@ -19,6 +28,7 @@ import { cooldownFramesOf, fireSkill } from './activation.ts';
 import { decoyBallsOf } from './decoy-split.ts';
 import { fetchCarryOf, fetchOf } from './fetch.ts';
 import { perchOf } from './roosters-perch.ts';
+import { fenceBoxOn } from './show-jump.ts';
 
 const dogSkill = CHARACTERS.dog.skill;
 if (dogSkill.id !== 'fetch') throw new Error('the Dog should have Fetch!');
@@ -564,4 +574,406 @@ describe('Fetch!: rollback', () => {
     expect(b.events).toEqual(a.events);
     expect(b.state).toEqual(a.state);
   });
+});
+
+// ---------------------------------------------------------------------------------------------
+// ANDY-39: the aimed powered shots, the solved spits from anywhere, the carry jump and the net.
+// ---------------------------------------------------------------------------------------------
+
+/** A Dog on `side` carrying the ball with its feet at `x`, `height` px above its floor. */
+function carryingAt(
+  side: Side,
+  x: number,
+  height: number,
+  rival: CharacterId = 'ox',
+  prepare: (s: SimState) => void = () => undefined,
+): SimState {
+  const state = dogMatch(rival, side);
+  prepare(state);
+  fireSkill(state, side);
+  benchRival(state, side);
+  const dog = state.players[side];
+  dog.x = x;
+  dog.y = floorYOf(state, side) - height;
+  dog.isAirborne = height > 0;
+  dog.vy = 0;
+  return catchNow(state, side).state;
+}
+
+/** Feet x right against the net for `side`'s Dog. */
+const netFeetXOf = (state: SimState, side: Side): number =>
+  feetRangeX(state, state.players[side])[side === 0 ? 'max' : 'min'];
+
+/** A Tiger's normal spike velocity for a player at `p`'s side with `aim`. */
+const tigerSpikeOf = (p: PlayerState, aim: Pick<Intent, 'x' | 'up' | 'down'>) =>
+  spikeVelocity({ ...p, character: 'tiger' }, aim);
+
+type ShotResult = { spat: Run; flight: Run; netHits: number; scorer: Side | undefined };
+
+/** Presses `buttons` (with Hit) for one frame, then lets the ball fly until the point. */
+function shoot(state: SimState, side: Side, buttons: Button[]): ShotResult {
+  const spat = run(state, side, 1, () => ({ dog: inputOf(Button.Hit, ...buttons) }));
+  expect(eventsOf(spat, 'fetchSpit')).toHaveLength(1);
+  const flight = flyToLanding(spat.state, side);
+  return {
+    spat,
+    flight,
+    netHits: eventsOf(flight, 'bounce').filter((e) => e.surface === 'net').length,
+    scorer: eventsOf(flight, 'point')[0]?.scorer,
+  };
+}
+
+describe('Fetch!: the powered spike and drive', () => {
+  type Shot = {
+    name: string;
+    height: number;
+    buttons: (s: Side) => Button[];
+    intent: (s: Side) => Pick<Intent, 'x' | 'up' | 'down'>;
+  };
+  const SHOTS: readonly Shot[] = [
+    {
+      name: 'spike (air, Down + toward)',
+      height: 120,
+      buttons: (s) => [Button.Down, toward(s)],
+      intent: (s) => ({ x: dirOf(s), up: false, down: true }),
+    },
+    {
+      name: 'drive (air, toward)',
+      height: 120,
+      buttons: (s) => [toward(s)],
+      intent: (s) => ({ x: dirOf(s), up: false, down: false }),
+    },
+    {
+      name: 'drive (ground, toward)',
+      height: 0,
+      buttons: (s) => [toward(s)],
+      intent: (s) => ({ x: dirOf(s), up: false, down: false }),
+    },
+    {
+      name: 'spike (air, Down alone)',
+      height: 120,
+      buttons: () => [Button.Down],
+      intent: () => ({ x: 0, up: false, down: true }),
+    },
+    {
+      name: 'spike (air, Down + away)',
+      height: 120,
+      buttons: (s) => [Button.Down, away(s)],
+      intent: (s) => ({ x: dirOf(other(s)), up: false, down: true }),
+    },
+  ];
+
+  for (const side of [0, 1] as const) {
+    for (const shot of SHOTS) {
+      it(`${shot.name} leaves at 1.5× a Tiger's spike, powered (Dog on side ${side})`, () => {
+        const start = dogMatch('ox', side);
+        const x = start.players[side].x;
+        const state = carryingAt(side, x, shot.height);
+        const spat = run(state, side, 1, () => ({
+          dog: inputOf(Button.Hit, ...shot.buttons(side)),
+        }));
+        expect(eventsOf(spat, 'fetchSpit')).toHaveLength(1);
+        expect(eventsOf(spat, 'spike')).toEqual([expect.objectContaining({ side })]);
+        const ball = spat.state.ball;
+        expect(ball.isPowered).toBe(true);
+        const tiger = tigerSpikeOf(spat.state.players[side], shot.intent(side));
+        expect(ball.vx).toBeCloseTo(tiger.vx * 1.5, 9);
+        expect(ball.vy).toBeCloseTo(tiger.vy * 1.5, 9);
+        expect(len(ball.vx, ball.vy)).toBeCloseTo(len(tiger.vx, tiger.vy) * 1.5, 9);
+        expect(Math.sign(ball.vx)).toBe(dirOf(side));
+        // Not capped at the Dog's own (weaker) spike.
+        const own = spikeVelocity(spat.state.players[side], shot.intent(side));
+        expect(len(ball.vx, ball.vy)).toBeGreaterThan(len(own.vx, own.vy) * 1.5);
+      });
+    }
+  }
+
+  it("the drive is exactly 1.5 × 17 × the Tiger's power sideways", () => {
+    const r = run(carryingAt(0, 150, 120), 0, 1, () => ({
+      dog: inputOf(Button.Hit, Button.Right),
+    }));
+    expect(r.state.ball.vx).toBeCloseTo(1.5 * 17 * physicsOf('tiger').power, 9);
+    expect(r.state.ball.isPowered).toBe(true);
+  });
+
+  it('the lob, the dink and the auto-spit are not powered', () => {
+    for (const buttons of [[], [Button.Left]] as Button[][]) {
+      const r = run(carrying(), 0, 1, () => ({ dog: inputOf(Button.Hit, ...buttons) }));
+      expect(r.state.ball.isPowered).toBe(false);
+      expect(eventsOf(r, 'spike')).toEqual([]);
+    }
+    const auto = carrying();
+    const c = fetchCarryOf(auto, 0);
+    if (c) c.framesLeft = 1;
+    const r = run(auto, 0, 1, () => ({ dog: inputOf(Button.Right) }));
+    expect(eventsOf(r, 'fetchSpit')).toHaveLength(1);
+    expect(r.state.ball.isPowered).toBe(false);
+    expect(eventsOf(r, 'spike')).toEqual([]);
+  });
+});
+
+describe('Fetch!: a badly aimed spike or drive can hit the net', () => {
+  for (const side of [0, 1] as const) {
+    it(`a ground drive from right at the net hits the net (Dog on side ${side})`, () => {
+      const base = dogMatch('ox', side);
+      const state = carryingAt(side, netFeetXOf(base, side), 0);
+      const r = shoot(state, side, [toward(side)]);
+      expect(r.spat.state.ball.isPowered).toBe(true);
+      expect(r.netHits).toBeGreaterThan(0);
+      expect(r.scorer).toBe(other(side));
+    });
+
+    it(`a flat drive from low at the net hits the net (Dog on side ${side})`, () => {
+      const base = dogMatch('ox', side);
+      const state = carryingAt(side, netFeetXOf(base, side), 30);
+      const r = shoot(state, side, [toward(side)]);
+      expect(r.netHits).toBeGreaterThan(0);
+      expect(r.scorer).toBe(other(side));
+    });
+
+    it(`a low spike from mid-court hits the net or lands short, it isn't solved over (Dog on side ${side})`, () => {
+      const base = dogMatch('ox', side);
+      const range = feetRangeX(base, base.players[side]);
+      const x = (range.min + range.max) / 2 + dirOf(side) * 60;
+      const r = shoot(carryingAt(side, x, 20), side, [Button.Down, toward(side)]);
+      expect(r.scorer).toBe(other(side));
+    });
+
+    it(`the lob from the same low spot at the net does clear (Dog on side ${side})`, () => {
+      const base = dogMatch('ox', side);
+      const r = shoot(carryingAt(side, netFeetXOf(base, side), 30), side, []);
+      expect(r.netHits).toBe(0);
+      expect(r.scorer).toBe(side);
+    });
+  }
+});
+
+describe('Fetch!: the lob, the dink and the auto-spit always clear', () => {
+  type Mode = { name: string; auto: boolean; buttons: (s: Side) => Button[] };
+  const MODES: readonly Mode[] = [
+    { name: 'lob', auto: false, buttons: () => [] },
+    { name: 'dink', auto: false, buttons: (s) => [away(s)] },
+    { name: 'auto-spit, none', auto: true, buttons: () => [] },
+    { name: 'auto-spit, away', auto: true, buttons: (s) => [away(s)] },
+    { name: 'auto-spit, toward', auto: true, buttons: (s) => [toward(s)] },
+    { name: 'auto-spit, Down + toward', auto: true, buttons: (s) => [Button.Down, toward(s)] },
+  ];
+  const XS = 9;
+  const HEIGHTS = [0, 40, 110, 200];
+
+  for (const side of [0, 1] as const) {
+    for (const mode of MODES) {
+      it(`${mode.name} from anywhere, right at the net included (Dog on side ${side})`, () => {
+        const failures: string[] = [];
+        for (let xi = 0; xi < XS; xi++) {
+          for (const height of HEIGHTS) {
+            const base = dogMatch('ox', side);
+            const range = feetRangeX(base, base.players[side]);
+            // xi = XS - 1 is right against the net.
+            const t = xi / (XS - 1);
+            const x =
+              side === 0
+                ? range.min + (range.max - range.min) * t
+                : range.max - (range.max - range.min) * t;
+            const state = carryingAt(side, x, height);
+            let spat: Run;
+            if (mode.auto) {
+              const c = fetchCarryOf(state, side);
+              if (c) c.framesLeft = 1;
+              spat = run(state, side, 1, () => ({ dog: inputOf(...mode.buttons(side)) }));
+            } else {
+              spat = run(state, side, 1, () => ({
+                dog: inputOf(Button.Hit, ...mode.buttons(side)),
+              }));
+            }
+            const label = `x=${x.toFixed(0)} h${height}`;
+            if (eventsOf(spat, 'fetchSpit').length !== 1) {
+              failures.push(`${label}: no spit`);
+              continue;
+            }
+            if (spat.state.ball.isPowered) failures.push(`${label}: powered`);
+            const r = flyToLanding(spat.state, side);
+            const touches = r.events.filter(
+              (e) =>
+                e.type === 'bounce' ||
+                e.type === 'fenceBonk' ||
+                e.type === 'bump' ||
+                e.type === 'spike',
+            );
+            const isOver = (r.state.ball.x - r.state.net.x) * dirOf(side) > 0;
+            if (touches.length > 0 || !isOver || eventsOf(r, 'point')[0]?.scorer !== side) {
+              failures.push(
+                `${label}: ${touches.map((e) => JSON.stringify(e)).join(' ')} landed ${r.state.ball.x.toFixed(0)}`,
+              );
+            }
+          }
+        }
+        expect(failures).toEqual([]);
+      });
+    }
+  }
+});
+
+describe('Fetch!: the carry jump', () => {
+  /** Peak height (px above the floor) of `side`'s jump from standing, pressing Up once. */
+  function jumpPeak(state: SimState, side: Side, dogSide: Side): number {
+    const floor = floorYOf(state, side);
+    const p = state.players[side];
+    expect(p.isAirborne).toBe(false);
+    const press = (i: number): InputFrame => (i === 0 ? inputOf(Button.Up) : NO_INPUT);
+    const r = run(
+      state,
+      dogSide,
+      80,
+      (i) => (side === dogSide ? { dog: press(i) } : { rival: press(i) }),
+      {
+        park: true,
+        until: (x) => x.states.length > 1 && !x.state.players[side].isAirborne,
+      },
+    );
+    return floor - Math.min(...r.states.map((s) => s.players[side].y));
+  }
+
+  /** The peak a jump at `vy0` reaches under the sim's per-frame player physics. */
+  function physicsPeak(vy0: number): number {
+    let vy = vy0;
+    let y = 0;
+    let top = 0;
+    while (vy < 0 || y < 0) {
+      vy += PLAYER_GRAVITY;
+      y += vy;
+      top = Math.min(top, y);
+      if (y >= 0) break;
+    }
+    return -top;
+  }
+
+  for (const side of [0, 1] as const) {
+    it(`a carrying Dog jumps 1.5× as high as a plain Dog (Dog on side ${side})`, () => {
+      const normal = jumpPeak(dogMatch('ox', side), side, side);
+      const carried = jumpPeak(carrying('ox', side), side, side);
+      expect(normal).toBeCloseTo(physicsPeak(physicsOf('dog').jumpVelocity), 9);
+      // Discrete frames: within 2% of exactly 1.5×.
+      expect(carried / normal).toBeGreaterThan(1.5 * 0.98);
+      expect(carried / normal).toBeLessThan(1.5 * 1.02);
+      expect(carried).toBeCloseTo(physicsPeak(physicsOf('dog').jumpVelocity * Math.sqrt(1.5)), 9);
+    });
+  }
+
+  it('an armed (not carrying) Dog jumps normally, and so does it after the spit', () => {
+    const normal = jumpPeak(dogMatch(), 0, 0);
+    expect(jumpPeak(armed(), 0, 0)).toBeCloseTo(normal, 9);
+    const spat = run(carrying(), 0, 1, () => ({ dog: inputOf(Button.Hit) }));
+    const after = run(spat.state, 0, 60, () => ({}), {
+      park: true,
+      until: (x) => !x.state.players[0].isAirborne,
+    }).state;
+    after.players[0].hitCooldownFrames = 100;
+    expect(jumpPeak(after, 0, 0)).toBeCloseTo(normal, 9);
+  });
+
+  for (const rival of CHARACTER_IDS.filter((id) => id !== 'dog')) {
+    it(`the ${rival} jumps as its stats say, even while the Dog carries`, () => {
+      const expected = physicsPeak(physicsOf(rival).jumpVelocity);
+      expect(jumpPeak(dogMatch(rival, 0), 1, 0)).toBeCloseTo(expected, 9);
+      expect(jumpPeak(carrying(rival, 0), 1, 0)).toBeCloseTo(expected, 9);
+    });
+  }
+});
+
+describe('Fetch!: carrying right up to the net and a fence', () => {
+  /** Steps with `inputs`, the carry kept full, so the Dog never spits. */
+  function carryFor(start: SimState, side: Side, frames: number, inputs: Inputs): Run {
+    return run(
+      start,
+      side,
+      frames,
+      (i) => {
+        return inputs(i);
+      },
+      {
+        until: (r) => {
+          const c = fetchCarryOf(r.state, side);
+          if (c) c.framesLeft = CARRY_FRAMES;
+          return false;
+        },
+      },
+    );
+  }
+
+  for (const side of [0, 1] as const) {
+    for (const jumping of [false, true]) {
+      it(`runs all the way to the net${jumping ? ', jumping,' : ''} and the ball never crosses it (Dog on side ${side})`, () => {
+        const state = carrying('ox', side);
+        const r = carryFor(state, side, 200, () => ({
+          dog: jumping ? inputOf(toward(side), Button.Up) : inputOf(toward(side)),
+        }));
+        expect(fetchCarryOf(r.state, side)).toBeDefined();
+        expect(eventsOf(r, 'fetchSpit')).toEqual([]);
+        for (const s of r.states) {
+          // The ball's leading edge never passes the net's near face.
+          expect((s.net.x - s.ball.x) * dirOf(side)).toBeGreaterThanOrEqual(MIN_NET_GAP - 1e-9);
+          expect(s.phase.kind).toBe('play');
+        }
+        // It got right to the net (no 30 px stay-back).
+        const atNet = r.states.filter(
+          (s) => Math.abs(s.players[side].x - netFeetXOf(s, side)) < 1e-9,
+        );
+        expect(atNet.length).toBeGreaterThan(0);
+        // And jumping at the net, the ball rises above the tape on its own side.
+        if (jumping) {
+          expect(Math.min(...atNet.map((s) => s.ball.y))).toBeLessThan(
+            netTopYOf(r.state) - BALL_RADIUS,
+          );
+        }
+      });
+    }
+
+    it(`an Ox's Plow pushing the net in can't push the ball through it (Dog on side ${side})`, () => {
+      const state = carrying('ox', side);
+      fireSkill(state, other(side));
+      const r = carryFor(state, side, 120, () => ({ dog: inputOf(toward(side)) }));
+      for (const s of r.states) {
+        expect((s.net.x - s.ball.x) * dirOf(side)).toBeGreaterThanOrEqual(MIN_NET_GAP - 1e-9);
+      }
+    });
+
+    for (const jumping of [false, true]) {
+      it(`against a Horse's fence${jumping ? ', jumping over it,' : ''} the ball never goes through it (Dog on side ${side})`, () => {
+        const state = carrying('horse', side);
+        fireSkill(state, other(side));
+        const fence0 = fenceBoxOn(state, side);
+        if (!fence0) throw new Error("the Horse should have a fence on the Dog's court");
+        // Start behind the fence (on the wall side).
+        const dog = state.players[side];
+        dog.x = fence0.x - dirOf(side) * 120;
+        const r = carryFor(state, side, 200, (i) => ({
+          dog:
+            jumping && i > 20 && i % 30 === 0
+              ? inputOf(toward(side), Button.Up)
+              : inputOf(toward(side)),
+        }));
+        let blockedFrames = 0;
+        let passedFence = false;
+        for (const s of r.states) {
+          const fence = fenceBoxOn(s, side);
+          if (!fence) continue;
+          const overlapsX = Math.abs(s.ball.x - fence.x) < fence.halfWidth + BALL_RADIUS - 1e-9;
+          const belowTop = s.ball.y + BALL_RADIUS > fence.topY + 1e-9;
+          expect(overlapsX && belowTop).toBe(false);
+          const ahead = (s.ball.x - fence.x) * dirOf(side);
+          if (!s.players[side].isAirborne && ahead < 0) {
+            // Pressed against it on the ground: ball stays on the wall side.
+            expect(-ahead).toBeGreaterThanOrEqual(fence.halfWidth + BALL_RADIUS - 1e-9);
+            blockedFrames += 1;
+          }
+          if (ahead > 0) passedFence = true;
+          expect((s.net.x - s.ball.x) * dirOf(side)).toBeGreaterThanOrEqual(MIN_NET_GAP - 1e-9);
+        }
+        expect(blockedFrames).toBeGreaterThan(0);
+        expect(eventsOf(r, 'fetchSpit')).toEqual([]);
+        if (jumping) expect(passedFence).toBe(true);
+      });
+    }
+  }
 });
