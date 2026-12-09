@@ -472,8 +472,9 @@ export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFr
     const ballInReach = perched || top !== undefined || onSide(state, side, ball.x);
     // Under Moon Leap jumps go higher: plan with the real jump, or it jumps over the ball.
     const jumpScale = jumpScaleOf(state, side);
-    // In a Pig's mud the jump is a useless hop: it plays everything off the ground.
-    const isMuddy = mudOn(state, side) !== undefined;
+    // In a Pig's mud the jump is a useless hop: it plays everything off the ground. A perched
+    // Rooster stands above the mud (the post isn't muddy) and jumps as usual.
+    const isMuddy = !perched && mudOn(state, side) !== undefined;
     if (isMuddy) {
       up = false;
     } else if (perched) {
