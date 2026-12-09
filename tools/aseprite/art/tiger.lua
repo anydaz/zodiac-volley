@@ -69,19 +69,22 @@ return function(K)
       for _, d in ipairs({ { 8, 18 }, { 57, 16 }, { 5, 38 }, { 60, 40 }, { 14, 6 }, { 50, 5 } }) do sparkle(plot, d[1], d[2], pal.glow) end
     end)
   end
-  -- Tiger Claw: three orange slash marks raked across the front
-  local function slashes(F, pal, reach)
+  -- Terrifying Roar: sound rings bursting out in front of the open mouth
+  local function roarRings(F, pal, count)
     F.effect(function(plot, S)
-      for k = 0, 2 do
-        for i = 0, reach do
-          local x, y = S(14 + k * 4 + i * 0.6, -40 + i)
-          plot(math.floor(x + 0.5), math.floor(y + 0.5), i % 3 == 0 and pal.white or pal.ramps.body[1])
+      for k = 1, count do
+        local r = 2 + k * 4
+        for i = -4, 4 do
+          local a = i * 0.22
+          local x, y = S(20 + r * math.cos(a), -32 + r * math.sin(a))
+          plot(math.floor(x + 0.5), math.floor(y + 0.5), pal.outline)
+          plot(math.floor(x + 1.5), math.floor(y + 0.5), k % 2 == 1 and pal.white or pal.ramps.body[1])
         end
       end
     end)
   end
-  FX.claw = function(F, pal) slashes(F, pal, 12) end
-  FX["claw-long"] = function(F, pal) slashes(F, pal, 18) end
+  FX.roar = function(F, pal) roarRings(F, pal, 2) end
+  FX["roar-wide"] = function(F, pal) roarRings(F, pal, 3) end
   FX.sweat = function(F, pal)
     F.stamp(-10, -44, { ".X.", "XWX", "XWX", ".X." }, { X = pal.outline, W = pal.white }, "fx")
   end
@@ -241,14 +244,14 @@ return function(K)
         hands = { back = { 6, -11 }, front = { 11, -9 } }, eyes = "closed", tail = -1 },
     },
     skill = {
-      -- Tiger Claw: rear back with the claw up ...
+      -- Terrifying Roar: rear back and fill the lungs ...
       { ms = 100, rot = -0.15, pivot = { 0, -6 }, sy = 1.04, hands = { back = { -9, -16 }, front = { 13, -18 } },
         frontArm = "head", eyes = "fierce", mouth = "roar", tail = 1, fx = { "glow" } },
-      -- ... and rake it down
+      -- ... then crouch forward and roar, the rings spreading out
       { ms = 100, rot = 0.14, pivot = { 0, -6 }, hands = { back = { -7, 2 }, front = { 12, -2 } }, eyes = "fierce",
-        mouth = "roar", tail = 0.6, fx = { "claw", "glow" } },
+        mouth = "roar", tail = 0.6, fx = { "roar", "glow" } },
       { ms = 120, rot = 0.16, pivot = { 0, -6 }, hands = { back = { -7, 2 }, front = { 11, 4 } }, eyes = "fierce",
-        mouth = "open", tail = 0.5, fx = { "claw-long" } },
+        mouth = "roar", tail = 0.5, fx = { "roar-wide" } },
     },
     win = {
       { ms = 160, hands = { back = { -9, -17 }, front = { 13, -17 } }, frontArm = "head", eyes = "happy", mouth = "open", tail = 0.6, fx = { "stars" } },

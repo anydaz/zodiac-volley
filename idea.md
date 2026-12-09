@@ -27,7 +27,7 @@ Rules:
 - A cooldown ring around the portrait in the score display shows when a skill is ready, for both players.
 - Some skills only work with the ball on the caster's side (Rat). While such a skill is
   charged but the ball is on the other side, its ring is grey.
-- An armed skill (Horse's dash, Rat's trick) waiting for its moment shows ARMED by the ring.
+- An armed skill (Rat's trick) waiting for its moment shows ARMED by the ring.
 - Every skill has a short **wind-up** (~0.3s animation + sound) so the opponent can see it coming.
 - Skills that affect the opponent should be **visible and dodgeable** where possible.
 
@@ -60,16 +60,16 @@ Prototype formulas (in `STAT` in `prototype/zodiac-volley.html`):
 | ---------- | ----- | ----- | ---- | ------------------------ | --------------- | -------- |
 | 🐀 Rat     | 5     | 3     | 1    | Tiny, quick, high jumper | Decoy Split     | 20s      |
 | 🐂 Ox      | 1     | 3     | 5    | Slow wall                | Plow the Field  | 30s      |
-| 🐅 Tiger   | 2     | 4     | 3    | Heavy hitter             | Tiger Claw      | 18s      |
+| 🐅 Tiger   | 2     | 4     | 3    | Heavy hitter             | Terrifying Roar | 18s      |
 | 🐇 Rabbit  | 4     | 3     | 2    | Jumper                   | Moon Leap       | 18s      |
 | 🐉 Dragon  | 3     | 3     | 3    | All-rounder              | Storm Wind      | 22s      |
 | 🐍 Snake   | 4     | 2     | 3    | Slippery                 | Stone Gaze      | 25s      |
-| 🐎 Horse   | 5     | 2     | 2    | Fastest runner           | Blazing Dash    | 15s      |
+| 🐎 Horse   | 5     | 2     | 2    | Fastest runner           | Show Jump       | 20s      |
 | 🐐 Goat    | 2     | 3     | 4    | Defender                 | Mountain        | 20s      |
 | 🐒 Monkey  | 4     | 2     | 3    | Agile trickster          | Hair Clone      | 25s      |
 | 🐓 Rooster | 3     | 4     | 2    | Aggressive               | Rooster's Perch | 22s      |
-| 🐕 Dog     | 3     | 2     | 4    | Reliable receiver        | Guardian        | 25s      |
-| 🐖 Pig     | 2     | 2     | 5    | Big and lucky            | Lucky Feast     | 20s      |
+| 🐕 Dog     | 3     | 2     | 4    | Reliable receiver        | Fetch!          | 20s      |
+| 🐖 Pig     | 2     | 2     | 5    | Big and muddy            | Mud Bath        | 25s      |
 
 All numbers are starting guesses for playtesting.
 
@@ -105,23 +105,24 @@ The Ox only has a small area to defend, while the opponent must cover three time
 - One of the strongest skills → longest cooldown, short duration.
   _Folklore:_ the ox plows the fields.
 
-### 🐅 Tiger — Tiger Claw (Ball)
+### 🐅 Tiger — Terrifying Roar (Disrupt)
 
-The next spike is very fast and knocks the receiver back.
+The Tiger roars and a shockwave rolls across the court. Whoever it catches on the ground panics:
+left and right swap for 2s.
 
-- Arm it any time in a rally: on the ground or in the air, with the ball on either side. The HUD
-  shows ARMED. Pressing it again while armed does nothing.
-- The Tiger's next spike is the claw spike: ×1.5 the speed of its normal spike with 4 px/frame
-  more drop, aimed as usual. Bumps don't use it up. One claw per charge.
-- The first opponent touch of a claw ball is still a normal touch (the ball pops up as usual),
-  but the receiver is shoved 80px toward their own baseline over 12 frames (~0.2s) and can't act
-  during them. They stay inside their court, on whatever floor is under them (an Ox's Plow, a
-  Goat's Mountain). A Rooster on its perch isn't moved off the post; it only gets the 12 frames
-  of lock. If nobody touches the claw ball, nobody is knocked back.
-- The 18s cooldown waits while armed and starts when the claw spike is hit. If the rally ends
-  first, the arm is lost and the cooldown starts then. A knockback also ends with the rally.
-- Stone Gaze and the knockback each run on their own clock: a statue is still shoved.
-  _Folklore:_ ferocity and strength.
+- Any time in a rally, with the ball on either side. A short roar first (15 frames, 0.25s), with
+  a big roar sound and screen shake: the tell.
+- The shockwave starts at the Tiger and rolls along the ground, through the net and across the
+  opponent's half (22 px/frame: the whole court in about 0.6s), drawn as a ripple of sand.
+- An opponent on the ground when it passes panics for 2s of play: **left and right are
+  swapped**, and they run at 0.6× speed in little scared steps (fur on end, a sweat drop, a
+  shiver). Jump, bump, spike and dive still work (a dive goes the swapped way). One hit per roar.
+- Dodge it by being in the air when it passes. A Rooster on its perch is above it and safe. A
+  Monkey's tower stands on the Monkey: the whole tower panics.
+- Works on a petrified player, on a Goat's raised floor and on an Ox's plowed court alike.
+- The 18s cooldown starts at the cast. The wave and the panic end with the rally.
+- Replaces Tiger Claw (a heavier spike that knocked the receiver back), which felt useless.
+  _Folklore:_ the tiger's roar, king of the beasts.
 
 ### 🐇 Rabbit — Moon Leap (Self)
 
@@ -152,25 +153,26 @@ The Snake glares and the opponent is **instantly** petrified for ~0.6s (no proje
 - A full 1s freeze was judged too strong (a spike crosses the court in under a second).
 - Possible extra limit: only usable while the ball is on the Snake's side.
 
-### 🐎 Horse — Blazing Dash (Self)
+### 🐎 Horse — Show Jump (Field)
 
-Press it any time it's charged. With the ball on its side, the Horse rears up (~0.17s
-wind-up), then dashes in a straight line, very fast, to a **spike point**: across, and up
-through the air if needed. With the ball on the other side the dash is **armed** and goes off
-by itself the moment the ball comes over.
+The Horse neighs and stamps (~0.3s wind-up), then a **show-jumping fence** drops onto the
+opponent's court with a thud: two striped wing stands with red-and-white poles across them.
 
-- The dash aims where the ball will be at spike height (the hitbox at or above the net top)
-  within 200px of the net, so it arrives with the ball, not behind it. A ball that never gets
-  that high: its peak. One that would land first: the landing spot, faster than usual. The
-  ball is never out of reach. The dash stops at the net and never crosses it.
-- The dash spikes whatever it touches, aimed with the direction held. No hit press needed.
-- Hit pressed any time from activation (armed, wind-up, dash) is kept: if the dash ends without
-  a touch, the first touch in the short combo window after it spikes too, even from the
-  ground. No extra power.
-- An armed dash that never fires is used up when the rally ends. The 18s cooldown starts on
-  activation.
-- Replaces the first idea, Gallop (double running speed for 3s).
-  _Folklore:_ the horse's speed and spirit.
+- It lands in the middle of the opponent's half, on their floor, so it follows a net moved by
+  Plow and a floor raised by Mountain.
+- About ⅔ of a normal jump high (96px). Fixed: it never gets lower, so even the Ox clears it.
+- **Players:** the fence is solid. The opponent can't run through it and has to **jump over
+  it**: feet above the top pole clear it. Running or a mistimed jump into it bonks and stops
+  them (a dive ends too); landing on top slides them off to one side.
+- **Ball:** a ball that hits the fence bounces off it, off the top pole or the stands, and play
+  goes on.
+- Lasts 5s of live play and ends early when the rally ends. Castable any time in live play,
+  ball on either side. The 20s cooldown is held while the fence stands.
+- Feel: a thud and a sand cloud when it lands, a bonk and a wobble when a player or the ball
+  hits it, a poof when it goes.
+- Replaces Blazing Dash (a straight-line dash to a spike point), which before it replaced the
+  first idea, Gallop (double running speed for 3s).
+  _Folklore:_ the horse's speed and spirit; show jumping is its sport.
 
 ### 🐐 Goat — Mountain (Field)
 
@@ -240,15 +242,51 @@ play any ball that comes near, on either side.
 - Replaces the first idea, Dawn Crow (a flash hides the ball on the opponent's side for 0.8s).
   _Folklore:_ the rooster crowing from the highest perch at dawn.
 
-### 🐕 Dog — Guardian (Self)
+### 🐕 Dog — Fetch! (Self)
 
-Automatically saves the next ball that would land on the Dog's side.
-_Folklore:_ loyal protector.
+The Dog catches the next ball **in its mouth**, trots around with it, then spits it over the net.
 
-### 🐖 Pig — Lucky Feast (Wildcard)
+- Any time in a rally, on the ground or in the air, with the ball on either side: pressing it
+  **arms** the catch (the HUD shows ARMED) until it catches or the rally ends.
+- Its next touch of the ball on its side is a **catch** (a chomp) instead of a bump or spike: the
+  ball stops in its mouth. It counts as the Dog's touch. One catch per cast. Touching a Rat's fake
+  ball just pops it, and the Dog stays armed.
+- It carries the ball for up to **1.5s** of play: it runs at its normal speed and can jump, but
+  can't dive. Nobody else can touch the ball, and the Dog keeps it a little back from the net, so
+  it can't be carried over. Stone Gaze freezes it with the ball (the 1.5s keep running); mud
+  slows it and a Horse's fence blocks it as usual.
+- **Hit** spits it (_ptoo!_) at any time; when the 1.5s run out it spits by itself, with whatever
+  direction is held then. Held toward the net: a fast, flat drive deep into the back court.
+  Nothing held: a high lob to mid-court. Held away: a short dink just over the tape. It never
+  flies faster sideways than the Dog's flat spike, and every spit clears the net from anywhere
+  on its half, even a Goat's raised net or a net an Ox's Plow is sliding (a Plow cast while it
+  flies can still steal it). After the spit the ball is a normal ball.
+- A spit that scores untouched gets a "good boy" heart pop.
+- The 20s cooldown is held from arming until the spit.
+- Replaces Guardian (automatically saves the next ball that would land on the Dog's side).
+  _Folklore:_ the loyal dog that brings back what's thrown.
 
-Borrows a random skill from another animal.
-_Folklore:_ last in the Great Race, but lucky.
+### 🐖 Pig — Mud Bath (Disrupt)
+
+The Pig belly-flops with a big _SPLOOSH_ and mud splashes over the opponent's whole half. Stuck
+in it, they're slow and can't really jump.
+
+- Any time in a rally, on the ground or in the air, with the ball on either side. A short wind-up
+  first (18 frames, 0.3s): the Pig rears up with an oink, then flops.
+- The mud covers the opponent's half for 4s of play from when it lands (brown goo on their sand,
+  mud splats on their feet), then dries and fades. It follows their floor (a Goat's Mountain)
+  and their court (wherever an Ox's Plow puts the net). The Pig's own side is never muddy.
+- In the mud they **run at 0.75×**, the jump is a tiny **squelch hop** (about 15% of the normal
+  height) that can't spike, so a touch in it is a bump: no spikes or blocks above the net. A
+  dive is a short **belly-slide** (half the distance). The ball is never touched by the mud.
+- Someone in the air when it lands isn't muddy until they come down into it.
+- A Rabbit with Moon Leap up bounds over the mud (unaffected). A Monkey's tower can't jump and
+  walks at 0.75× its tower speed. A Rooster on its perch is above it; if it hops down while
+  the mud is still there, it lands in it. Two Pigs each have their own mud.
+- The 25s cooldown is held while the mud is down and starts when it dries. The mud ends with
+  the rally.
+- Replaces Lucky Feast (borrows a random skill from another animal).
+  _Folklore:_ last in the Great Race, because it stopped for a nap in the mud.
 
 ## 6. Game modes
 
