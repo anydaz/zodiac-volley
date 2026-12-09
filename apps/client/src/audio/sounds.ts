@@ -75,6 +75,10 @@ export const SOUNDS = {
     tone(70, 0.45, 'square', 0.06, -20, 0.06),
   ],
   squelch: [tone(180, 0.09, 'triangle', 0.07, -110), tone(340, 0.06, 'sine', 0.04, -200, 0.05)],
+  // Dog: a happy yip when it arms Fetch!, a chomp on the catch and a wet ptoo! on the spit.
+  yip: [tone(780, 0.07, 'square', 0.05, 420), tone(1040, 0.09, 'triangle', 0.05, 300, 0.07)],
+  chomp: [tone(160, 0.06, 'square', 0.08, -60), tone(120, 0.08, 'triangle', 0.06, -40, 0.05)],
+  ptoo: [tone(420, 0.05, 'sawtooth', 0.05, 900), tone(300, 0.12, 'triangle', 0.05, -220, 0.04)],
 } as const satisfies Record<string, readonly Tone[]>;
 
 export type SoundId = keyof typeof SOUNDS;

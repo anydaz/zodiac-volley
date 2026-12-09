@@ -66,6 +66,7 @@ export { perchOf } from './skills/roosters-perch.ts';
 export { panicOn, roarWaveOf } from './skills/terrifying-roar.ts';
 export { hairCloneTowerOf, topCloneOf } from './skills/hair-clone.ts';
 export { mudBathOn, mudOn } from './skills/mud-bath.ts';
+export { ballCarrierOf, fetchCarryOf, fetchOf } from './skills/fetch.ts';
 export { fenceBoxOn, showFenceOn, type FenceBox } from './skills/show-jump.ts';
 export { floorYAt, floorYOf, netTopYOf } from './systems/court.ts';
 export { isSkillArmed } from './systems/effects.ts';

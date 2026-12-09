@@ -56,6 +56,8 @@ export function soundsForEvent(event: SimEvent): readonly SoundId[] {
           return ['poof'];
         case 'mudBath':
           return ['sploosh'];
+        case 'fetch':
+          return ['yip'];
         default:
           return assertNever(event.skill);
       }
@@ -63,6 +65,10 @@ export function soundsForEvent(event: SimEvent): readonly SoundId[] {
       return ['split'];
     case 'decoyPop':
       return ['pop'];
+    case 'fetchCatch':
+      return ['chomp'];
+    case 'fetchSpit':
+      return ['ptoo'];
     case 'roarPanic':
       return ['yelp'];
     case 'hairCloneVanish':

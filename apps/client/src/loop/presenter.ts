@@ -25,6 +25,8 @@ function subjectOf(event: SimEvent): string {
     case 'roarPanic':
     case 'fenceBonk':
     case 'fenceVanish':
+    case 'fetchCatch':
+    case 'fetchSpit':
       return String(event.side);
     case 'hairCloneVanish':
       // Both clones vanish on the same frame: tell them apart by where they stood.

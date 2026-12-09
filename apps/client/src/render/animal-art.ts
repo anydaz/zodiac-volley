@@ -268,6 +268,18 @@ const FEATURES: Readonly<Record<CharacterId, Features>> = {
     eyes: 'round',
     cheeks: true,
   },
+  dog: {
+    // A wagging tail, long floppy ears and a cream snout with a black nose.
+    tail: (g, c) => outlinedCurve(g, [-22, -30], [-38, -40], [-34, -58], c.body, c.dark, 4),
+    back: (g, c) => blob(g, -12, -74, 7, 14, c.dark, c.dark, 2, 0.3),
+    front: (g, c) => {
+      blob(g, 28, -56, 10, 7, c.belly, c.dark);
+      blob(g, 37, -59, 3, 2.4, c.dark);
+      blob(g, 6, -70, 7, 14, c.dark, c.dark, 2, 0.15);
+    },
+    eyes: 'round',
+    cheeks: false,
+  },
 };
 
 /** What changes an animal's drawing (as opposed to its transform). */

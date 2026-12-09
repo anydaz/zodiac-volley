@@ -53,6 +53,10 @@ export type Vfx = {
   mudSplash: (x: number, y: number, dir: 1 | -1) => void;
   /** A squelch in the mud at a player's feet (x, y): a few brown blobs. */
   mudSplat: (x: number, y: number) => void;
+  /** Dog's spit: a drop or two of drool falling from its mouth at (x, y). */
+  drool: (x: number, y: number) => void;
+  /** Dog's spit scored: a pink heart of sparkles rising from (x, y). */
+  heartPop: (x: number, y: number) => void;
   /** Rat's ball splitting: a puff of smoke the two balls fly out of. */
   smokePuff: (x: number, y: number) => void;
   /** A Rat's fake ball popping. */
@@ -70,6 +74,10 @@ export type Vfx = {
   draw: (state: SimState) => void;
   destroy: () => void;
 };
+
+/** Sparkles in a Dog's heart pop, and how big the heart is (px per curve unit). */
+const HEART_POINTS = 24;
+const HEART_SCALE = 1.6;
 
 export function createVfx(layers: Layers, font: PixelFont): Vfx {
   const particles: Particle[] = Array.from({ length: PARTICLE_POOL_SIZE }, () => {
@@ -188,6 +196,39 @@ export function createVfx(layers: Layers, font: PixelFont): Vfx {
           -1 - Math.random() * 2.5,
           16,
           color,
+        );
+      }
+    },
+    drool: (x, y) => {
+      for (let i = 0; i < 3; i++) {
+        spawn(
+          x + (Math.random() - 0.5) * 8,
+          y + 6,
+          (Math.random() - 0.5) * 0.6,
+          1.5 + i,
+          24,
+          '#cfefff',
+        );
+      }
+    },
+    heartPop: (x, y) => {
+      // Points on a heart curve, drifting up together so the shape holds while it fades.
+      for (let i = 0; i < HEART_POINTS; i++) {
+        const t = (i / HEART_POINTS) * Math.PI * 2;
+        const hx = 16 * Math.sin(t) ** 3;
+        const hy = -(
+          13 * Math.cos(t) -
+          5 * Math.cos(2 * t) -
+          2 * Math.cos(3 * t) -
+          Math.cos(4 * t)
+        );
+        spawn(
+          x + hx * HEART_SCALE,
+          y + hy * HEART_SCALE,
+          0,
+          -1.2,
+          40,
+          i % 2 ? '#ff7fa8' : '#ff4f86',
         );
       }
     },

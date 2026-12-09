@@ -70,6 +70,12 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
     skillDescription:
       'Belly-flop any time: mud covers their court for 4s. They run slower and can only squelch-hop. No spikes!',
   },
+  dog: {
+    name: 'Dog',
+    skillName: 'Fetch!',
+    skillDescription:
+      'Arm it any time: catch the next ball in your mouth, trot it around, then spit it over the net. Good boy!',
+  },
 };
 
 /** Who's who in a match: "You" and "CPU", or "Player 1" and "Player 2". */
@@ -97,7 +103,11 @@ function withScoreText(pointScored: (scorer: Side) => string) {
     pointScored,
     characterName: (id: CharacterId) => CHARACTER_TEXT[id].name,
     skillName: (id: CharacterId) => CHARACTER_TEXT[id].skillName,
-    skillShout: (id: CharacterId) => `${CHARACTER_TEXT[id].skillName}!`,
+    // "Fetch!" already shouts.
+    skillShout: (id: CharacterId) => {
+      const name = CHARACTER_TEXT[id].skillName;
+      return name.endsWith('!') ? name : `${name}!`;
+    },
     skillReady: 'READY',
     skillArmed: 'ARMED',
     seconds: (value: string) => `${value}s`,
@@ -107,6 +117,9 @@ function withScoreText(pointScored: (scorer: Side) => string) {
       `Storm Wind ${dir > 0 ? '→' : '←'} ${secondsLeft}s`,
     petrified: 'Petrified!',
     panicked: 'Panic!',
+    chomp: 'Chomp!',
+    ptoo: 'Ptoo!',
+    goodBoy: 'Good boy!',
   };
 }
 

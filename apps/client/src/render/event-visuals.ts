@@ -25,6 +25,7 @@ const SHAKE_PX = {
   roar: 16,
   panic: 4,
   sploosh: 12,
+  chomp: 3,
   point: 6,
 } as const;
 /** Mountain: dust bursts spread across the Goat's side as the ground heaves up. */
@@ -35,6 +36,8 @@ const SHOUT_COLOR = '#ffe14d';
 const PETRIFIED_COLOR = '#d0d0d0';
 const PANIC_COLOR = '#8fd3ff';
 const PANIC_ABOVE_SHOUT_PX = 28;
+const FETCH_COLOR = '#ffffff';
+const GOOD_BOY_COLOR = '#ff7fa8';
 
 const hasMoonLeap = (state: SimState, side: Side): boolean =>
   state.effects.some((e) => e.kind === 'moonLeap' && e.owner === side);
@@ -132,6 +135,19 @@ export function showEventVisuals(
     case 'decoyPop':
       vfx.pop(event.x, event.y);
       break;
+    case 'fetchCatch': {
+      // CHOMP: the ball stops dead in the Dog's mouth.
+      const at = overHead(state, event.side);
+      vfx.popup(at.x, at.y, text.chomp, FETCH_COLOR);
+      vfx.shake(SHAKE_PX.chomp);
+      break;
+    }
+    case 'fetchSpit': {
+      const at = overHead(state, event.side);
+      vfx.popup(at.x, at.y, text.ptoo, FETCH_COLOR);
+      vfx.drool(event.x, event.y);
+      break;
+    }
     case 'fenceBonk':
       // The fence itself wobbles (fence-view); a little knock on top.
       vfx.shake(SHAKE_PX.fenceBonk);
@@ -164,4 +180,11 @@ export function showEventVisuals(
     default:
       assertNever(event);
   }
+}
+
+/** A Dog's spit scored, untouched: "Good boy!" and a heart over its head. */
+export function showGoodBoy(state: SimState, side: Side, vfx: Vfx, text: MatchText): void {
+  const at = overHead(state, side);
+  vfx.heartPop(at.x, at.y + 30);
+  vfx.popup(at.x, at.y, text.goodBoy, GOOD_BOY_COLOR);
 }

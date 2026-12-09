@@ -68,7 +68,7 @@ Prototype formulas (in `STAT` in `prototype/zodiac-volley.html`):
 | 🐐 Goat    | 2     | 3     | 4    | Defender                 | Mountain        | 20s      |
 | 🐒 Monkey  | 4     | 2     | 3    | Agile trickster          | Hair Clone      | 25s      |
 | 🐓 Rooster | 3     | 4     | 2    | Aggressive               | Rooster's Perch | 22s      |
-| 🐕 Dog     | 3     | 2     | 4    | Reliable receiver        | Guardian        | 25s      |
+| 🐕 Dog     | 3     | 2     | 4    | Reliable receiver        | Fetch!          | 20s      |
 | 🐖 Pig     | 2     | 2     | 5    | Big and muddy            | Mud Bath        | 25s      |
 
 All numbers are starting guesses for playtesting.
@@ -242,10 +242,29 @@ play any ball that comes near, on either side.
 - Replaces the first idea, Dawn Crow (a flash hides the ball on the opponent's side for 0.8s).
   _Folklore:_ the rooster crowing from the highest perch at dawn.
 
-### 🐕 Dog — Guardian (Self)
+### 🐕 Dog — Fetch! (Self)
 
-Automatically saves the next ball that would land on the Dog's side.
-_Folklore:_ loyal protector.
+The Dog catches the next ball **in its mouth**, trots around with it, then spits it over the net.
+
+- Any time in a rally, on the ground or in the air, with the ball on either side: pressing it
+  **arms** the catch (the HUD shows ARMED) until it catches or the rally ends.
+- Its next touch of the ball on its side is a **catch** (a chomp) instead of a bump or spike: the
+  ball stops in its mouth. It counts as the Dog's touch. One catch per cast. Touching a Rat's fake
+  ball just pops it, and the Dog stays armed.
+- It carries the ball for up to **1.5s** of play: it runs at its normal speed and can jump, but
+  can't dive. Nobody else can touch the ball, and the Dog keeps it a little back from the net, so
+  it can't be carried over. Stone Gaze freezes it with the ball (the 1.5s keep running); mud
+  slows it and a Horse's fence blocks it as usual.
+- **Hit** spits it (_ptoo!_) at any time; when the 1.5s run out it spits by itself, with whatever
+  direction is held then. Held toward the net: a fast, flat drive deep into the back court.
+  Nothing held: a high lob to mid-court. Held away: a short dink just over the tape. It never
+  flies faster sideways than the Dog's flat spike, and every spit clears the net from anywhere
+  on its half, even a Goat's raised net or a net an Ox's Plow is sliding (a Plow cast while it
+  flies can still steal it). After the spit the ball is a normal ball.
+- A spit that scores untouched gets a "good boy" heart pop.
+- The 20s cooldown is held from arming until the spit.
+- Replaces Guardian (automatically saves the next ball that would land on the Dog's side).
+  _Folklore:_ the loyal dog that brings back what's thrown.
 
 ### 🐖 Pig — Mud Bath (Disrupt)
 

@@ -212,6 +212,14 @@ export type ActiveEffect =
     }
   | ({
       /**
+       * Dog: Fetch!, armed (its next touch on its side is a catch) or carrying the ball in its
+       * mouth. Ends with the rally.
+       */
+      kind: 'fetch';
+      readonly owner: Side;
+    } & FetchStage)
+  | ({
+      /**
        * Rat: the fake ball of a split, a ball like `SimState.ball` that can't score. It pops when
        * a player touches it, when it lands, or when the real ball is touched or lands.
        */
@@ -235,6 +243,10 @@ export type PerchStage =
       readonly fromY: number;
       readonly toX: number;
     };
+
+/** Where a Dog's Fetch! is: waiting for the ball, or carrying it with `framesLeft` live frames. */
+export type FetchStage =
+  { readonly stage: 'armed' } | { readonly stage: 'carry'; framesLeft: number };
 
 /** Match flow. Menus, character select and pause live in the client, not the sim. */
 export type MatchPhase =

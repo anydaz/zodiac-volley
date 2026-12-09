@@ -14,7 +14,7 @@ import { createBallView } from './ball-view';
 import { createFenceView } from './fence-view';
 import { createMudView } from './mud-view';
 import { createTowerView } from './tower-view';
-import { showEventVisuals } from './event-visuals';
+import { showEventVisuals, showGoodBoy } from './event-visuals';
 import { createHudView } from './hud-view';
 import type { MatchText } from './match-text';
 import { createPlayerView, type SpriteChoice } from './player-view';
@@ -25,6 +25,14 @@ import { createVfx } from './vfx';
 const MOON_TRAIL_EVERY_FRAMES = 3;
 /** A player running through a Pig's mud kicks up a splat every this many frames. */
 const MUD_STEP_EVERY_FRAMES = 10;
+/** Events after which a Dog's spit no longer counts as scoring on its own. */
+const ENDS_SPIT_FLIGHT: ReadonlySet<SimEvent['type']> = new Set([
+  'bump',
+  'spike',
+  'deflect',
+  'fetchCatch',
+  'roundStart',
+]);
 
 export type MatchView = {
   /** Effects for one sim event, already de-duplicated by the presenter (P2.4). */
@@ -67,11 +75,21 @@ export function createMatchView(
   const hadDecoy = [false, false];
   const vfx = createVfx(layers, scene.font);
   const hud = createHudView(layers.hud, scene.font, initial, text, spriteFor);
+  // The Dog whose spit is flying untouched: if it scores, it's a good boy.
+  let spitBy: Side | null = null;
 
   return {
     showEvent: (event, state) => {
       if (event.type === 'fenceBonk') fence.bonk();
       showEventVisuals(event, state, vfx, text);
+      if (event.type === 'fetchSpit') {
+        spitBy = event.side;
+      } else if (event.type === 'point') {
+        if (event.scorer === spitBy) showGoodBoy(state, spitBy, vfx, text);
+        spitBy = null;
+      } else if (ENDS_SPIT_FLIGHT.has(event.type)) {
+        spitBy = null;
+      }
     },
     afterStep: (state) => {
       ball.afterStep(state.ball, state.phase.kind === 'serve');

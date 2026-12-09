@@ -22,6 +22,7 @@ import {
   topCloneOf,
   hairCloneTowerOf,
 } from '../skills/hair-clone.ts';
+import { fetchCarryOf, fetchOf } from '../skills/fetch.ts';
 import { mudBathOn, mudOn } from '../skills/mud-bath.ts';
 import { isPerched } from '../skills/roosters-perch.ts';
 import { fenceBodyHalfOf, fenceBoxOn, fenceXOn, showFenceOn } from '../skills/show-jump.ts';
@@ -76,6 +77,7 @@ const SKILL_CHANCE_PER_FRAME = {
   terrifyingRoar: 0.05,
   hairClone: 0.3,
   mudBath: 0.08,
+  fetch: 0.1,
 };
 /** The CPU can't tell a Rat's two balls apart either: the chance it chases the fake one. */
 const CHASES_DECOY_CHANCE = 0.5;
@@ -87,6 +89,17 @@ const PERCH_REACH_PX = 30;
 /** How long a panicked CPU runs the wrong way before it works out the swap. Higher = worse. */
 const PANIC_CONFUSED_FRAMES = 45;
 const MOVE_DEADZONE = 4;
+/**
+ * Where a CPU Dog spits from: this share of its half back from the net. From the back court the
+ * drive is flat and fast. Lower = closer to the net, where spits must loop higher.
+ */
+const FETCH_SPOT_SHARE = 0.8;
+/** Close enough to the spot to spit, px. */
+const FETCH_SPOT_REACH_PX = 24;
+/** Chance per frame at the spot that it spits now; it lingers otherwise. Higher = quicker. */
+const FETCH_SPIT_CHANCE = 0.25;
+/** Spits by this many frames before the carry runs out, wherever it is. */
+const FETCH_SPIT_LATEST_FRAMES = 8;
 
 /** A CPU brain for `side`, seeded from the match seed on a separate stream. */
 export function createCpuBrain(matchSeed: number, side: Side): CpuBrain {
@@ -395,7 +408,44 @@ function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
         nextChance(brain, SKILL_CHANCE_PER_FRAME.mudBath)
       );
     }
+    case 'fetch': {
+      // Arm when the ball will come down on its side: its next touch is the catch.
+      const { radius } = physicsOf(p.character);
+      const landingX = predictLandingX(state, floorYOf(state, p.side) - 2 * radius - 10);
+      return (
+        !fetchOf(state, p.side) &&
+        onSide(state, p.side, landingX) &&
+        nextChance(brain, SKILL_CHANCE_PER_FRAME.fetch)
+      );
+    }
   }
+}
+
+/**
+ * A CPU Dog with the ball in its mouth: trots to the back court, then spits at the open part of the
+ * opponent's court (deep past an opponent at the net, a dink in front of one at the back),
+ * always before the carry runs out.
+ */
+function fetchCarryInput(
+  state: SimState,
+  p: PlayerState,
+  framesLeft: number,
+  brain: CpuBrain,
+): InputFrame {
+  const dir = towardNetOf(p);
+  const netX = state.net.x;
+  const opponent = state.players[p.side === 0 ? 1 : 0];
+  const opponentDepth =
+    Math.abs(opponent.x - netX) / (opponent.side === 1 ? WORLD_WIDTH - netX : netX);
+  const aimX = opponentDepth < 0.5 ? dir : dir === 1 ? -1 : 1;
+  const spotX =
+    p.side === 0 ? netX * (1 - FETCH_SPOT_SHARE) : netX + (WORLD_WIDTH - netX) * FETCH_SPOT_SHARE;
+  const isAtSpot = Math.abs(spotX - p.x) <= FETCH_SPOT_REACH_PX;
+  const spits =
+    framesLeft <= FETCH_SPIT_LATEST_FRAMES || (isAtSpot && nextChance(brain, FETCH_SPIT_CHANCE));
+  // The aim is read from the held direction itself, so a Tiger's panic doesn't flip it.
+  const moveX = spits ? aimX : unpanicked(state, p.side, brain, isAtSpot ? 0 : sign(spotX - p.x));
+  return toInputFrame(p, { moveX, up: false, down: false, hitPressed: spits, skillPressed: false });
 }
 
 /**
@@ -419,6 +469,8 @@ function perceivedState(state: SimState, side: Side, brain: CpuBrain): SimState 
  * only on `state` and `brain`, and advances only the brain's own RNG.
  */
 export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFrame {
+  const carry = fetchCarryOf(actual, side);
+  if (carry) return fetchCarryInput(actual, actual.players[side], carry.framesLeft, brain);
   const state = perceivedState(actual, side, brain);
   const self = state.players[side];
   const ball = state.ball;

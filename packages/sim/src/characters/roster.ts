@@ -13,6 +13,7 @@ export const CHARACTER_IDS = [
   'tiger',
   'monkey',
   'pig',
+  'dog',
 ] as const;
 
 export type CharacterId = (typeof CHARACTER_IDS)[number];
@@ -192,6 +193,25 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
       hopHeightShare: 0.15,
       // A dive is a belly-slide this share of the normal dive's distance.
       slideScale: 0.5,
+    },
+  },
+  dog: {
+    id: 'dog',
+    stats: { speed: 3, power: 2, size: 4 },
+    skill: {
+      id: 'fetch',
+      // Held from arming until the spit.
+      cooldownSec: 20,
+      // None: pressing it arms the catch at once.
+      windupFrames: 0,
+      // Higher = more time to trot to a better spot before it spits by itself.
+      carrySec: 1.5,
+      // Held toward the net: a fast, flat drive deep into the back court.
+      spitForward: { landShare: 0.85, clearancePx: 12 },
+      // No direction: a high lob to mid-court.
+      spitNone: { landShare: 0.5, clearancePx: 110 },
+      // Held away: a short dink just over the tape.
+      spitBack: { landShare: 0.12, clearancePx: 10 },
     },
   },
 };
