@@ -1,19 +1,19 @@
 import type { SkillSpec } from '../skills/skill-spec.ts';
 
-/** Every playable animal, in roster order. Add an animal here first. */
+/** Every playable animal, in Chinese zodiac order (the select screen shows them this way). */
 export const CHARACTER_IDS = [
+  'rat',
   'ox',
-  'snake',
+  'tiger',
   'rabbit',
   'dragon',
+  'snake',
   'horse',
-  'rat',
   'goat',
-  'rooster',
-  'tiger',
   'monkey',
-  'pig',
+  'rooster',
   'dog',
+  'pig',
 ] as const;
 
 export type CharacterId = (typeof CHARACTER_IDS)[number];

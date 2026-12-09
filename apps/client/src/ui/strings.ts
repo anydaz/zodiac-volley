@@ -9,15 +9,22 @@ export type CharacterText = {
 };
 
 export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
+  rat: {
+    name: 'Rat',
+    skillName: 'Decoy Split',
+    skillDescription:
+      'Ball on your side: as it next crosses the net it splits in two. Only one is real.',
+  },
   ox: {
     name: 'Ox',
     skillName: 'Plow the Field',
     skillDescription: 'Stomp! The net slides toward you: your court 1/4, theirs 3/4 for 4s.',
   },
-  snake: {
-    name: 'Snake',
-    skillName: 'Stone Gaze',
-    skillDescription: 'One glare and the opponent instantly turns to stone for 0.6s.',
+  tiger: {
+    name: 'Tiger',
+    skillName: 'Terrifying Roar',
+    skillDescription:
+      'Roar any time: a shockwave rolls across the court. Caught on the ground? Left and right swap for 2s!',
   },
   rabbit: {
     name: 'Rabbit',
@@ -29,22 +36,27 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
     skillName: 'Storm Wind',
     skillDescription: 'A 3s gale blows the ball toward the opponent’s side.',
   },
+  snake: {
+    name: 'Snake',
+    skillName: 'Stone Gaze',
+    skillDescription: 'One glare and the opponent instantly turns to stone for 0.6s.',
+  },
   horse: {
     name: 'Horse',
     skillName: 'Show Jump',
     skillDescription:
       'Neigh! A show-jumping fence drops in the middle of their court for 5s. Jump it or bonk!',
   },
-  rat: {
-    name: 'Rat',
-    skillName: 'Decoy Split',
-    skillDescription:
-      'Ball on your side: as it next crosses the net it splits in two. Only one is real.',
-  },
   goat: {
     name: 'Goat',
     skillName: 'Mountain',
     skillDescription: 'Stomp! Your whole side and the net rise up for 5s. Hit over that!',
+  },
+  monkey: {
+    name: 'Monkey',
+    skillName: 'Hair Clone',
+    skillDescription:
+      'Any time: two clones pop onto your head for 6s. A monkey tower tall enough to spike over the net!',
   },
   rooster: {
     name: 'Rooster',
@@ -52,29 +64,17 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
     skillDescription:
       'From the sand: flap onto the net post for 6s. Jump, bump and spike from up there!',
   },
-  tiger: {
-    name: 'Tiger',
-    skillName: 'Terrifying Roar',
+  dog: {
+    name: 'Dog',
+    skillName: 'Fetch!',
     skillDescription:
-      'Roar any time: a shockwave rolls across the court. Caught on the ground? Left and right swap for 2s!',
-  },
-  monkey: {
-    name: 'Monkey',
-    skillName: 'Hair Clone',
-    skillDescription:
-      'Any time: a mirror double joins you for 3s. It moves the other way and bumps and spikes for you!',
+      'Catch the next ball in your mouth and jump extra high. Spit it back with a 1.5× Tiger-power spike. Good boy!',
   },
   pig: {
     name: 'Pig',
     skillName: 'Mud Bath',
     skillDescription:
       'Belly-flop any time: mud covers their court for 4s. They run slower and can only squelch-hop. No spikes!',
-  },
-  dog: {
-    name: 'Dog',
-    skillName: 'Fetch!',
-    skillDescription:
-      'Arm it any time: catch the next ball in your mouth, trot it around, then spit it over the net. Good boy!',
   },
 };
 
