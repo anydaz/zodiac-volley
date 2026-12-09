@@ -147,6 +147,10 @@ function hashEffect(h: Hasher, e: ActiveEffect): void {
       h.number(e.hopVelocityScale);
       h.number(e.slideScale);
       break;
+    case 'fetch':
+      h.string(e.stage);
+      if (e.stage === 'carry') h.number(e.framesLeft);
+      break;
     case 'hairCloneTower':
       h.number(e.framesLeft);
       h.number(e.riseFramesLeft);

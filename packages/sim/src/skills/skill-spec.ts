@@ -128,7 +128,27 @@ export type SkillSpec =
       readonly hopHeightShare: number;
       /** A muddy player's dive covers this share of the normal dive distance. */
       readonly slideScale: number;
+    }
+  | {
+      readonly id: 'fetch';
+      /** Held from arming until the spit. */
+      readonly cooldownSec: number;
+      readonly windupFrames: number;
+      /** Longest the Dog carries the ball, in live play, before it spits by itself. */
+      readonly carrySec: number;
+      /** The spit with the direction held toward the net, none, or away from it. */
+      readonly spitForward: SpitAim;
+      readonly spitNone: SpitAim;
+      readonly spitBack: SpitAim;
     };
+
+/** Where a Dog's spit goes. */
+export type SpitAim = {
+  /** Where it lands, as a share of the opponent's court from the net (0) to the wall (1). */
+  readonly landShare: number;
+  /** How far above the net tape (and a fence) the ball passes, at least, px. */
+  readonly clearancePx: number;
+};
 
 export type SkillId = SkillSpec['id'];
 

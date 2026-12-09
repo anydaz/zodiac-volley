@@ -33,6 +33,19 @@ export type SimEventBody =
     }
   /** A muddy player's jump: only a squelchy little hop. */
   | { readonly type: 'mudHop'; readonly side: Side }
+  /** The Dog caught the ball in its mouth at (x, y). */
+  | { readonly type: 'fetchCatch'; readonly side: Side; readonly x: number; readonly y: number }
+  /**
+   * The Dog spat the ball from (x, y): `aim` 1 = held toward the net (a drive), 0 = none (a lob),
+   * -1 = held away (a dink).
+   */
+  | {
+      readonly type: 'fetchSpit';
+      readonly side: Side;
+      readonly aim: -1 | 0 | 1;
+      readonly x: number;
+      readonly y: number;
+    }
   /** A player or the ball bumped into the Horse's fence. `side` = the Horse. */
   | { readonly type: 'fenceBonk'; readonly side: Side }
   /** The Horse's fence went, from its base at (x, y): its time ran out or the rally ended. */

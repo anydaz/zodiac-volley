@@ -3,6 +3,7 @@ import { BALL_GRAVITY, BALL_RADIUS, HIT_COOLDOWN_FRAMES, POINT_FRAMES } from '..
 import type { Emit } from '../events.ts';
 import { clamp, len } from '../math.ts';
 import { nextRange } from '../rng.ts';
+import { ballCarrierOf, carryFetchedBall, tryFetchCatch } from '../skills/fetch.ts';
 import { touchBodiesOf } from '../skills/hair-clone.ts';
 import { flyDecoys, resolveDecoys, splitArmedDecoys } from '../skills/decoy-split.ts';
 import type { SpikeBoost } from '../skills/skill-module.ts';
@@ -78,6 +79,8 @@ function touchBall(state: SimState, p: PlayerState, intent: Intent, emit: Emit):
     ball.vy = STONE_DEFLECT_UP_SPEED;
     ball.isPowered = false;
     emit({ type: 'deflect', side: p.side });
+  } else if (tryFetchCatch(state, p, emit)) {
+    // A Dog with Fetch! armed: the ball is in its mouth now.
   } else if (p.spikeFrames > 0) {
     const v = spikeVelocity(p, intent, spikeBoostOf(state, p.side));
     ball.vx = v.vx;
@@ -97,9 +100,15 @@ function touchBall(state: SimState, p: PlayerState, intent: Intent, emit: Emit):
 
 /**
  * One frame of a live rally: the ball (and any Rat fake) flies, an armed Rat ball splits as it
- * crosses the net, players touch it, and it may score on the sand. Fakes never score.
+ * crosses the net, players touch it, and it may score on the sand. Fakes never score. While a
+ * Dog carries the ball in its mouth, only the fakes fly, and nobody can touch the real ball.
  */
 export function updateLiveBall(state: SimState, intents: PerSide<Intent>, emit: Emit): void {
+  if (carryFetchedBall(state, intents, emit)) {
+    flyDecoys(state, emit);
+    resolveDecoys(state, false, emit);
+    return;
+  }
   const ball = state.ball;
   const prevX = ball.x;
   flyLiveBall(state, ball, emit);
@@ -108,6 +117,8 @@ export function updateLiveBall(state: SimState, intents: PerSide<Intent>, emit: 
 
   let isTouched = false;
   for (const p of state.players) {
+    // Caught in a Dog's mouth: nobody else gets a touch.
+    if (ballCarrierOf(state)) break;
     // A Monkey's tower touches for the Monkey; on a tie the highest body takes it. One touch
     // makes them all wait, so they never hit the same ball twice in a row.
     const bodies = touchBodiesOf(state, p);
