@@ -2,6 +2,7 @@ import {
   floorYOf,
   FRAMES_PER_SECOND,
   hitboxRadius,
+  panicOn,
   type CharacterId,
   type PlayerState,
   type Side,
@@ -27,7 +28,34 @@ export type PlayerView = {
 const hasMoonLeap = (state: SimState, side: Side): boolean =>
   state.effects.some((e) => e.kind === 'moonLeap' && e.owner === side);
 
-/** One player: shadow, skill glows, the animal and the petrify countdown. */
+// Panicked by a Tiger's roar: fur on end, a sweat drop, and a nervous shiver.
+const PANIC_FUR_COUNT = 5;
+const PANIC_SHIVER_PX = 2;
+const PANIC_SHIVER_EVERY_TICKS = 3;
+
+function createPanicMarks(): Container {
+  const marks = new Container();
+  // Fur standing on end: short spikes fanned over the head.
+  const fur = new Graphics();
+  for (let i = 0; i < PANIC_FUR_COUNT; i++) {
+    const angle = Math.PI * (1.2 + (0.6 * i) / (PANIC_FUR_COUNT - 1));
+    const x = Math.cos(angle) * 10;
+    const y = Math.sin(angle) * 10;
+    fur.moveTo(x, y).lineTo(x * 1.8, y * 1.8);
+  }
+  fur.stroke({ width: 2, color: '#3a2410' });
+  const drop = new Graphics()
+    .moveTo(0, -7)
+    .bezierCurveTo(5, 0, 4, 5, 0, 5)
+    .bezierCurveTo(-4, 5, -5, 0, 0, -7)
+    .fill('#8fd3ff')
+    .stroke({ width: 1, color: '#2a6a9a' });
+  drop.position.set(18, 6);
+  marks.addChild(fur, drop);
+  return marks;
+}
+
+/** One player: shadow, skill glows, the animal, the petrify countdown and a roar's panic. */
 export function createPlayerView(
   scene: Scene,
   layer: Container,
@@ -42,7 +70,8 @@ export function createPlayerView(
   const shadow = createShadow(scene.shadowFrames);
   const glow = new Graphics().circle(0, 0, 1).fill('#ffffff');
   const stoneTimer = createPixelText(font, { color: '#dddddd' });
-  root.addChild(shadow.view, glow, stoneTimer.root);
+  const panicMarks = createPanicMarks();
+  root.addChild(shadow.view, glow, stoneTimer.root, panicMarks);
   layer.addChild(root);
 
   // The body is rebuilt when the sprite choice changes (dev toggle F3), between frames.
@@ -89,6 +118,15 @@ export function createPlayerView(
           Math.round(p.x / 2) * 2,
           Math.round((p.y - radius * 2 - 40) / 2) * 2,
         );
+      }
+
+      const isPanicked = panicOn(state, side) !== undefined;
+      panicMarks.visible = isPanicked;
+      // The shiver moves the whole player (body, glow, marks) but not where the sim has them.
+      const shiver = Math.floor(tick / PANIC_SHIVER_EVERY_TICKS) % 2 === 0 ? 1 : -1;
+      root.position.x = isPanicked ? shiver * PANIC_SHIVER_PX : 0;
+      if (isPanicked) {
+        panicMarks.position.set(Math.round(p.x / 2) * 2, Math.round((p.y - radius * 2) / 2) * 2);
       }
     },
     destroy: () => {

@@ -4,14 +4,13 @@ import {
   floorYAt,
   floorYOf,
   hitboxRadius,
-  isClawBall,
-  ownerMotionOf,
   type Side,
   type SimEvent,
   type SimState,
 } from '@zodiac/sim';
 
 import { createBallView } from './ball-view';
+import { createFenceView } from './fence-view';
 import { createTowerView } from './tower-view';
 import { showEventVisuals } from './event-visuals';
 import { createHudView } from './hud-view';
@@ -48,6 +47,8 @@ export function createMatchView(
   const towers = initial.players
     .filter((p) => p.character === 'monkey')
     .map((p) => createTowerView(scene, layers.players, p.side, spriteFor));
+  // A Horse's Show Jump fence, drawn behind the players.
+  const fence = createFenceView(layers.players);
   const ball = createBallView(layers.ball, scene.ballFrames, scene.shadowFrames);
   // A Rat's fake ball, one per Rat (by owner), drawn exactly like the real one.
   const decoys = ([0, 1] as const).map(() =>
@@ -61,7 +62,10 @@ export function createMatchView(
   const hud = createHudView(layers.hud, scene.font, initial, text, spriteFor);
 
   return {
-    showEvent: (event, state) => showEventVisuals(event, state, vfx, text),
+    showEvent: (event, state) => {
+      if (event.type === 'fenceBonk') fence.bonk();
+      showEventVisuals(event, state, vfx, text);
+    },
     afterStep: (state) => {
       ball.afterStep(state.ball, state.phase.kind === 'serve');
       decoys.forEach((view, owner) => {
@@ -78,18 +82,18 @@ export function createMatchView(
           vfx.moonTrail(p.x, p.y - hitboxRadius(p.character));
         }
       }
-      for (const p of state.players) {
-        const dash = p.stoneFrames > 0 ? null : ownerMotionOf(state, p.side);
-        if (dash) vfx.dashFlame(p.x, p.y - hitboxRadius(p.character), dash.vx, dash.vy);
+      if (state.phase.kind === 'play') {
+        for (const effect of state.effects) {
+          if (effect.kind === 'roarWave') vfx.roarRipple(effect.x, floorYAt(state, effect.x));
+        }
       }
-      if (isClawBall(state) && state.phase.kind === 'play') {
-        vfx.clawTrail(state.ball.x, state.ball.y);
-      }
+      fence.afterStep();
       vfx.afterStep(state);
     },
     draw: (state) => {
       const riseOf = (side: Side): number => constants.GROUND_Y - floorYOf(state, side);
       scene.court.drawNet(state.net.x, [riseOf(0), riseOf(1)]);
+      fence.draw(state);
       for (const tower of towers) tower.draw(state, scene.tick);
       for (const player of players) player.draw(state, scene.tick);
       ball.draw(state.ball, floorYAt(state, state.ball.x));
@@ -104,6 +108,7 @@ export function createMatchView(
     destroy: () => {
       for (const player of players) player.destroy();
       for (const tower of towers) tower.destroy();
+      fence.destroy();
       ball.destroy();
       for (const view of decoys) view.destroy();
       vfx.destroy();

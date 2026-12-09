@@ -1,5 +1,5 @@
 import { effectModuleOf } from '../skills/registry.ts';
-import type { NetPull, OwnerMotion, SpikeBoost } from '../skills/skill-module.ts';
+import type { NetPull, SpikeBoost } from '../skills/skill-module.ts';
 import type { Side, SimState } from '../types.ts';
 
 /** Where skills hold the net this frame; the latest cast wins. `null` = back to the centre. */
@@ -58,16 +58,6 @@ export function spikeBoostOf(state: SimState, side: Side): SpikeBoost {
   return { speedScale, dropBoost };
 }
 
-/** How an effect `side` owns moves them this frame (the latest cast wins), or `null`. */
-export function ownerMotionOf(state: SimState, side: Side): OwnerMotion | null {
-  let motion: OwnerMotion | null = null;
-  for (const effect of state.effects) {
-    if (effect.owner !== side) continue;
-    motion = effectModuleOf(effect).ownerMotion?.(effect) ?? motion;
-  }
-  return motion;
-}
-
 /** How far effects `side` owns raise their floor, px; the highest wins. */
 export function floorRiseOf(state: SimState, side: Side): number {
   let rise = 0;
@@ -78,20 +68,6 @@ export function floorRiseOf(state: SimState, side: Side): number {
   return rise;
 }
 
-/** True if an effect `side` owns lets hit arm a spike from the ground. */
-export function canSpikeFromGroundOf(state: SimState, side: Side): boolean {
-  return state.effects.some(
-    (effect) => effect.owner === side && effectModuleOf(effect).letsOwnerSpikeFromGround === true,
-  );
-}
-
-/** True if an effect `side` owns makes their touches spikes this frame, without a hit press. */
-export function touchSpikesOf(state: SimState, side: Side): boolean {
-  return state.effects.some(
-    (effect) => effect.owner === side && effectModuleOf(effect).ownerTouchSpikes?.(effect) === true,
-  );
-}
-
 /** True if an effect `side` owns makes the ball pass through them this frame. */
 export function touchesIgnoredOf(state: SimState, side: Side): boolean {
   return state.effects.some(
@@ -100,7 +76,7 @@ export function touchesIgnoredOf(state: SimState, side: Side): boolean {
   );
 }
 
-/** True if `side`'s skill is armed and waiting for its moment (Rat's trick, Horse's dash). */
+/** True if `side`'s skill is armed and waiting for its moment (the Rat's trick). */
 export function isSkillArmed(state: SimState, side: Side): boolean {
   const owner = state.players[side];
   return state.effects.some(

@@ -46,15 +46,16 @@ export type SkillSpec =
       readonly accel: number;
     }
   | {
-      readonly id: 'blazingDash';
+      readonly id: 'showJump';
+      /** Held while the fence stands; counted from when it goes. */
       readonly cooldownSec: number;
       readonly windupFrames: number;
-      /** Top dash speed, px per frame. The dash may go faster to reach a ball about to land. */
-      readonly dashSpeed: number;
-      /** The dash aims for the ball at spike height (at or above the net top) this close to the net, px. */
-      readonly spikeZonePx: number;
-      /** After the dash, frames in which hit still arms a spike from the ground. */
-      readonly comboFrames: number;
+      /** How long the fence stands, in live play. */
+      readonly durationSec: number;
+      /** Height of the fence's top pole above the opponent's floor, px. */
+      readonly fenceHeightPx: number;
+      /** Half the fence's width, px. */
+      readonly fenceHalfWidthPx: number;
     }
   | {
       readonly id: 'decoySplit';
@@ -95,17 +96,16 @@ export type SkillSpec =
       readonly hopArcPx: number;
     }
   | {
-      readonly id: 'tigerClaw';
-      /** Held while armed; counted from the claw spike (or the end of the rally). */
+      readonly id: 'terrifyingRoar';
+      /** Counted from the cast. */
       readonly cooldownSec: number;
       readonly windupFrames: number;
-      /** The claw spike: speed multiplier, then extra downward speed (px per frame). */
-      readonly spikeSpeedScale: number;
-      readonly spikeDropBoost: number;
-      /** How far the first receiver of a claw ball is shoved toward their baseline, px. */
-      readonly knockbackPx: number;
-      /** Frames the shove takes; the receiver can't act during them. */
-      readonly knockbackFrames: number;
+      /** How fast the shockwave rolls along the ground, px per frame. */
+      readonly waveSpeedPx: number;
+      /** How long a hit opponent stays panicked, in live play. */
+      readonly panicSec: number;
+      /** A panicked player's run speed, as a share of their normal run. */
+      readonly panicRunScale: number;
     }
   | {
       readonly id: 'hairClone';

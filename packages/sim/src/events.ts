@@ -10,10 +10,7 @@ export type SimEventBody =
   /** The ball bounced off a petrified player. */
   | { readonly type: 'deflect'; readonly side: Side }
   | { readonly type: 'bounce'; readonly surface: 'wall' | 'net' }
-  /**
-   * Skill started: `windupFrames` > 0 means a visible wind-up before `skillFire`. An armed
-   * Blazing Dash winds up later, when the ball comes to the Horse's side.
-   */
+  /** Skill started: `windupFrames` > 0 means a visible wind-up before `skillFire`. */
   | {
       readonly type: 'skillCast';
       readonly side: Side;
@@ -25,10 +22,8 @@ export type SimEventBody =
   | { readonly type: 'decoySplit'; readonly side: Side }
   /** The Rat's fake ball popped at (x, y). `side` = the Rat. */
   | { readonly type: 'decoyPop'; readonly side: Side; readonly x: number; readonly y: number }
-  /** The Tiger hit a claw spike. */
-  | { readonly type: 'clawSpike'; readonly side: Side }
-  /** The Tiger's opponent touched the claw ball and is knocked back. `side` = who is knocked. */
-  | { readonly type: 'clawKnockback'; readonly side: Side }
+  /** The Tiger's shockwave panicked a player. `side` = who panics. */
+  | { readonly type: 'roarPanic'; readonly side: Side }
   /** One of the Monkey's clones vanished from (x, y): its time ran out or the rally ended. */
   | {
       readonly type: 'hairCloneVanish';
@@ -36,6 +31,10 @@ export type SimEventBody =
       readonly x: number;
       readonly y: number;
     }
+  /** A player or the ball bumped into the Horse's fence. `side` = the Horse. */
+  | { readonly type: 'fenceBonk'; readonly side: Side }
+  /** The Horse's fence went, from its base at (x, y): its time ran out or the rally ended. */
+  | { readonly type: 'fenceVanish'; readonly side: Side; readonly x: number; readonly y: number }
   /** "Ready?" is over: the ball is live. */
   | { readonly type: 'rallyStart' }
   | { readonly type: 'point'; readonly scorer: Side; readonly score: readonly [number, number] }
