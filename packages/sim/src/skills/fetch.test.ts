@@ -25,8 +25,8 @@ if (dogSkill.id !== 'fetch') throw new Error('the Dog should have Fetch!');
 const spec = dogSkill;
 const CARRY_FRAMES = secToFrames(spec.carrySec);
 const R = physicsOf('dog').radius;
-/** The carried ball stays at least this far (px) from the net's centre line. */
-const MIN_NET_GAP = NET_HALF_WIDTH + BALL_RADIUS + 30;
+/** The carried ball stays at least this far (px) from the net's centre line: on the Dog's side. */
+const MIN_NET_GAP = NET_HALF_WIDTH + BALL_RADIUS;
 
 const other = (side: Side): Side => (side === 0 ? 1 : 0);
 /** 1 when `side` hits toward +x (the left player), -1 for the right one. */
@@ -35,7 +35,8 @@ const toward = (side: Side): Button => (side === 0 ? Button.Right : Button.Left)
 const away = (side: Side): Button => (side === 0 ? Button.Left : Button.Right);
 
 type Aim = 'forward' | 'none' | 'back';
-const AIMS: readonly Aim[] = ['forward', 'none', 'back'];
+/** The solved spits on hit: forward is a powered (aimed) shot. */
+const SOLVED_AIMS: readonly Aim[] = ['none', 'back'];
 const aimButtons = (side: Side, aim: Aim): Button[] =>
   aim === 'forward' ? [toward(side)] : aim === 'back' ? [away(side)] : [];
 
@@ -219,20 +220,15 @@ describe('Fetch!: carrying', () => {
       expect(fetchCarryOf(r.state, side)).toBeDefined();
     });
 
-    it(`catching right at the net, it trots back (Dog on side ${side})`, () => {
+    it(`catching right at the net, it stays there, the ball on its side (Dog on side ${side})`, () => {
       const state = armed('ox', side);
       const dog = state.players[side];
-      dog.x = feetRangeX(state, dog)[side === 0 ? 'max' : 'min'];
+      const netFeetX = feetRangeX(state, dog)[side === 0 ? 'max' : 'min'];
+      dog.x = netFeetX;
       const caught = catchNow(state, side);
-      expect((caught.state.net.x - caught.state.ball.x) * dirOf(side)).toBeGreaterThanOrEqual(
-        MIN_NET_GAP - 1e-9,
-      );
       const r = run(caught.state, side, 20);
-      const end = r.state.players[side];
-      expect((caught.state.net.x - end.x) * dirOf(side)).toBeGreaterThanOrEqual(
-        MIN_NET_GAP + R - 1e-9,
-      );
-      expect(r.state.ball.x).toBeCloseTo(freeMouthOf(end).x, 9);
+      expect(r.state.players[side].x).toBeCloseTo(netFeetX, 9);
+      expect(r.state.ball.x).toBeCloseTo(r.state.net.x - dirOf(side) * MIN_NET_GAP, 9);
     });
   }
 
@@ -335,10 +331,10 @@ describe('Fetch!: the spit', () => {
   });
 
   for (const side of [0, 1] as const) {
-    it(`forward goes deep, none lobs high to mid-court, back dinks short (Dog on side ${side})`, () => {
+    it(`none lobs high to mid-court, back dinks short (Dog on side ${side})`, () => {
       const land: Record<Aim, number> = { forward: 0, none: 0, back: 0 };
       const peak: Record<Aim, number> = { forward: 0, none: 0, back: 0 };
-      for (const aim of AIMS) {
+      for (const aim of SOLVED_AIMS) {
         const state = carrying('ox', side);
         benchRival(state, side);
         const spat = run(state, side, 1, () => ({
@@ -351,19 +347,17 @@ describe('Fetch!: the spit', () => {
         peak[aim] = peakOf(r);
       }
       const half = WORLD_WIDTH / 2;
-      expect(land.forward).toBeGreaterThan(half / 2);
       expect(land.none).toBeGreaterThan(half * 0.3);
       expect(land.none).toBeLessThan(half * 0.7);
       expect(land.back).toBeLessThan(land.none);
       expect(land.back).toBeLessThan(half * 0.4);
       expect(land.back).toBeGreaterThan(0);
-      expect(peak.none).toBeLessThan(peak.forward);
       expect(peak.none).toBeLessThan(peak.back);
     });
   }
 });
 
-describe('Fetch!: every spit clears the net', () => {
+describe('Fetch!: every lob and dink clears the net', () => {
   type Setup = { rival: CharacterId; name: string; prepare: (s: SimState, dogSide: Side) => void };
   const SETUPS: readonly Setup[] = [
     { rival: 'ox', name: 'plain net', prepare: () => undefined },
@@ -405,7 +399,7 @@ describe('Fetch!: every spit clears the net', () => {
         let spits = 0;
         for (let xi = 0; xi < XS; xi++) {
           for (const height of [0, 110]) {
-            for (const aim of AIMS) {
+            for (const aim of SOLVED_AIMS) {
               const state = dogMatch(setup.rival, side);
               setup.prepare(state, side);
               fireSkill(state, side);
@@ -440,7 +434,7 @@ describe('Fetch!: every spit clears the net', () => {
           }
         }
         expect(failures).toEqual([]);
-        expect(spits).toBe(XS * 2 * AIMS.length);
+        expect(spits).toBe(XS * 2 * SOLVED_AIMS.length);
       });
     }
   }

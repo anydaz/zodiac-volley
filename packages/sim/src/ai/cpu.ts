@@ -22,14 +22,14 @@ import {
   topCloneOf,
   hairCloneTowerOf,
 } from '../skills/hair-clone.ts';
-import { fetchCarryOf, fetchOf } from '../skills/fetch.ts';
+import { fetchCarryOf, fetchOf, fetchShotVelocity } from '../skills/fetch.ts';
 import { mudBathOn, mudOn } from '../skills/mud-bath.ts';
 import { isPerched } from '../skills/roosters-perch.ts';
 import { fenceBodyHalfOf, fenceBoxOn, fenceXOn, showFenceOn } from '../skills/show-jump.ts';
 import { panicOn, roarWaveOf } from '../skills/terrifying-roar.ts';
 import type { SpecOf } from '../skills/skill-spec.ts';
 import { spikeVelocity, towardNetOf } from '../systems/ball.ts';
-import { floorYAt, floorYOf, netTopYOf } from '../systems/court.ts';
+import { feetRangeX, floorYAt, floorYOf, netTopYOf } from '../systems/court.ts';
 import type { PlayerState, RngState, Side, SimState } from '../types.ts';
 
 /** Which way to aim a spike: the held direction and up/down at the moment of the hit. */
@@ -58,6 +58,11 @@ export type CpuBrain = {
    * swapped (then it pushes the other way). `null` while not panicked.
    */
   panicConfusedFrames: number | null;
+  /**
+   * While its Dog carries the ball: whether it goes to the net to spike it (else it spits from
+   * the back court). `null` while not carrying.
+   */
+  fetchGoesForSpike: boolean | null;
 };
 
 // Behaviour tuning (prototype). Higher = more aggressive.
@@ -100,6 +105,24 @@ const FETCH_SPOT_REACH_PX = 24;
 const FETCH_SPIT_CHANCE = 0.25;
 /** Spits by this many frames before the carry runs out, wherever it is. */
 const FETCH_SPIT_LATEST_FRAMES = 8;
+/** Chance a CPU Dog with the ball goes to the net to spike it. Higher = more spikes. */
+const FETCH_SPIKE_CHANCE = 0.7;
+/**
+ * It jumps when it's this share of the jump's rising frames from the net, so it reaches the net
+ * about at the top. Higher = jumps earlier, further back.
+ */
+const FETCH_JUMP_LEAD_SHARE = 0.5;
+/** Considers spiking once it's rising slower than this, px per frame (near the top). */
+const FETCH_SPIKE_MAX_RISE = 3;
+/** The spike must pass this far above the tape (ball bottom), px. */
+const FETCH_SPIKE_NET_MARGIN_PX = 6;
+/**
+ * Share of a spike's flight the receiver is assumed to spend running to it (the rest is
+ * reacting). Higher = the Dog waits for a more open spot.
+ */
+const FETCH_RECEIVER_RUN_SHARE = 0.85;
+/** How far ahead it follows a spike in the forecast, frames. */
+const FETCH_SPIKE_FORECAST_FRAMES = 60;
 
 /** A CPU brain for `side`, seeded from the match seed on a separate stream. */
 export function createCpuBrain(matchSeed: number, side: Side): CpuBrain {
@@ -114,6 +137,7 @@ export function createCpuBrain(matchSeed: number, side: Side): CpuBrain {
     spikeAim: null,
     chasesDecoy: null,
     panicConfusedFrames: null,
+    fetchGoesForSpike: null,
   };
 }
 
@@ -422,9 +446,10 @@ function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
 }
 
 /**
- * A CPU Dog with the ball in its mouth: trots to the back court, then spits at the open part of the
- * opponent's court (deep past an opponent at the net, a dink in front of one at the back),
- * always before the carry runs out.
+ * A CPU Dog with the ball in its mouth: usually runs in to the net, jumps (higher, carrying) and
+ * spikes (`fetchSpikeInput`); otherwise, or when it can't make it in time, trots to the back
+ * court and spits at the open part of the opponent's court (deep past an opponent at the net, a
+ * dink in front of one at the back), always before the carry runs out.
  */
 function fetchCarryInput(
   state: SimState,
@@ -432,6 +457,12 @@ function fetchCarryInput(
   framesLeft: number,
   brain: CpuBrain,
 ): InputFrame {
+  brain.fetchGoesForSpike ??= nextChance(brain, FETCH_SPIKE_CHANCE);
+  if (brain.fetchGoesForSpike) {
+    const spike = fetchSpikeInput(state, p, framesLeft, brain);
+    if (spike !== null) return spike;
+    brain.fetchGoesForSpike = false;
+  }
   const dir = towardNetOf(p);
   const netX = state.net.x;
   const opponent = state.players[p.side === 0 ? 1 : 0];
@@ -446,6 +477,122 @@ function fetchCarryInput(
   // The aim is read from the held direction itself, so a Tiger's panic doesn't flip it.
   const moveX = spits ? aimX : unpanicked(state, p.side, brain, isAtSpot ? 0 : sign(spotX - p.x));
   return toInputFrame(p, { moveX, up: false, down: false, hitPressed: spits, skillPressed: false });
+}
+
+/**
+ * A carrying CPU Dog going for the spike: runs to the net, jumps about half a rise away from it
+ * and, from near the top, takes a powered shot (`chooseFetchShot`). `null` when the plan fails:
+ * not enough carry left to get up there.
+ */
+function fetchSpikeInput(
+  state: SimState,
+  p: PlayerState,
+  framesLeft: number,
+  brain: CpuBrain,
+): InputFrame | null {
+  const dir = towardNetOf(p);
+  const { runSpeed, jumpVelocity } = physicsOf(p.character);
+  const range = feetRangeX(state, p);
+  const spotX = dir === 1 ? range.max : range.min;
+  const runFrames = Math.abs(spotX - p.x) / runSpeed;
+  const riseFrames = (-jumpVelocity * jumpScaleOf(state, p.side)) / PLAYER_GRAVITY;
+  const moveX = unpanicked(state, p.side, brain, sign(spotX - p.x));
+  if (p.isAirborne) {
+    const shot = p.vy > -FETCH_SPIKE_MAX_RISE ? chooseFetchShot(state, p) : null;
+    // The aim is read from the held direction itself, so a Tiger's panic doesn't flip it.
+    if (shot) {
+      return toInputFrame(p, {
+        moveX: shot.x,
+        up: false,
+        down: shot.down,
+        hitPressed: true,
+        skillPressed: false,
+      });
+    }
+    return toInputFrame(p, {
+      moveX,
+      up: false,
+      down: false,
+      hitPressed: false,
+      skillPressed: false,
+    });
+  }
+  // On the ground (again, if it came down without a shot): only while there's time to go up.
+  if (Math.max(0, runFrames - riseFrames * FETCH_JUMP_LEAD_SHARE) + riseFrames >= framesLeft) {
+    return null;
+  }
+  const jumps = runFrames <= riseFrames * FETCH_JUMP_LEAD_SHARE;
+  return toInputFrame(p, { moveX, up: jumps, down: false, hitPressed: false, skillPressed: false });
+}
+
+/** A carrying Dog's powered shots in the air, steepest first. */
+const fetchShotsOf = (dir: -1 | 1): readonly SpikeAim[] => [
+  { x: dir === 1 ? -1 : 1, up: false, down: true },
+  { x: 0, up: false, down: true },
+  { x: dir, up: false, down: true },
+  { x: dir, up: false, down: false },
+];
+
+/**
+ * The powered shot a carrying CPU Dog in the air takes now, if any: the first that lands in out
+ * of the receiver's reach, or, when none will land in from a frame later (it's falling out of
+ * its window), the one landing furthest out of reach.
+ */
+function chooseFetchShot(state: SimState, p: PlayerState): SpikeAim | null {
+  const opponent = state.players[p.side === 0 ? 1 : 0];
+  const { radius, runSpeed } = physicsOf(opponent.character);
+  const shots = fetchShotsOf(towardNetOf(p));
+  // The ball leaves from where the mouth is after this frame's move, falling with the Dog.
+  const fromY = state.ball.y + p.vy + PLAYER_GRAVITY;
+  let best: SpikeAim | null = null;
+  let bestMargin = -Infinity;
+  for (const shot of shots) {
+    const landing = fetchShotLandingOf(state, p, shot, fromY);
+    if (!landing) continue;
+    const margin =
+      Math.abs(landing.x - opponent.x) -
+      (radius + BALL_RADIUS + runSpeed * landing.frames * FETCH_RECEIVER_RUN_SHARE);
+    if (margin > 0) return shot;
+    if (margin > bestMargin) {
+      bestMargin = margin;
+      best = shot;
+    }
+  }
+  const laterY = fromY + p.vy + 2 * PLAYER_GRAVITY;
+  const hasLater = shots.some((shot) => fetchShotLandingOf(state, p, shot, laterY) !== null);
+  return hasLater ? null : best;
+}
+
+/**
+ * Where and when a carrying Dog's powered `shot` from the ball's x at height `fromY` lands, if
+ * it clears the net and lands in the opponent's court before the back wall. Plow, Mountain and
+ * fences aren't allowed for.
+ */
+function fetchShotLandingOf(
+  state: SimState,
+  p: PlayerState,
+  shot: SpikeAim,
+  fromY: number,
+): { x: number; frames: number } | null {
+  const dir = towardNetOf(p);
+  const v = fetchShotVelocity(p, shot);
+  const netTopY = netTopYOf(state) - FETCH_SPIKE_NET_MARGIN_PX;
+  const floorY = floorYOf(state, p.side === 0 ? 1 : 0);
+  let x = state.ball.x;
+  let y = fromY;
+  let vy = v.vy;
+  let isPastNet = false;
+  for (let frame = 0; frame < FETCH_SPIKE_FORECAST_FRAMES; frame++) {
+    vy += BALL_GRAVITY;
+    x += v.vx;
+    y += vy;
+    const u = (x - state.net.x) * dir;
+    if (u > NET_HALF_WIDTH + BALL_RADIUS) isPastNet = true;
+    else if (u > -(NET_HALF_WIDTH + BALL_RADIUS) && y + BALL_RADIUS > netTopY) return null;
+    if (x < BALL_RADIUS || x > WORLD_WIDTH - BALL_RADIUS) return null;
+    if (y + BALL_RADIUS >= floorY) return isPastNet ? { x, frames: frame + 1 } : null;
+  }
+  return null;
 }
 
 /**
@@ -471,6 +618,7 @@ function perceivedState(state: SimState, side: Side, brain: CpuBrain): SimState 
 export function cpuInput(actual: SimState, side: Side, brain: CpuBrain): InputFrame {
   const carry = fetchCarryOf(actual, side);
   if (carry) return fetchCarryInput(actual, actual.players[side], carry.framesLeft, brain);
+  brain.fetchGoesForSpike = null;
   const state = perceivedState(actual, side, brain);
   const self = state.players[side];
   const ball = state.ball;

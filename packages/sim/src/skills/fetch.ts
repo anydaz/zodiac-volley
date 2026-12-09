@@ -10,15 +10,16 @@ import {
   WORLD_WIDTH,
 } from '../constants.ts';
 import type { Emit } from '../events.ts';
-import { clamp, moveToward } from '../math.ts';
+import { clamp } from '../math.ts';
 import { floorYOf, netTopYOf, sideAt } from '../systems/court.ts';
 import { netPullOf } from '../systems/effects.ts';
 import type { Intent } from '../systems/intent.ts';
+import { spikeVelocity, towardNetOf } from '../systems/spike.ts';
 import { secToFrames } from '../time.ts';
 import type { PerSide, PlayerState, Side, SimState } from '../types.ts';
 import { fenceBoxOn } from './show-jump.ts';
 import type { EffectModule, EffectOf, SkillModule } from './skill-module.ts';
-import type { SpitAim } from './skill-spec.ts';
+import type { SpecOf, SpitAim } from './skill-spec.ts';
 
 type Fetch = EffectOf<'fetch'>;
 type FetchCarry = Fetch & { readonly stage: 'carry' };
@@ -28,9 +29,9 @@ type FetchCarry = Fetch & { readonly stage: 'carry' };
 const MOUTH_FORWARD_SHARE = 1;
 const MOUTH_UP_SHARE = 1.4;
 /**
- * The carried ball stays at least this far (px) behind the net's near edge (and a Horse's fence
- * when it's below its top), and a carrying Dog trots back from the net to keep it there. Lower = spits from right at the net, but those must pop up very
- * high to clear the tape.
+ * A solved spit (lob, dink, auto-spit) leaves the mouth at least this far (px) behind the net's
+ * near edge (and a Horse's fence when it's below its top): from right against the net no arc
+ * could clear the tape. Lower = spits from closer, but those must pop up very high.
  */
 const SPIT_NET_GAP_PX = 30;
 /**
@@ -84,22 +85,32 @@ export const fetchEffect: EffectModule<'fetch'> = {
   countdown: 'never',
   holdsOwnerCooldown: true,
   isArmed: (effect) => effect.stage === 'armed',
+  // Height grows with the take-off speed squared.
+  ownerJumpScale: (effect) =>
+    effect.stage === 'carry' ? Math.sqrt(fetchSpecOf('dog').carryJumpHeightShare) : 1,
 };
 
+/** The Fetch! tuning of an animal that has it. */
+function fetchSpecOf(character: PlayerState['character']): SpecOf<'fetch'> {
+  const spec = CHARACTERS[character].skill;
+  if (spec.id !== 'fetch') throw new Error(`${character} has no Fetch!`);
+  return spec;
+}
+
 /**
- * Where the carried ball's centre is for a Dog at `p`: in its mouth, kept clear of the net and
- * out of a Horse's fence it's standing against.
+ * Where the carried ball's centre is for a Dog at `p`: in its mouth, but never through the net
+ * or a Horse's fence it's standing against: it stays `gapPx` short of them on the Dog's side.
  */
-function mouthOf(state: SimState, p: PlayerState): { x: number; y: number } {
+function mouthOf(state: SimState, p: PlayerState, gapPx = 0): { x: number; y: number } {
   const { radius } = physicsOf(p.character);
-  const dir = p.side === 0 ? 1 : -1;
+  const dir = towardNetOf(p);
   const y = p.y - radius * MOUTH_UP_SHARE;
   // Furthest forward the ball may be, as a distance toward the net.
-  let maxU = (state.net.x - p.x) * dir - (NET_HALF_WIDTH + BALL_RADIUS + SPIT_NET_GAP_PX);
+  let maxU = (state.net.x - p.x) * dir - (NET_HALF_WIDTH + BALL_RADIUS + gapPx);
   const fence = fenceBoxOn(state, p.side);
   const fenceU = fence ? (fence.x - p.x) * dir : 0;
   if (fence && fenceU > 0 && y + BALL_RADIUS > fence.topY) {
-    maxU = Math.min(maxU, fenceU - fence.halfWidth - BALL_RADIUS - SPIT_NET_GAP_PX);
+    maxU = Math.min(maxU, fenceU - fence.halfWidth - BALL_RADIUS - gapPx);
   }
   return { x: p.x + dir * Math.min(radius * MOUTH_FORWARD_SHARE, maxU), y };
 }
@@ -111,8 +122,7 @@ function mouthOf(state: SimState, p: PlayerState): { x: number; y: number } {
 export function tryFetchCatch(state: SimState, p: PlayerState, emit: Emit): boolean {
   const fetch = fetchOf(state, p.side);
   if (fetch?.stage !== 'armed' || sideAt(state, state.ball.x) !== p.side) return false;
-  const spec = CHARACTERS[p.character].skill;
-  const carrySec = spec.id === 'fetch' ? spec.carrySec : 0;
+  const { carrySec } = fetchSpecOf(p.character);
   state.effects = state.effects.map((e) =>
     e === fetch
       ? { kind: 'fetch', owner: p.side, stage: 'carry', framesLeft: secToFrames(carrySec) }
@@ -133,26 +143,13 @@ export function tryFetchCatch(state: SimState, p: PlayerState, emit: Emit): bool
 }
 
 /**
- * Keeps a carrying Dog far enough from the net for its mouth (and the ball) to stay clear: it
- * can't run closer, and if it was closer when it caught, it trots back at its run speed.
- */
-export function keepCarrierBack(state: SimState, p: PlayerState, prevX: number): void {
-  if (!fetchCarryOf(state, p.side)) return;
-  const { radius, runSpeed } = physicsOf(p.character);
-  const dir = p.side === 0 ? 1 : -1;
-  const limitX =
-    state.net.x -
-    dir * (NET_HALF_WIDTH + BALL_RADIUS + SPIT_NET_GAP_PX + radius * MOUTH_FORWARD_SHARE);
-  if ((p.x - limitX) * dir <= 0) return;
-  const held = dir === 1 ? Math.min(p.x, prevX) : Math.max(p.x, prevX);
-  p.x = moveToward(held, limitX, runSpeed);
-}
-
-/**
  * One live frame of a carried ball, before the ball would fly: it sits in the Dog's mouth and
- * nobody can touch it. On hit (not while stone), or when the carry runs out, the Dog spits it
- * over the net, aimed with the held direction. Returns true while the ball was carried this
- * frame (including the spit frame: it flies from the next one).
+ * nobody can touch it. On hit (not while stone) the Dog shoots it with the held direction:
+ * toward the net, or with Down in the air, it's a powered spike or drive aimed like a spike
+ * (`fetchShotVelocity`), so it may hit the net; otherwise it's a solved lob (none) or dink
+ * (away) that always clears. When the carry runs out it spits by itself, always solved.
+ * Returns true while the ball was carried this frame (including the spit frame: it flies from
+ * the next one).
  */
 export function carryFetchedBall(state: SimState, intents: PerSide<Intent>, emit: Emit): boolean {
   const dog = ballCarrierOf(state);
@@ -168,23 +165,44 @@ export function carryFetchedBall(state: SimState, intents: PerSide<Intent>, emit
   ball.vy = 0;
 
   const intent = intents[dog.side];
-  const spits = (intent.hitPressed && dog.stoneFrames === 0) || carry.framesLeft <= 0;
-  if (!spits) return true;
-  const dir = dog.side === 0 ? 1 : -1;
+  const isShot = intent.hitPressed && dog.stoneFrames === 0;
+  if (!isShot && carry.framesLeft > 0) return true;
+  const dir = towardNetOf(dog);
   const aim: -1 | 0 | 1 = intent.x === 0 ? 0 : intent.x === dir ? 1 : -1;
-  const v = spitVelocity(state, dog, aim);
+  const isPowered = isShot && (aim === 1 || (intent.down && dog.isAirborne));
+  if (!isPowered) {
+    // A solved spit pops out a little back from the net, where an arc can clear it.
+    ball.x = mouthOf(state, dog, SPIT_NET_GAP_PX).x;
+  }
+  const v = isPowered ? fetchShotVelocity(dog, intent) : spitVelocity(state, dog, aim);
   ball.vx = v.vx;
   ball.vy = v.vy;
+  ball.isPowered = isPowered;
   state.effects = state.effects.filter((e) => e !== carry);
   dog.hitCooldownFrames = HIT_COOLDOWN_FRAMES;
+  // Before the spit, so the client still counts its flight as a spit's.
+  if (isPowered) emit({ type: 'spike', side: dog.side });
   emit({ type: 'fetchSpit', side: dog.side, aim, x: ball.x, y: ball.y });
   return true;
 }
 
+/**
+ * Ball velocity for `dog`'s powered shot with `aim` (spike with Down, drive without): a Tiger's
+ * spike with the same aim, `shotTigerScale` times as fast. Not solved for the net.
+ */
+export function fetchShotVelocity(
+  dog: PlayerState,
+  aim: Pick<Intent, 'x' | 'up' | 'down'>,
+): { vx: number; vy: number } {
+  const scale =
+    (fetchSpecOf(dog.character).shotTigerScale * physicsOf('tiger').power) /
+    physicsOf(dog.character).power;
+  return spikeVelocity(dog, aim, { speedScale: scale, dropBoost: 0 });
+}
+
 /** The spit tuning for an aim: 1 = held toward the net, 0 = none, -1 = held away. */
 function spitAimOf(p: PlayerState, aim: -1 | 0 | 1): SpitAim {
-  const spec = CHARACTERS[p.character].skill;
-  if (spec.id !== 'fetch') throw new Error(`${p.character} has no Fetch! to spit with`);
+  const spec = fetchSpecOf(p.character);
   return aim === 1 ? spec.spitForward : aim === 0 ? spec.spitNone : spec.spitBack;
 }
 

@@ -136,7 +136,17 @@ export type SkillSpec =
       readonly windupFrames: number;
       /** Longest the Dog carries the ball, in live play, before it spits by itself. */
       readonly carrySec: number;
-      /** The spit with the direction held toward the net, none, or away from it. */
+      /** A carrying Dog's jump reaches this share of its normal jump height. */
+      readonly carryJumpHeightShare: number;
+      /**
+       * The powered shots (spike or drive) fly this many times as fast as a Tiger's spike with
+       * the same aim. Aimed, not solved: they may hit the net or the back wall.
+       */
+      readonly shotTigerScale: number;
+      /**
+       * The solved spits: the auto-spit (with the held direction), and on hit the lob (none)
+       * and the dink (held away). `spitForward` is only the auto-spit's.
+       */
       readonly spitForward: SpitAim;
       readonly spitNone: SpitAim;
       readonly spitBack: SpitAim;

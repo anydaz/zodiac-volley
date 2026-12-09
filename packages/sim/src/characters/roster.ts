@@ -206,7 +206,11 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
       windupFrames: 0,
       // Higher = more time to trot to a better spot before it spits by itself.
       carrySec: 1.5,
-      // Held toward the net: a fast, flat drive deep into the back court.
+      // Higher = a carrying Dog jumps higher, to spike down from above the net.
+      carryJumpHeightShare: 1.5,
+      // Powered shots (spike, drive) are this many times as fast as a Tiger's spike.
+      shotTigerScale: 1.5,
+      // Auto-spit held toward the net: a solved drive deep into the back court.
       spitForward: { landShare: 0.85, clearancePx: 12 },
       // No direction: a high lob to mid-court.
       spitNone: { landShare: 0.5, clearancePx: 110 },
