@@ -104,15 +104,10 @@ function hashEffect(h: Hasher, e: ActiveEffect): void {
       h.number(e.slamDropPerPx);
       h.number(e.slamMaxDrop);
       break;
-    case 'blazingDash':
+    case 'showFence':
       h.number(e.framesLeft);
-      h.number(e.comboFrames);
-      h.number(e.vx);
-      h.number(e.vy);
-      h.boolean(e.isHitBuffered);
-      break;
-    case 'dashArmed':
-      h.boolean(e.isHitBuffered);
+      h.number(e.heightPx);
+      h.number(e.halfWidthPx);
       break;
     case 'mountain':
       h.number(e.framesLeft);
@@ -133,19 +128,28 @@ function hashEffect(h: Hasher, e: ActiveEffect): void {
       h.number(e.spreadVxScale);
       h.number(e.spreadVy);
       break;
-    case 'clawArmed':
-      h.number(e.spikeSpeedScale);
-      h.number(e.spikeDropBoost);
-      h.number(e.knockbackPx);
-      h.number(e.knockbackFrames);
+    case 'roarWave':
+      h.number(e.x);
+      h.number(e.dir);
+      h.number(e.speedPx);
+      h.boolean(e.hasHit);
+      h.number(e.panicFrames);
+      h.number(e.panicRunScale);
       break;
-    case 'clawBall':
-      h.number(e.knockbackPx);
-      h.number(e.knockbackFrames);
-      break;
-    case 'clawKnockback':
+    case 'roarPanic':
       h.number(e.framesLeft);
-      h.number(e.vx);
+      h.number(e.runScale);
+      break;
+    case 'mudBath':
+      h.number(e.framesLeft);
+      h.boolean(e.hasLandedIn);
+      h.number(e.runScale);
+      h.number(e.hopVelocityScale);
+      h.number(e.slideScale);
+      break;
+    case 'fetch':
+      h.string(e.stage);
+      if (e.stage === 'carry') h.number(e.framesLeft);
       break;
     case 'hairCloneTower':
       h.number(e.framesLeft);

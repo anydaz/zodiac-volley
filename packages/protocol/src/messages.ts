@@ -46,6 +46,8 @@ export const PROTOCOL_CHARACTER_IDS = [
   'rooster',
   'tiger',
   'monkey',
+  'pig',
+  'dog',
 ] as const;
 
 const uint32 = z.int().min(0).max(0xffff_ffff);
