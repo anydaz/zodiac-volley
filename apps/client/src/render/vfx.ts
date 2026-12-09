@@ -45,12 +45,18 @@ export type Vfx = {
   moonTrail: (x: number, y: number) => void;
   /** Moon Leap heavy spike: a burst of moon sparkles. */
   moonPuff: (x: number, y: number) => void;
-  /** Flames left behind a Horse's Blazing Dash; `vx`, `vy` = the dash velocity. */
-  dashFlame: (x: number, y: number, vx: number, vy: number) => void;
-  /** Tiger Claw spike: three orange claw marks raked across the ball. */
-  clawSlash: (x: number, y: number) => void;
-  /** Orange streaks behind a claw ball. */
-  clawTrail: (x: number, y: number) => void;
+  /** Tiger's roar: sound rings bursting out of its mouth. */
+  roarBurst: (x: number, y: number) => void;
+  /** The roar's shockwave front on the floor at (x, y): sand kicked up in a rolling ripple. */
+  roarRipple: (x: number, y: number) => void;
+  /** Pig's belly-flop: a wave of mud thrown from (x, y) over the net toward `dir`. */
+  mudSplash: (x: number, y: number, dir: 1 | -1) => void;
+  /** A squelch in the mud at a player's feet (x, y): a few brown blobs. */
+  mudSplat: (x: number, y: number) => void;
+  /** Dog's spit: a drop or two of drool falling from its mouth at (x, y). */
+  drool: (x: number, y: number) => void;
+  /** Dog's spit scored: a pink heart of sparkles rising from (x, y). */
+  heartPop: (x: number, y: number) => void;
   /** Rat's ball splitting: a puff of smoke the two balls fly out of. */
   smokePuff: (x: number, y: number) => void;
   /** A Rat's fake ball popping. */
@@ -68,6 +74,10 @@ export type Vfx = {
   draw: (state: SimState) => void;
   destroy: () => void;
 };
+
+/** Sparkles in a Dog's heart pop, and how big the heart is (px per curve unit). */
+const HEART_POINTS = 24;
+const HEART_SCALE = 1.6;
 
 export function createVfx(layers: Layers, font: PixelFont): Vfx {
   const particles: Particle[] = Array.from({ length: PARTICLE_POOL_SIZE }, () => {
@@ -142,28 +152,84 @@ export function createVfx(layers: Layers, font: PixelFont): Vfx {
         spawn(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, 24, '#fffac8');
       }
     },
-    dashFlame: (x, y, vx, vy) => {
-      for (let i = 0; i < 3; i++) {
-        // Thrown back against the dash, spreading a little.
-        const spread = (Math.random() - 0.5) * 2;
-        const color = i === 0 ? '#fff2a8' : i === 1 ? '#ffb347' : '#ff6a2a';
-        spawn(x, y, -vx * 0.15 + spread, -vy * 0.15 + spread - 0.5, 18, color);
-      }
-    },
-    clawSlash: (x, y) => {
-      for (let mark = -1; mark <= 1; mark++) {
-        for (let i = 0; i < 6; i++) {
-          // Diagonal marks, top-left to bottom-right, flying apart a little.
-          const t = i / 5 - 0.5;
-          const color = i % 2 === 0 ? '#ff8a1e' : '#ffd08a';
-          spawn(x + t * 30 + mark * 9, y + t * 30 - mark * 9, mark * 0.6, t * 1.2, 18, color);
+    roarBurst: (x, y) => {
+      for (let ring = 0; ring < 3; ring++) {
+        for (let i = 0; i < 12; i++) {
+          // Rings of orange and cream flying out, the later ones slower so they trail.
+          const angle = (i / 12) * Math.PI * 2;
+          const speed = 4.5 - ring * 1.2;
+          const color = ring % 2 === 0 ? '#ff8a1e' : '#ffe0b0';
+          spawn(x, y, Math.cos(angle) * speed, Math.sin(angle) * speed, 20, color);
         }
       }
     },
-    clawTrail: (x, y) => {
-      for (let i = 0; i < 2; i++) {
-        const spread = (Math.random() - 0.5) * 10;
-        spawn(x + spread, y - spread, 0, 0.3, 14, i === 0 ? '#ff8a1e' : '#ffb347');
+    roarRipple: (x, y) => {
+      for (let i = 0; i < 4; i++) {
+        // Sand thrown up and forward over the wave front, with a few orange shock sparks.
+        const color = i === 0 ? '#ff8a1e' : '#d2aa64';
+        spawn(
+          x + (Math.random() - 0.5) * 16,
+          y,
+          (Math.random() - 0.5) * 2,
+          -2 - Math.random() * 3,
+          18,
+          color,
+        );
+      }
+    },
+    mudSplash: (x, y, dir) => {
+      for (let i = 0; i < 36; i++) {
+        // Thrown high and far toward the opponent: it rains down over their half.
+        const speed = 6 + Math.random() * 9;
+        const lift = 6 + Math.random() * 6;
+        const color = i % 3 === 0 ? '#a87b52' : '#7c5432';
+        spawn(x + (Math.random() - 0.5) * 30, y, dir * speed * 0.6, -lift, 40, color);
+      }
+    },
+    mudSplat: (x, y) => {
+      for (let i = 0; i < 6; i++) {
+        const color = i % 2 === 0 ? '#7c5432' : '#a87b52';
+        spawn(
+          x + (Math.random() - 0.5) * 24,
+          y,
+          (Math.random() - 0.5) * 3,
+          -1 - Math.random() * 2.5,
+          16,
+          color,
+        );
+      }
+    },
+    drool: (x, y) => {
+      for (let i = 0; i < 3; i++) {
+        spawn(
+          x + (Math.random() - 0.5) * 8,
+          y + 6,
+          (Math.random() - 0.5) * 0.6,
+          1.5 + i,
+          24,
+          '#cfefff',
+        );
+      }
+    },
+    heartPop: (x, y) => {
+      // Points on a heart curve, drifting up together so the shape holds while it fades.
+      for (let i = 0; i < HEART_POINTS; i++) {
+        const t = (i / HEART_POINTS) * Math.PI * 2;
+        const hx = 16 * Math.sin(t) ** 3;
+        const hy = -(
+          13 * Math.cos(t) -
+          5 * Math.cos(2 * t) -
+          2 * Math.cos(3 * t) -
+          Math.cos(4 * t)
+        );
+        spawn(
+          x + hx * HEART_SCALE,
+          y + hy * HEART_SCALE,
+          0,
+          -1.2,
+          40,
+          i % 2 ? '#ff7fa8' : '#ff4f86',
+        );
       }
     },
     smokePuff: (x, y) => {

@@ -12,6 +12,8 @@ export const CHARACTER_IDS = [
   'rooster',
   'tiger',
   'monkey',
+  'pig',
+  'dog',
 ] as const;
 
 export type CharacterId = (typeof CHARACTER_IDS)[number];
@@ -80,17 +82,17 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
     id: 'horse',
     stats: { speed: 5, power: 2, size: 2 },
     skill: {
-      id: 'blazingDash',
-      // Longer than the first cut (15 s): arming any time and the auto-spike make it reliable.
-      cooldownSec: 18,
-      // Rear up (the art's skill animation) before the dash. Lower = the dash starts sooner.
-      windupFrames: 10,
-      // ~3× the Horse's run: half a court in about 15 frames.
-      dashSpeed: 24,
-      // How far from the net a high ball still counts as a spike point; deeper spikes fall short.
-      spikeZonePx: 200,
-      // How long after the dash hit still arms a combo spike from the ground.
-      comboFrames: 14,
+      id: 'showJump',
+      // Held while the fence stands.
+      cooldownSec: 20,
+      // The neigh and stamp (the art's skill animation) before the fence drops (~0.3 s).
+      windupFrames: 18,
+      durationSec: 5,
+      // ~2/3 of a normal jump (~144 px for a size-3 animal); even the Ox (~118 px) clears it.
+      // Higher = only well-timed jumps get over.
+      fenceHeightPx: 96,
+      // Higher = a longer jump is needed to get across.
+      fenceHalfWidthPx: 16,
     },
   },
   rat: {
@@ -148,16 +150,16 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
     id: 'tiger',
     stats: { speed: 2, power: 4, size: 3 },
     skill: {
-      id: 'tigerClaw',
+      id: 'terrifyingRoar',
       cooldownSec: 18,
-      // Arms at once: the claw waits for the Tiger's next spike.
-      windupFrames: 0,
-      // Higher = a faster, steeper claw spike.
-      spikeSpeedScale: 1.5,
-      spikeDropBoost: 4,
-      // Higher = the receiver lands further back and out of position for longer.
-      knockbackPx: 80,
-      knockbackFrames: 12,
+      // The roar before the wave (~0.25 s): the tell an opponent can jump on.
+      windupFrames: 15,
+      // Crosses the 800 px court in about 0.6 s. Higher = harder to time a jump over it.
+      waveSpeedPx: 22,
+      // Higher = the opponent plays with swapped controls for longer.
+      panicSec: 2,
+      // Little scared steps. Lower = slower while panicked.
+      panicRunScale: 0.6,
     },
   },
   monkey: {
@@ -172,6 +174,48 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
       windupFrames: 0,
       // Higher = the tower stands for longer.
       durationSec: 6,
+    },
+  },
+  pig: {
+    id: 'pig',
+    stats: { speed: 2, power: 2, size: 5 },
+    skill: {
+      id: 'mudBath',
+      // Held while the mud is down; counted from when it dries.
+      cooldownSec: 25,
+      // The belly-flop (the art's skill animation) before the mud lands (~0.3 s).
+      windupFrames: 18,
+      // How long the opponent's half stays muddy, in live play, from when it lands.
+      durationSec: 4,
+      // Lower = slower through the mud.
+      runScale: 0.75,
+      // The squelch hop reaches this share of the normal jump height. Too low to spike or block.
+      hopHeightShare: 0.15,
+      // A dive is a belly-slide this share of the normal dive's distance.
+      slideScale: 0.5,
+    },
+  },
+  dog: {
+    id: 'dog',
+    stats: { speed: 3, power: 2, size: 4 },
+    skill: {
+      id: 'fetch',
+      // Held from arming until the spit.
+      cooldownSec: 20,
+      // None: pressing it arms the catch at once.
+      windupFrames: 0,
+      // Higher = more time to trot to a better spot before it spits by itself.
+      carrySec: 1.5,
+      // Higher = a carrying Dog jumps higher, to spike down from above the net.
+      carryJumpHeightShare: 1.5,
+      // Powered shots (spike, drive) are this many times as fast as a Tiger's spike.
+      shotTigerScale: 1.5,
+      // Auto-spit held toward the net: a solved drive deep into the back court.
+      spitForward: { landShare: 0.85, clearancePx: 12 },
+      // No direction: a high lob to mid-court.
+      spitNone: { landShare: 0.5, clearancePx: 110 },
+      // Held away: a short dink just over the tape.
+      spitBack: { landShare: 0.12, clearancePx: 10 },
     },
   },
 };

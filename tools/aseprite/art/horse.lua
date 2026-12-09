@@ -77,15 +77,6 @@ return function(K)
       for _, d in ipairs({ { 9, 22 }, { 55, 24 }, { 6, 40 }, { 58, 42 }, { 14, 10 }, { 50, 12 } }) do sparkle(plot, d[1], d[2], pal.glow) end
     end)
   end
-  -- Blazing dash: hot streaks trailing behind the charge
-  FX.blaze = function(F, pal)
-    F.effect(function(plot)
-      for _, l in ipairs({ { 1, 30, 14 }, { 3, 38, 12 }, { 0, 46, 16 }, { 5, 53, 10 } }) do
-        local x0, y, len = l[1], l[2], l[3]
-        for x = x0, x0 + len do plot(x, y, (x < x0 + len // 2) and pal.glow or pal.white) end
-      end
-    end)
-  end
   -- nostril snorts while winding up
   FX.snort = function(F, pal)
     F.effect(function(plot, S)
@@ -251,16 +242,16 @@ return function(K)
         hands = { back = { 6, -10 }, front = { 10, -8 } }, eyes = "closed", tail = -1 },
     },
     skill = {
-      -- Blazing dash: crouch low and snort, weight on the back legs ...
+      -- Show jump: crouch low and snort, weight on the back legs ...
       { ms = 100, sx = 1.12, sy = 0.88, bob = 1, rot = 0.12, pivot = { 0, -6 }, feet = { back = { -8, 0 }, front = { 7, 0 } },
         hands = { back = { -4, 4 }, front = { 5, 5 } }, eyes = "fierce", tail = 0.6, mane = 0.3, fx = { "snort", "glow" } },
-      -- ... rear up, front hooves high ...
+      -- ... rear up with a big neigh, front hooves high ...
       { ms = 100, rot = -0.45, pivot = { -6, 0 }, feet = { back = { -6, 0 }, front = { 9, -12 } },
         hands = { back = { 2, -16 }, front = { 12, -17 } }, frontArm = "head", eyes = "fierce", mouth = "open", tail = -0.3,
         mane = 0.6, fx = { "glow", "dust-back" } },
-      -- ... and launch forward in a blaze
-      { ms = 120, sx = 1.1, sy = 0.92, rot = 0.42, pivot = { 0, -10 }, dx = 3, feet = { back = { -10, 0 }, front = { 6, -4 } },
-        hands = { back = { 5, -6 }, front = { 9, -7 } }, eyes = "fierce", mouth = "open", tail = 1, mane = 1, fx = { "blaze", "dust-big" } },
+      -- ... and stamp both front hooves down hard
+      { ms = 120, sx = 1.12, sy = 0.88, bob = 2, rot = 0.1, pivot = { 0, -6 }, feet = { back = { -8, 0 }, front = { 8, 0 } },
+        hands = { back = { 6, 6 }, front = { 10, 6 } }, eyes = "fierce", mouth = "open", tail = 0.8, mane = 1, fx = { "dust-big" } },
     },
     win = {
       { ms = 160, hands = { back = { -7, -14 }, front = { 12, -14 } }, frontArm = "head", eyes = "happy", mouth = "open", tail = 0.5, fx = { "stars" } },
