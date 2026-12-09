@@ -107,18 +107,19 @@ The Ox only has a small area to defend, while the opponent must cover three time
 
 ### 🐅 Tiger — Terrifying Roar (Disrupt)
 
-The Tiger roars and a shockwave rolls across the court. Whoever it catches on the ground panics:
-left and right swap for 2s.
+The Tiger roars and a shockwave rolls across the court. Whoever it catches panics: left and
+right swap for 2s.
 
 - Any time in a rally, with the ball on either side. A short roar first (15 frames, 0.25s), with
   a big roar sound and screen shake: the tell.
 - The shockwave starts at the Tiger and rolls along the ground, through the net and across the
   opponent's half (22 px/frame: the whole court in about 0.6s), drawn as a ripple of sand.
-- An opponent on the ground when it passes panics for 2s of play: **left and right are
+- When it reaches the opponent, whatever they're doing, they panic for 2s of play: **left and right are
   swapped**, and they run at 0.6× speed in little scared steps (fur on end, a sweat drop, a
   shiver). Jump, bump, spike and dive still work (a dive goes the swapped way). One hit per roar.
-- Dodge it by being in the air when it passes. A Rooster on its perch is above it and safe. A
-  Monkey's tower stands on the Monkey: the whole tower panics.
+- It can't be dodged: jumping, diving or falling, it still hits. A Rooster on its perch panics
+  too and stays panicked through the hop down for what's left of the 2s. A Monkey's tower
+  stands on the Monkey: the whole tower panics.
 - Works on a petrified player, on a Goat's raised floor and on an Ox's plowed court alike.
 - The 18s cooldown starts at the cast. The wave and the panic end with the rally.
 - Replaces Tiger Claw (a heavier spike that knocked the receiver back), which felt useless.

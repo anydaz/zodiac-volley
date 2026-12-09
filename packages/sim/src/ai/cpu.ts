@@ -408,14 +408,13 @@ function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
       );
     }
     case 'terrifyingRoar': {
-      // Roar when the ball is heading to the opponent's side: they will be on the ground,
-      // running to meet it, when the wave gets there.
+      // Roar when the ball is heading to the opponent's side: panicked, they run the wrong way
+      // to meet it. The wave can't be dodged, so it doesn't wait for them to land.
       const { radius } = physicsOf(opponent.character);
       const landingX = predictLandingX(state, floorYOf(state, opponent.side) - 2 * radius - 10);
       return (
         !roarWaveOf(state, p.side) &&
         !panicOn(state, opponent.side) &&
-        !opponent.isAirborne &&
         onSide(state, opponent.side, landingX) &&
         nextChance(brain, SKILL_CHANCE_PER_FRAME.terrifyingRoar)
       );

@@ -24,7 +24,7 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
     name: 'Tiger',
     skillName: 'Terrifying Roar',
     skillDescription:
-      'Roar any time: a shockwave rolls across the court. Caught on the ground? Left and right swap for 2s!',
+      'Roar any time: a shockwave rolls across the court. No dodging it: left and right swap for 2s!',
   },
   rabbit: {
     name: 'Rabbit',
