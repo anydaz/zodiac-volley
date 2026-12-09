@@ -141,12 +141,12 @@ steeper.
 
 ### 🐉 Dragon — Storm Wind (Ball)
 
-A gust curves the ball sideways for 3s.
+A gust curves the ball sideways for 4s (0.16 px/frame² push).
 _Folklore:_ the dragon controls wind and rain.
 
 ### 🐍 Snake — Stone Gaze (Disrupt)
 
-The Snake glares and the opponent is **instantly** petrified for ~0.6s (no projectile, can't be dodged).
+The Snake glares and the opponent is **instantly** petrified for 1s (no projectile, can't be dodged).
 
 - A glare flash connects the Snake to the target so it's clear what happened.
 - Because it can't be dodged, balance it with the duration and the 25s cooldown.
@@ -222,12 +222,15 @@ top reaches the net, so the Monkey can spike without jumping.
 
 ### 🐓 Rooster — Rooster's Perch (Self)
 
-The Rooster flaps up onto the net post (~0.3s) and stands on top of the net for 6s, where it can
+The Rooster flaps up onto a nest on the net post (~0.3s) and stands in it for 6s, where it can
 play any ball that comes near, on either side.
 
 - Only from the floor, during a rally, with the ball on either side.
 - On the way up it can't touch the ball, and nothing can touch it.
-- On the post: feet on the net top, body over the net. It moves with the net (an Ox's Plow, a
+- The nest is 20px tall and counts as part of the net while the Rooster stands in it: the net is
+  20px taller, the ball bounces off the nest like the net, and nobody crosses it. It's there from
+  landing until the hop down starts (or the rally ends).
+- On the post: feet on the nest, body over the net. It moves with the net (an Ox's Plow, a
   Goat's Mountain). Left and right do nothing; the jump is its normal one and lands back on the
   post. No double jump, no steering in the air.
 - It can bump and spike any ball it touches on either side of the net, aimed as usual. A touch

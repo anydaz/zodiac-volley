@@ -52,7 +52,13 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
   snake: {
     id: 'snake',
     stats: { speed: 4, power: 2, size: 3 },
-    skill: { id: 'stoneGaze', cooldownSec: 25, windupFrames: 0, durationSec: 0.6 },
+    skill: {
+      id: 'stoneGaze',
+      cooldownSec: 25,
+      windupFrames: 0,
+      // How long the opponent stays stone. Higher = more time to score past a statue.
+      durationSec: 1,
+    },
   },
   rabbit: {
     id: 'rabbit',
@@ -76,7 +82,15 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
   dragon: {
     id: 'dragon',
     stats: { speed: 3, power: 3, size: 3 },
-    skill: { id: 'stormWind', cooldownSec: 22, windupFrames: 0, durationSec: 3, accel: 0.13 },
+    skill: {
+      id: 'stormWind',
+      cooldownSec: 22,
+      windupFrames: 0,
+      // Live play only.
+      durationSec: 4,
+      // Push on the ball, px per frame². Higher = a stronger wind.
+      accel: 0.16,
+    },
   },
   horse: {
     id: 'horse',
@@ -144,6 +158,8 @@ export const CHARACTERS: { readonly [K in CharacterId]: CharacterDef & { readonl
       hopFrames: 20,
       hopDistancePx: 60,
       hopArcPx: 28,
+      // The nest on the net top the Rooster stands on; it raises the net while perched, px.
+      nestHeightPx: 20,
     },
   },
   tiger: {

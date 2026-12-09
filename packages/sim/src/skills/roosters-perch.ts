@@ -3,7 +3,7 @@ import { physicsOf } from '../characters/stats.ts';
 import { PLAYER_GRAVITY, SPIKE_WINDOW_FRAMES } from '../constants.ts';
 import type { Emit } from '../events.ts';
 import { clamp } from '../math.ts';
-import { feetRangeX, floorYOf, netTopYOf } from '../systems/court.ts';
+import { feetRangeX, floorYOf, netPostTopYOf } from '../systems/court.ts';
 import type { Intent } from '../systems/intent.ts';
 import { secToFrames } from '../time.ts';
 import type { PlayerState, Side, SimState } from '../types.ts';
@@ -29,6 +29,14 @@ function perchSpecOf(p: PlayerState): SpecOf<'roostersPerch'> {
   return spec;
 }
 
+/**
+ * y of the top of a Rooster's nest on the net post: where it stands while perched. It rides the
+ * net when an Ox's Plow moves it or a Goat's Mountain lifts it.
+ */
+export function nestTopYOf(state: SimState, spec: SpecOf<'roostersPerch'>): number {
+  return netPostTopYOf(state) - spec.nestHeightPx;
+}
+
 /** Replaces `side`'s perch with the next stage (or ends it with `null`). */
 function setPerch(state: SimState, side: Side, next: Perch | null): void {
   state.effects = state.effects.filter((e) => !(e.kind === 'perch' && e.owner === side));
@@ -51,8 +59,9 @@ function arcPoint(
 }
 
 /**
- * Rooster: flaps up onto the net post (untouchable on the way), stands on the net top for
- * `durationSec` of live play, then hops down to its own side. On the post left and right do
+ * Rooster: flaps up onto a nest on the net post (untouchable on the way), stands on it for
+ * `durationSec` of live play, then hops down to its own side. While it stands there the nest
+ * is part of the net: the net is `nestHeightPx` taller for the ball and players. On the post left and right do
  * nothing and the jump lands back on the post; it can bump and spike the ball on either side.
  * Only from the floor. The cooldown starts once the perch ends.
  */
@@ -79,6 +88,8 @@ export const perchEffect: EffectModule<'perch'> = {
   countdown: 'never',
   holdsOwnerCooldown: true,
   ignoresOwnerTouches: (effect) => effect.stage === 'flap',
+  // The nest is up from landing on it until the hop down starts.
+  netRise: (effect, owner) => (effect.stage === 'perched' ? perchSpecOf(owner).nestHeightPx : 0),
 };
 
 /**
@@ -98,7 +109,7 @@ export function updatePercher(state: SimState, side: Side, act: Intent, emit: Em
       if (p.stoneFrames > 0) return true;
       perch.framesLeft -= 1;
       const t = 1 - perch.framesLeft / spec.flapFrames;
-      const top = netTopYOf(state);
+      const top = nestTopYOf(state, spec);
       const at = arcPoint(perch.fromX, perch.fromY, state.net.x, top, spec.flapArcPx, t);
       p.x = at.x;
       p.y = at.y;
@@ -114,7 +125,7 @@ export function updatePercher(state: SimState, side: Side, act: Intent, emit: Em
       return true;
     }
     case 'perched':
-      stepOnPost(state, p, act, emit);
+      stepOnPost(state, p, nestTopYOf(state, spec), act, emit);
       if (state.phase.kind === 'play' && perch.framesLeft > 0) perch.framesLeft -= 1;
       // Time's up: hop down, unless petrified (then as soon as it thaws).
       if (perch.framesLeft <= 0 && p.stoneFrames === 0) {
@@ -154,11 +165,10 @@ export function updatePercher(state: SimState, side: Side, act: Intent, emit: Em
 }
 
 /**
- * On the post: x follows the net, the jump is the normal one and lands back on the net top,
- * and hit arms a spike whether it stands or jumps.
+ * On the post: x follows the net, the jump is the normal one and lands back on the nest (its
+ * top at `top`), and hit arms a spike whether it stands or jumps.
  */
-function stepOnPost(state: SimState, p: PlayerState, act: Intent, emit: Emit): void {
-  const top = netTopYOf(state);
+function stepOnPost(state: SimState, p: PlayerState, top: number, act: Intent, emit: Emit): void {
   p.x = state.net.x;
   if (!p.isAirborne) {
     p.y = top;
@@ -192,8 +202,8 @@ export function keepPerchersOnNet(state: SimState): void {
     if (effect.kind !== 'perch' || effect.stage !== 'perched') continue;
     const p = state.players[effect.owner];
     p.x = state.net.x;
-    const top = netTopYOf(state);
-    // Standing, it rides the net top; in the air, a rising top it falls below lands it.
+    const top = nestTopYOf(state, perchSpecOf(p));
+    // Standing, it rides the nest; in the air, a rising top it falls below lands it.
     if (!p.isAirborne || p.y >= top) {
       p.y = top;
       p.vy = 0;

@@ -262,8 +262,8 @@ describe('skills in a match', () => {
     parkBall(s);
     s.players[1].skillCooldownFrames = 0;
     const gazed = hold(s, 1, NO_INPUT, inputOf(Skill));
-    // Player 0 already moved this frame, so the full 36 frames are still ahead.
-    expect(gazed.players[0].stoneFrames).toBe(36);
+    // Player 0 already moved this frame, so the full 60 frames are still ahead.
+    expect(gazed.players[0].stoneFrames).toBe(60);
     expect(hold(gazed, 10, inputOf(Up, Right)).players[0].x).toBe(110);
   });
 
