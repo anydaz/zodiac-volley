@@ -4,7 +4,7 @@ import type { Emit } from '../events.ts';
 import { clamp } from '../math.ts';
 import { fireSkill, tryActivateSkill } from '../skills/activation.ts';
 import { updatePercher } from '../skills/roosters-perch.ts';
-import { fetchCarryOf, keepCarrierBack } from '../skills/fetch.ts';
+import { fetchCarryOf } from '../skills/fetch.ts';
 import { hairCloneTowerOf, TOWER_SPEED_SCALE, updateHairCloneTower } from '../skills/hair-clone.ts';
 import { mudOn, stepIntoMud, updateMudBath } from '../skills/mud-bath.ts';
 import { blockByFence, updateShowFence } from '../skills/show-jump.ts';
@@ -24,7 +24,7 @@ const DIVE_SPEED_FLOOR = 0.15;
  * the way. A Monkey's tower walks slower and jumps as one, its clones riding on its head. A
  * Tiger's roar panics them: left and right swap and they run slower. A Pig's mud slows them,
  * turns the jump into a little hop with no spike (a tower can't jump at all) and the dive into a
- * short belly-slide. A Dog carrying the ball can't dive and keeps back from the net.
+ * short belly-slide. A Dog carrying the ball can't dive and jumps higher.
  */
 export function updatePlayer(state: SimState, side: Side, intent: Intent, emit: Emit): void {
   const p = state.players[side];
@@ -134,6 +134,5 @@ function moveBody(state: SimState, p: PlayerState, act: Intent, shoveVx: number,
 
   const range = feetRangeX(state, p);
   p.x = clamp(p.x, range.min, range.max);
-  keepCarrierBack(state, p, prevX);
   blockByFence(state, p, prevX, prevY, emit);
 }

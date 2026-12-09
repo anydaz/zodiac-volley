@@ -6,7 +6,6 @@ import { nextRange } from '../rng.ts';
 import { ballCarrierOf, carryFetchedBall, tryFetchCatch } from '../skills/fetch.ts';
 import { touchBodiesOf } from '../skills/hair-clone.ts';
 import { flyDecoys, resolveDecoys, splitArmedDecoys } from '../skills/decoy-split.ts';
-import type { SpikeBoost } from '../skills/skill-module.ts';
 import type { PerSide, PlayerState, SimState } from '../types.ts';
 import {
   bounceOffFloor,
@@ -19,6 +18,9 @@ import {
 import { sideAt } from './court.ts';
 import { spikeBoostOf } from './effects.ts';
 import type { Intent } from './intent.ts';
+import { spikeVelocity } from './spike.ts';
+
+export { spikeVelocity, towardNetOf } from './spike.ts';
 
 const GROUND_FRICTION_LIVE = 0.6;
 const GROUND_FRICTION_DEAD = 0.7;
@@ -32,35 +34,6 @@ const DIVE_BUMP_UP_SPEED = -11;
 const STONE_DEFLECT_SPEED = 10;
 const STONE_DEFLECT_MAX = 6;
 const STONE_DEFLECT_UP_SPEED = -8;
-
-const NO_SPIKE_BOOST: SpikeBoost = { speedScale: 1, dropBoost: 0 };
-
-/** Direction a player hits toward: 1 for the left player, -1 for the right one. */
-export const towardNetOf = (p: PlayerState): -1 | 1 => (p.side === 0 ? 1 : -1);
-
-/** Ball velocity from a spike, aimed with the held direction; `boost` makes it heavier. */
-export function spikeVelocity(
-  p: PlayerState,
-  aim: Pick<Intent, 'x' | 'up' | 'down'>,
-  boost: SpikeBoost = NO_SPIKE_BOOST,
-): { vx: number; vy: number } {
-  const dir = towardNetOf(p);
-  const power = physicsOf(p.character).power;
-  let vx = dir * 13;
-  let vy = 3;
-  if (aim.down) {
-    vx = dir * 11;
-    vy = 11;
-  }
-  if (aim.up) {
-    vx = dir * 8;
-    vy = -11;
-  }
-  if (aim.x === dir) vx = dir * 17;
-  else if (aim.x === -dir) vx = dir * 6;
-  const scale = power * boost.speedScale;
-  return { vx: vx * scale, vy: vy * scale + boost.dropBoost };
-}
 
 function touchBall(state: SimState, p: PlayerState, intent: Intent, emit: Emit): void {
   const ball = state.ball;
