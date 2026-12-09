@@ -44,15 +44,37 @@ export const SOUNDS = {
   pop: [tone(1200, 0.08, 'square', 0.06, -800)],
   // Goat: a deep rumble rising in pitch as the ground heaves up.
   quake: [tone(55, 0.5, 'sawtooth', 0.1, 40), tone(80, 0.45, 'square', 0.06, 60, 0.08)],
-  dash: [tone(180, 0.25, 'sawtooth', 0.08, 900), tone(90, 0.3, 'square', 0.05, -40, 0.05)],
+  // Horse: a whinny on the cast, a heavy thud as the fence lands, a hollow bonk off the poles.
+  neigh: [
+    tone(620, 0.12, 'sawtooth', 0.05, 260),
+    tone(880, 0.1, 'sawtooth', 0.05, -300, 0.1),
+    tone(700, 0.1, 'sawtooth', 0.04, -250, 0.19),
+    tone(560, 0.14, 'sawtooth', 0.035, -200, 0.27),
+  ],
+  thud: [tone(70, 0.3, 'square', 0.11, -30), tone(140, 0.12, 'triangle', 0.06, -80)],
+  bonk: [tone(420, 0.09, 'triangle', 0.08, -220), tone(210, 0.08, 'square', 0.04, -60, 0.02)],
   // Rooster: two quick wing beats on the way up to the post.
   flap: [tone(320, 0.08, 'triangle', 0.07, 200), tone(380, 0.08, 'triangle', 0.07, 240, 0.12)],
-  // Tiger: a low growl when the claw is armed, a rip on the claw spike, a thump on the knockback.
-  growl: [tone(110, 0.3, 'sawtooth', 0.08, -30), tone(70, 0.3, 'square', 0.05, 20, 0.05)],
-  slash: [tone(1400, 0.12, 'sawtooth', 0.06, -1100), tone(120, 0.25, 'square', 0.08, -60, 0.03)],
-  thump: [tone(150, 0.18, 'square', 0.08, -90)],
+  // Tiger: a big roar on the cast, the shockwave rumbling off along the ground, and a scared
+  // yelp from whoever it panics.
+  roar: [
+    tone(160, 0.45, 'sawtooth', 0.11, -90),
+    tone(95, 0.5, 'square', 0.08, -40, 0.03),
+    tone(240, 0.3, 'sawtooth', 0.05, -150, 0.06),
+  ],
+  rumble: [tone(50, 0.6, 'sawtooth', 0.1, 20), tone(75, 0.5, 'square', 0.05, -25, 0.05)],
+  yelp: [tone(900, 0.08, 'square', 0.06, 500), tone(1300, 0.1, 'triangle', 0.05, -400, 0.08)],
   // Monkey: a soft puff of smoke when the double appears and when it vanishes.
   poof: [tone(520, 0.14, 'triangle', 0.06, -380), tone(260, 0.12, 'sine', 0.04, -120, 0.04)],
+  // Pig: an oink as it rears up, a big wet SPLOOSH as it belly-flops, and a squelch for every
+  // hop (and step burst) in the mud.
+  oink: [tone(260, 0.1, 'sawtooth', 0.06, -60), tone(220, 0.14, 'sawtooth', 0.06, -80, 0.11)],
+  sploosh: [
+    tone(110, 0.4, 'sawtooth', 0.11, -60),
+    tone(600, 0.25, 'triangle', 0.05, -480, 0.03),
+    tone(70, 0.45, 'square', 0.06, -20, 0.06),
+  ],
+  squelch: [tone(180, 0.09, 'triangle', 0.07, -110), tone(340, 0.06, 'sine', 0.04, -200, 0.05)],
 } as const satisfies Record<string, readonly Tone[]>;
 
 export type SoundId = keyof typeof SOUNDS;

@@ -6,7 +6,6 @@ import { nextRange } from '../rng.ts';
 import { touchBodiesOf } from '../skills/hair-clone.ts';
 import { flyDecoys, resolveDecoys, splitArmedDecoys } from '../skills/decoy-split.ts';
 import type { SpikeBoost } from '../skills/skill-module.ts';
-import { releaseClaw, strikeClawBall } from '../skills/tiger-claw.ts';
 import type { PerSide, PlayerState, SimState } from '../types.ts';
 import {
   bounceOffFloor,
@@ -17,7 +16,7 @@ import {
   hitboxCentreY,
 } from './ball-physics.ts';
 import { sideAt } from './court.ts';
-import { spikeBoostOf, touchSpikesOf } from './effects.ts';
+import { spikeBoostOf } from './effects.ts';
 import type { Intent } from './intent.ts';
 
 const GROUND_FRICTION_LIVE = 0.6;
@@ -72,7 +71,6 @@ function touchBall(state: SimState, p: PlayerState, intent: Intent, emit: Emit):
   // Push the ball just outside the hitbox so it can't be touched twice.
   ball.x = p.x + (dx / d) * (BALL_RADIUS + radius + 1);
   ball.y = cy + (dy / d) * (BALL_RADIUS + radius + 1);
-  strikeClawBall(state, p, emit);
 
   if (p.stoneFrames > 0) {
     // A statue only deflects.
@@ -80,14 +78,12 @@ function touchBall(state: SimState, p: PlayerState, intent: Intent, emit: Emit):
     ball.vy = STONE_DEFLECT_UP_SPEED;
     ball.isPowered = false;
     emit({ type: 'deflect', side: p.side });
-  } else if (p.spikeFrames > 0 || touchSpikesOf(state, p.side)) {
-    // Armed in the air, or by a Horse's dash (its combo works from the ground too).
+  } else if (p.spikeFrames > 0) {
     const v = spikeVelocity(p, intent, spikeBoostOf(state, p.side));
     ball.vx = v.vx;
     ball.vy = v.vy;
     ball.isPowered = true;
     emit({ type: 'spike', side: p.side });
-    releaseClaw(state, p.side, emit);
   } else {
     const max = BUMP_MAX_SPEED * power;
     const jitter = nextRange(state, -BUMP_JITTER, BUMP_JITTER);

@@ -43,6 +43,7 @@ const PHYSICS: Readonly<Record<CharacterId, CharacterPhysics>> = {
   rooster: physicsFor('rooster'),
   tiger: physicsFor('tiger'),
   monkey: physicsFor('monkey'),
+  pig: physicsFor('pig'),
 };
 
 /** Physics for an animal. */

@@ -14,6 +14,8 @@ export function soundsForEvent(event: SimEvent): readonly SoundId[] {
       return ['spike'];
     case 'jump':
       return ['jump'];
+    case 'mudHop':
+      return ['squelch'];
     case 'dive':
       return ['dive'];
     case 'bounce':
@@ -24,8 +26,12 @@ export function soundsForEvent(event: SimEvent): readonly SoundId[] {
     case 'matchOver':
       return ['win'];
     case 'skillCast':
-      // Instant skills make their sound when they fire, on the same frame.
-      return event.windupFrames > 0 ? ['cast'] : NONE;
+      // Instant skills make their sound when they fire, on the same frame. The Horse neighs,
+      // the Tiger roars, the Pig oinks as it rears up.
+      if (event.windupFrames === 0) return NONE;
+      if (event.skill === 'showJump') return ['neigh'];
+      if (event.skill === 'mudBath') return ['oink'];
+      return event.skill === 'terrifyingRoar' ? ['roar'] : ['cast'];
     case 'skillFire':
       switch (event.skill) {
         case 'plow':
@@ -36,18 +42,20 @@ export function soundsForEvent(event: SimEvent): readonly SoundId[] {
           return ['moon'];
         case 'stormWind':
           return ['wind'];
-        case 'blazingDash':
-          return ['dash'];
+        case 'showJump':
+          return ['thud'];
         case 'decoySplit':
           return ['trick'];
         case 'mountain':
           return ['quake'];
         case 'roostersPerch':
           return ['flap'];
-        case 'tigerClaw':
-          return ['growl'];
+        case 'terrifyingRoar':
+          return ['rumble'];
         case 'hairClone':
           return ['poof'];
+        case 'mudBath':
+          return ['sploosh'];
         default:
           return assertNever(event.skill);
       }
@@ -55,12 +63,13 @@ export function soundsForEvent(event: SimEvent): readonly SoundId[] {
       return ['split'];
     case 'decoyPop':
       return ['pop'];
-    case 'clawSpike':
-      return ['slash'];
-    case 'clawKnockback':
-      return ['thump'];
+    case 'roarPanic':
+      return ['yelp'];
     case 'hairCloneVanish':
+    case 'fenceVanish':
       return ['poof'];
+    case 'fenceBonk':
+      return ['bonk'];
     case 'rallyStart':
     case 'roundStart':
       return NONE;

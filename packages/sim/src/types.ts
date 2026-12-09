@@ -109,30 +109,17 @@ export type ActiveEffect =
     }
   | {
       /**
-       * Horse: Blazing Dash is armed. It lasts from activation until the dash fires: while the
-       * ball is on the other side it waits, then the wind-up starts on the first frame the ball
-       * is on the Horse's side. Used up if the rally ends first.
+       * Horse: a show-jumping fence standing in the middle of the opponent's half, on their
+       * floor. Solid for the opponent's players (they must jump it) and for the ball. Counts down
+       * in live play.
        */
-      kind: 'dashArmed';
-      readonly owner: Side;
-      /** Hit was pressed since activation: the combo spike is already armed. */
-      isHitBuffered: boolean;
-    }
-  | {
-      /**
-       * Horse: a straight-line dash to a spike point, then a short combo window. While
-       * `framesLeft > comboFrames` the Horse moves by (vx, vy) each frame instead of its legs and
-       * spikes whatever it touches; through the whole effect, hit arms a spike even from the
-       * ground.
-       */
-      kind: 'blazingDash';
+      kind: 'showFence';
       readonly owner: Side;
       framesLeft: number;
-      readonly comboFrames: number;
-      readonly vx: number;
-      readonly vy: number;
-      /** Hit was pressed since activation: touches in the combo window spike too. */
-      isHitBuffered: boolean;
+      /** Height of the top pole above the floor, px. */
+      readonly heightPx: number;
+      /** Half the fence's width, stand to stand, px. */
+      readonly halfWidthPx: number;
     }
   | {
       /**
@@ -170,35 +157,30 @@ export type ActiveEffect =
     } & PerchStage)
   | {
       /**
-       * Tiger: Tiger Claw is armed. The Tiger's next spike is a claw spike, heavier by these
-       * numbers. Holds the owner's cooldown; used up if the rally ends first.
+       * Tiger: the roar's shockwave rolling along the ground at `x`, toward the opponent's wall.
+       * The first time it passes the opponent on the ground, they panic.
        */
-      kind: 'clawArmed';
+      kind: 'roarWave';
       readonly owner: Side;
-      readonly spikeSpeedScale: number;
-      readonly spikeDropBoost: number;
-      readonly knockbackPx: number;
-      readonly knockbackFrames: number;
+      /** The wave front, px. */
+      x: number;
+      readonly dir: Direction;
+      /** px per live frame. */
+      readonly speedPx: number;
+      /** Set once it has panicked the opponent: it hits at most once. */
+      hasHit: boolean;
+      readonly panicFrames: number;
+      readonly panicRunScale: number;
     }
   | {
       /**
-       * Tiger: the ball was last hit by a claw spike. The next touch ends it; if that touch is
-       * the opponent's, they are knocked back.
+       * Tiger: the owner's opponent is panicked by the roar. Their left and right are swapped
+       * and they run at `runScale` of their speed. Counts down in live play.
        */
-      kind: 'clawBall';
-      readonly owner: Side;
-      readonly knockbackPx: number;
-      readonly knockbackFrames: number;
-    }
-  | {
-      /**
-       * Tiger: the owner's opponent touched a claw ball and is shoved toward their baseline by
-       * `vx` px per frame (0 for a perched Rooster), unable to act, while it lasts.
-       */
-      kind: 'clawKnockback';
+      kind: 'roarPanic';
       readonly owner: Side;
       framesLeft: number;
-      readonly vx: number;
+      readonly runScale: number;
     }
   | {
       /**
@@ -212,6 +194,21 @@ export type ActiveEffect =
       /** Frames left of the clones rising into place; nobody in the tower touches the ball. */
       riseFramesLeft: number;
       readonly clones: readonly PlayerState[];
+    }
+  | {
+      /**
+       * Pig: mud covers the owner's opponent's half. Once they stand in it they run slower, jump
+       * only a tiny hop (no spike) and dive a short belly-slide. Counts down in live play.
+       */
+      kind: 'mudBath';
+      readonly owner: Side;
+      framesLeft: number;
+      /** Set once the opponent has stood in it: a player in the air when it lands isn't muddy yet. */
+      hasLandedIn: boolean;
+      readonly runScale: number;
+      /** Multiplies the jump take-off speed: the square root of the hop's height share. */
+      readonly hopVelocityScale: number;
+      readonly slideScale: number;
     }
   | ({
       /**

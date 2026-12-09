@@ -15,14 +15,16 @@ export const DEDUP_WINDOW_FRAMES = 60;
 function subjectOf(event: SimEvent): string {
   switch (event.type) {
     case 'jump':
+    case 'mudHop':
     case 'dive':
     case 'bump':
     case 'spike':
     case 'deflect':
     case 'decoySplit':
     case 'decoyPop':
-    case 'clawSpike':
-    case 'clawKnockback':
+    case 'roarPanic':
+    case 'fenceBonk':
+    case 'fenceVanish':
       return String(event.side);
     case 'hairCloneVanish':
       // Both clones vanish on the same frame: tell them apart by where they stood.

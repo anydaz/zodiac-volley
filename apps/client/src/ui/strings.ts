@@ -31,9 +31,9 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
   },
   horse: {
     name: 'Horse',
-    skillName: 'Blazing Dash',
+    skillName: 'Show Jump',
     skillDescription:
-      'Ball on your side: dash straight to where it will be. Press hit to spike, even low.',
+      'Neigh! A show-jumping fence drops in the middle of their court for 5s. Jump it or bonk!',
   },
   rat: {
     name: 'Rat',
@@ -54,15 +54,21 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
   },
   tiger: {
     name: 'Tiger',
-    skillName: 'Tiger Claw',
+    skillName: 'Terrifying Roar',
     skillDescription:
-      'Arm it any time: your next spike is a claw. Faster, steeper, and it knocks the receiver back!',
+      'Roar any time: a shockwave rolls across the court. Caught on the ground? Left and right swap for 2s!',
   },
   monkey: {
     name: 'Monkey',
     skillName: 'Hair Clone',
     skillDescription:
       'Any time: a mirror double joins you for 3s. It moves the other way and bumps and spikes for you!',
+  },
+  pig: {
+    name: 'Pig',
+    skillName: 'Mud Bath',
+    skillDescription:
+      'Belly-flop any time: mud covers their court for 4s. They run slower and can only squelch-hop. No spikes!',
   },
 };
 
@@ -100,6 +106,7 @@ function withScoreText(pointScored: (scorer: Side) => string) {
     windBanner: (dir: Direction, secondsLeft: number) =>
       `Storm Wind ${dir > 0 ? '→' : '←'} ${secondsLeft}s`,
     petrified: 'Petrified!',
+    panicked: 'Panic!',
   };
 }
 
