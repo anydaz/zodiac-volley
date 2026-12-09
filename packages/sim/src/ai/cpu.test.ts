@@ -105,10 +105,11 @@ describe('CPU wind prediction (P1.11)', () => {
     const s = liveMatch('pig', 'rooster');
     const rooster = s.players[1];
     rooster.x = s.net.x;
-    rooster.y = NET_TOP_Y;
+    // On its nest, 20 px above the net top.
+    rooster.y = NET_TOP_Y - 20;
     s.effects.push({ kind: 'perch', owner: 1, framesLeft: 300, stage: 'perched' });
     // A ball dropping just above the post, within a jump's reach.
-    s.ball = { x: s.net.x + 10, y: NET_TOP_Y - 120, vx: 0, vy: 0, isPowered: false };
+    s.ball = { x: s.net.x + 10, y: NET_TOP_Y - 140, vx: 0, vy: 0, isPowered: false };
     expect(isHeld(cpuInput(s, 1, createCpuBrain(1, 1)), Button.Up)).toBe(true);
     // The Rooster stood in the mud before it flapped up: the mud has been landed in.
     s.effects.push({

@@ -24,7 +24,7 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
     name: 'Tiger',
     skillName: 'Terrifying Roar',
     skillDescription:
-      'Roar any time: a shockwave rolls across the court. Caught on the ground? Left and right swap for 2s!',
+      'Roar any time: a shockwave rolls across the court. No dodging it: left and right swap for 2s!',
   },
   rabbit: {
     name: 'Rabbit',
@@ -34,12 +34,12 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
   dragon: {
     name: 'Dragon',
     skillName: 'Storm Wind',
-    skillDescription: 'A 3s gale blows the ball toward the opponent’s side.',
+    skillDescription: 'A 4s gale blows the ball toward the opponent’s side.',
   },
   snake: {
     name: 'Snake',
     skillName: 'Stone Gaze',
-    skillDescription: 'One glare and the opponent instantly turns to stone for 0.6s.',
+    skillDescription: 'One glare and the opponent instantly turns to stone for 1s.',
   },
   horse: {
     name: 'Horse',
@@ -62,7 +62,7 @@ export const CHARACTER_TEXT: Readonly<Record<CharacterId, CharacterText>> = {
     name: 'Rooster',
     skillName: 'Rooster’s Perch',
     skillDescription:
-      'From the sand: flap onto the net post for 6s. Jump, bump and spike from up there!',
+      'From the sand: flap onto a nest on the net for 6s. Jump, bump and spike from up there!',
   },
   dog: {
     name: 'Dog',

@@ -124,25 +124,25 @@ describe('Terrifying Roar: hits', () => {
     expect(panicOn(state, 0)).toBeUndefined();
   });
 
-  it('misses an opponent in the air as it passes', () => {
+  it('panics an opponent in the air as it passes', () => {
     const start = tigerMatch();
     // Jump just before the wave arrives and stay up while it passes.
     const { state, events } = run(start, 90, (i) => [
       i === 0 ? inputOf(Button.Skill) : NO_INPUT,
       i >= spec.windupFrames + 8 && i < spec.windupFrames + 12 ? inputOf(Button.Up) : NO_INPUT,
     ]);
-    expect(events.some((e) => e.type === 'roarPanic')).toBe(false);
-    expect(panicOn(state, 1)).toBeUndefined();
+    expect(events.filter((e) => e.type === 'roarPanic')).toHaveLength(1);
+    expect(panicOn(state, 1)).toBeDefined();
   });
 
-  it('misses a Rooster on its perch', () => {
+  it('panics a Rooster on its perch', () => {
     const start = tigerMatch('rooster');
     start.players[1].skillCooldownFrames = 0;
     // The Rooster flaps onto the post first, then the Tiger roars.
     const perched = run(start, 30, (i) => [NO_INPUT, i === 0 ? inputOf(Button.Skill) : NO_INPUT]);
     expect(perchOf(perched.state, 1)).toBeDefined();
     const { state } = roarAndWait(perched.state);
-    expect(panicOn(state, 1)).toBeUndefined();
+    expect(panicOn(state, 1)).toBeDefined();
   });
 
   it('panics the whole Monkey tower', () => {

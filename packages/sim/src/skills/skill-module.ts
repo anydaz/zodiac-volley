@@ -51,6 +51,8 @@ export type EffectModule<K extends EffectKind> = {
   spikeBoost?(effect: EffectOf<K>, ballY: number): SpikeBoost;
   /** Raises the owner's floor (and the net top with it) by this many px. */
   ownerFloorRise?(effect: EffectOf<K>): number;
+  /** Raises the net top (not the floor) by this many px: a Rooster's nest. */
+  netRise?(effect: EffectOf<K>, owner: PlayerState): number;
   /** True while the ball passes through the owner: their touches don't count. */
   ignoresOwnerTouches?(effect: EffectOf<K>): boolean;
   /** The owner's skill is armed and waiting to go off (shown on the HUD). */

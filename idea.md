@@ -107,18 +107,19 @@ The Ox only has a small area to defend, while the opponent must cover three time
 
 ### 🐅 Tiger — Terrifying Roar (Disrupt)
 
-The Tiger roars and a shockwave rolls across the court. Whoever it catches on the ground panics:
-left and right swap for 2s.
+The Tiger roars and a shockwave rolls across the court. Whoever it catches panics: left and
+right swap for 2s.
 
 - Any time in a rally, with the ball on either side. A short roar first (15 frames, 0.25s), with
   a big roar sound and screen shake: the tell.
 - The shockwave starts at the Tiger and rolls along the ground, through the net and across the
   opponent's half (22 px/frame: the whole court in about 0.6s), drawn as a ripple of sand.
-- An opponent on the ground when it passes panics for 2s of play: **left and right are
+- When it reaches the opponent, whatever they're doing, they panic for 2s of play: **left and right are
   swapped**, and they run at 0.6× speed in little scared steps (fur on end, a sweat drop, a
   shiver). Jump, bump, spike and dive still work (a dive goes the swapped way). One hit per roar.
-- Dodge it by being in the air when it passes. A Rooster on its perch is above it and safe. A
-  Monkey's tower stands on the Monkey: the whole tower panics.
+- It can't be dodged: jumping, diving or falling, it still hits. A Rooster on its perch panics
+  too and stays panicked through the hop down for what's left of the 2s. A Monkey's tower
+  stands on the Monkey: the whole tower panics.
 - Works on a petrified player, on a Goat's raised floor and on an Ox's plowed court alike.
 - The 18s cooldown starts at the cast. The wave and the panic end with the rally.
 - Replaces Tiger Claw (a heavier spike that knocked the receiver back), which felt useless.
@@ -141,12 +142,12 @@ steeper.
 
 ### 🐉 Dragon — Storm Wind (Ball)
 
-A gust curves the ball sideways for 3s.
+A gust curves the ball sideways for 4s (0.16 px/frame² push).
 _Folklore:_ the dragon controls wind and rain.
 
 ### 🐍 Snake — Stone Gaze (Disrupt)
 
-The Snake glares and the opponent is **instantly** petrified for ~0.6s (no projectile, can't be dodged).
+The Snake glares and the opponent is **instantly** petrified for 1s (no projectile, can't be dodged).
 
 - A glare flash connects the Snake to the target so it's clear what happened.
 - Because it can't be dodged, balance it with the duration and the 25s cooldown.
@@ -222,12 +223,15 @@ top reaches the net, so the Monkey can spike without jumping.
 
 ### 🐓 Rooster — Rooster's Perch (Self)
 
-The Rooster flaps up onto the net post (~0.3s) and stands on top of the net for 6s, where it can
+The Rooster flaps up onto a nest on the net post (~0.3s) and stands in it for 6s, where it can
 play any ball that comes near, on either side.
 
 - Only from the floor, during a rally, with the ball on either side.
 - On the way up it can't touch the ball, and nothing can touch it.
-- On the post: feet on the net top, body over the net. It moves with the net (an Ox's Plow, a
+- The nest is 20px tall and counts as part of the net while the Rooster stands in it: the net is
+  20px taller, the ball bounces off the nest like the net, and nobody crosses it. It's there from
+  landing until the hop down starts (or the rally ends).
+- On the post: feet on the nest, body over the net. It moves with the net (an Ox's Plow, a
   Goat's Mountain). Left and right do nothing; the jump is its normal one and lands back on the
   post. No double jump, no steering in the air.
 - It can bump and spike any ball it touches on either side of the net, aimed as usual. A touch

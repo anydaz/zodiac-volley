@@ -20,6 +20,8 @@ const roosterSkill = CHARACTERS.rooster.skill;
 if (roosterSkill.id !== 'roostersPerch') throw new Error('the Rooster should have its Perch');
 const spec = roosterSkill;
 const PERCH_FRAMES = secToFrames(spec.durationSec);
+/** Where a perched Rooster's feet are: on its nest on the net top. */
+const NEST_TOP_Y = NET_TOP_Y - spec.nestHeightPx;
 
 /** Out of everyone's reach, high on the right: re-placed every frame so the rally never ends. */
 const PARKED_BALL: BallState = { x: 700, y: 60, vx: 0, vy: 0, isPowered: false };
@@ -104,19 +106,19 @@ describe('Rooster’s Perch (Rooster)', () => {
     expect(state.players[0].skillCooldownFrames).toBe(0);
   });
 
-  it('flaps onto the post along an arc, and lands with its feet on the net top', () => {
+  it('flaps onto the post along an arc, and lands with its feet on the nest', () => {
     const { states, events } = run(roosterMatch(), spec.flapFrames, pressSkillFirst);
     expect(events).toContainEqual(
       expect.objectContaining({ type: 'skillFire', skill: 'roostersPerch' }),
     );
     const midway = states[spec.flapFrames / 2 - 1];
     const start = roosterMatch().players[0];
-    const straightLineY = (start.y + NET_TOP_Y) / 2;
+    const straightLineY = (start.y + NEST_TOP_Y) / 2;
     expect(midway?.players[0].y).toBeLessThan(straightLineY);
     expect(midway?.players[0].isAirborne).toBe(true);
 
     const landed = states[spec.flapFrames - 1];
-    expect(landed?.players[0]).toMatchObject({ x: NET_CENTER_X, y: NET_TOP_Y, isAirborne: false });
+    expect(landed?.players[0]).toMatchObject({ x: NET_CENTER_X, y: NEST_TOP_Y, isAirborne: false });
   });
 
   it('can’t touch the ball on the way up', () => {
@@ -174,7 +176,7 @@ describe('Rooster’s Perch (Rooster)', () => {
       20,
       rooster(() => inputOf(Button.Left)),
     );
-    expect(after.players[0]).toMatchObject({ x: NET_CENTER_X, y: NET_TOP_Y });
+    expect(after.players[0]).toMatchObject({ x: NET_CENTER_X, y: NEST_TOP_Y });
   });
 
   it('jumps like on the sand, without double jumps or drift, and lands back on the post', () => {
@@ -197,7 +199,7 @@ describe('Rooster’s Perch (Rooster)', () => {
       const vy = states[i]?.players[0].vy ?? 0;
       expect(vy - (states[i - 1]?.players[0].vy ?? 0)).toBeCloseTo(0.75);
     }
-    expect(states[landing]?.players[0]).toMatchObject({ x: NET_CENTER_X, y: NET_TOP_Y });
+    expect(states[landing]?.players[0]).toMatchObject({ x: NET_CENTER_X, y: NEST_TOP_Y });
   });
 
   it('bumps the ball on the opponent’s side of the net', () => {
@@ -244,7 +246,7 @@ describe('Rooster’s Perch (Rooster)', () => {
     ).state;
     const p = armed.players[0];
     expect(p.isAirborne).toBe(false);
-    expect(p.y).toBe(NET_TOP_Y);
+    expect(p.y).toBe(NEST_TOP_Y);
     expect(p.spikeFrames).toBeGreaterThan(0);
     armed.ball = { x: p.x + 20, y: hitboxCentreY(p) - 20, vx: 0, vy: 0, isPowered: false };
     const result = step(armed, [inputOf(Button.Hit, Button.Left), NO_INPUT]);
@@ -297,12 +299,12 @@ describe('Rooster’s Perch (Rooster)', () => {
       NO_INPUT,
       i === 0 ? inputOf(Button.Skill) : NO_INPUT,
     ];
-    const { states } = run(state, 60, snake);
+    const { states } = run(state, 90, snake);
     const stoneFrames = states[0]?.players[0].stoneFrames ?? 0;
     expect(stoneFrames).toBeGreaterThan(10);
     // Petrified: still on the post after its time ran out.
     for (const s of states.slice(0, stoneFrames - 1)) {
-      expect(s.players[0]).toMatchObject({ x: NET_CENTER_X, y: NET_TOP_Y });
+      expect(s.players[0]).toMatchObject({ x: NET_CENTER_X, y: NEST_TOP_Y });
       expect(perchOf(s, 0)?.stage).toBe('perched');
     }
     expect(perchOf(states[stoneFrames - 1] ?? state, 0)?.framesLeft).toBe(0);
@@ -313,6 +315,6 @@ describe('Rooster’s Perch (Rooster)', () => {
     const state = perchedMatch('dragon');
     state.effects.push({ kind: 'stormWind', owner: 1, framesLeft: 200, dir: -1, accel: 0.13 });
     const { states } = run(state, 120, idle);
-    for (const s of states) expect(s.players[0]).toMatchObject({ x: NET_CENTER_X, y: NET_TOP_Y });
+    for (const s of states) expect(s.players[0]).toMatchObject({ x: NET_CENTER_X, y: NEST_TOP_Y });
   });
 });

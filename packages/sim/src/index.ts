@@ -68,7 +68,7 @@ export { hairCloneTowerOf, topCloneOf } from './skills/hair-clone.ts';
 export { mudBathOn, mudOn } from './skills/mud-bath.ts';
 export { ballCarrierOf, fetchCarryOf, fetchOf } from './skills/fetch.ts';
 export { fenceBoxOn, showFenceOn, type FenceBox } from './skills/show-jump.ts';
-export { floorYAt, floorYOf, netTopYOf } from './systems/court.ts';
+export { floorYAt, floorYOf, netPostTopYOf, netTopYOf } from './systems/court.ts';
 export { isSkillArmed } from './systems/effects.ts';
 export type { SkillId, SkillSpec } from './skills/skill-spec.ts';
 export { FRAMES_PER_SECOND, secToFrames } from './time.ts';

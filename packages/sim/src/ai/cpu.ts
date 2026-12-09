@@ -24,7 +24,7 @@ import {
 } from '../skills/hair-clone.ts';
 import { fetchCarryOf, fetchOf, fetchShotVelocity } from '../skills/fetch.ts';
 import { mudBathOn, mudOn } from '../skills/mud-bath.ts';
-import { isPerched } from '../skills/roosters-perch.ts';
+import { isPerched, nestTopYOf } from '../skills/roosters-perch.ts';
 import { fenceBodyHalfOf, fenceBoxOn, fenceXOn, showFenceOn } from '../skills/show-jump.ts';
 import { panicOn, roarWaveOf } from '../skills/terrifying-roar.ts';
 import type { SpecOf } from '../skills/skill-spec.ts';
@@ -178,7 +178,7 @@ function predictLanding(state: SimState, levelY: number): { x: number; frames: n
 }
 
 /**
- * Where `p` lands from a jump: their floor, the net top for a perched Rooster, or its storey for
+ * Where `p` lands from a jump: their floor, the nest for a perched Rooster, or its storey for
  * a Monkey tower's top clone (it rides the Monkey's jump).
  */
 function standYOf(state: SimState, p: PlayerState): number {
@@ -289,8 +289,8 @@ function shouldHurdle(
 function perchWouldReach(state: SimState, p: PlayerState, spec: SpecOf<'roostersPerch'>): boolean {
   const { radius, jumpVelocity } = physicsOf(p.character);
   const netX = state.net.x;
-  const top = netTopYOf(state);
-  // Highest the hitbox centre gets in a jump from the post.
+  const top = nestTopYOf(state, spec);
+  // Highest the hitbox centre gets in a jump from the nest.
   const reachY = top - radius - (jumpVelocity * jumpVelocity) / (2 * PLAYER_GRAVITY);
   let { x, y, vx, vy } = state.ball;
   for (let k = 1; k <= spec.flapFrames + PERCH_LOOKAHEAD_FRAMES; k++) {
@@ -408,14 +408,13 @@ function wantsSkill(state: SimState, p: PlayerState, brain: CpuBrain): boolean {
       );
     }
     case 'terrifyingRoar': {
-      // Roar when the ball is heading to the opponent's side: they will be on the ground,
-      // running to meet it, when the wave gets there.
+      // Roar when the ball is heading to the opponent's side: panicked, they run the wrong way
+      // to meet it. The wave can't be dodged, so it doesn't wait for them to land.
       const { radius } = physicsOf(opponent.character);
       const landingX = predictLandingX(state, floorYOf(state, opponent.side) - 2 * radius - 10);
       return (
         !roarWaveOf(state, p.side) &&
         !panicOn(state, opponent.side) &&
-        !opponent.isAirborne &&
         onSide(state, opponent.side, landingX) &&
         nextChance(brain, SKILL_CHANCE_PER_FRAME.terrifyingRoar)
       );
