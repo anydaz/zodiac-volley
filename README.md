@@ -123,7 +123,7 @@ supabase db push
 ```
 
 Keys: the anon key goes to the client build (it is public; RLS protects the data), the
-service-role key only into the VPS's systemd unit, next to `ALLOWED_ORIGINS`. Never commit either
+service-role key only into `/etc/zodiac-volley/env` on the VPS (root-owned, `chmod 600`; the systemd unit reads it, and `deploy.sh` doesn't touch it). Never commit either
 or paste them in issues or logs.
 
 ## Layout
