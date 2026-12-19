@@ -38,6 +38,17 @@ jobs:
       - run: pnpm test
       - run: pnpm build
 
+  database:
+    name: Database migrations and RLS
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 3.7.0
+      - run: supabase db start # Postgres only, with every migration applied
+      - run: supabase test db # supabase/tests/database/*.test.sql (pgTAP)
+
   visual:
     name: Visual regression (Sprite Lab)
     if: ${{ !inputs.update-visual-baselines }}
