@@ -3,7 +3,6 @@ import { WORLD_WIDTH } from '../constants.ts';
 import type { Emit } from '../events.ts';
 import { secToFrames } from '../time.ts';
 import type { Side, SimState } from '../types.ts';
-import { perchOf } from './roosters-perch.ts';
 import type { EffectModule, EffectOf, SkillModule } from './skill-module.ts';
 
 type RoarWave = EffectOf<'roarWave'>;
@@ -11,8 +10,8 @@ type RoarPanic = EffectOf<'roarPanic'>;
 
 /**
  * Tiger: roars, and a shockwave rolls along the ground from the Tiger across the net and
- * through the opponent's half. An opponent on the ground when it passes panics: left and right
- * swap and they run slower. Any time in live play, ball on either side.
+ * through the opponent's half. The opponent panics when it passes them, whatever they're doing
+ * (in the air, on a Rooster's perch, as a Monkey tower): left and right swap and they run slower. Any time in live play, ball on either side.
  */
 export const terrifyingRoarSkill: SkillModule<'terrifyingRoar'> = {
   id: 'terrifyingRoar',
@@ -56,9 +55,8 @@ export function runScaleOf(state: SimState, side: Side): number {
 
 /**
  * Called once per frame for the Tiger's side: rolls its shockwave on in live play, and ends it
- * and its panic once the rally is over. The first
- * time the front passes the opponent while they're on the ground (and not on a Rooster's
- * perch), they panic. The wave is gone once it reaches the far wall.
+ * and its panic once the rally is over. The first time the front passes the opponent's x, they
+ * panic: jumping doesn't dodge it. The wave is gone once it reaches the far wall.
  */
 export function updateRoarWave(state: SimState, side: Side, emit: Emit): void {
   if (state.phase.kind !== 'play') {
@@ -73,7 +71,7 @@ export function updateRoarWave(state: SimState, side: Side, emit: Emit): void {
   const prevX = wave.x;
   wave.x += wave.dir * wave.speedPx;
   const target = state.players[side === 0 ? 1 : 0];
-  if (!wave.hasHit && !target.isAirborne && perchOf(state, target.side) === undefined) {
+  if (!wave.hasHit) {
     const { radius } = physicsOf(target.character);
     const lo = Math.min(prevX, wave.x) - radius;
     const hi = Math.max(prevX, wave.x) + radius;

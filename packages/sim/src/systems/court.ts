@@ -7,7 +7,7 @@ import {
   WORLD_WIDTH,
 } from '../constants.ts';
 import type { PlayerState, Side, SimState } from '../types.ts';
-import { floorRiseOf } from './effects.ts';
+import { floorRiseOf, netRiseOf } from './effects.ts';
 
 /** Where a player's feet may be on x: inside their own court, clear of the wall and net. */
 export function feetRangeX(state: SimState, p: PlayerState): { min: number; max: number } {
@@ -28,6 +28,12 @@ export const floorYOf = (state: SimState, side: Side): number =>
 /** y of the floor under `x`. */
 export const floorYAt = (state: SimState, x: number): number => floorYOf(state, sideAt(state, x));
 
-/** y of the net top: it rises with the higher floor, so the net stays as tall on that side. */
-export const netTopYOf = (state: SimState): number =>
+/** y of the net post's top: it rises with the higher floor, so the net stays as tall on that side. */
+export const netPostTopYOf = (state: SimState): number =>
   NET_TOP_Y - Math.max(floorRiseOf(state, 0), floorRiseOf(state, 1));
+
+/**
+ * y of the top of the net the ball and players meet: the post, plus a perched Rooster's nest,
+ * which counts as part of the net while it's up.
+ */
+export const netTopYOf = (state: SimState): number => netPostTopYOf(state) - netRiseOf(state);
