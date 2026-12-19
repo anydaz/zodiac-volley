@@ -19,8 +19,8 @@ Size: **S** ≤ ½ day · **M** 1–2 days · **L** 3–5 days.
 | Simulation    | Pure TS package, deterministic, fixed 60 Hz, shared by client and server           |
 | Netcode       | Rollback, inputs-only. WebSocket relay first, WebRTC later                         |
 | Game server   | Node (current LTS) + Colyseus — rooms, matchmaking, input relay, result validation |
-| Data / auth   | Supabase (Postgres + Auth)                                                         |
-| Hosting       | Fly.io, Singapore region (`sin`) to start. Client on Cloudflare Pages              |
+| Data / auth   | Supabase (Postgres + Auth), hosted supabase.com project, Singapore, free tier      |
+| Hosting       | Game server on a Sumopod VPS (Jakarta); Fly.io `sin` for staging. Client on Pages  |
 | Tests         | Vitest (unit, determinism), Playwright (e2e)                                       |
 | Lint / format | ESLint (typescript-eslint) + Prettier                                              |
 | Observability | Sentry (client + server), pino structured logs                                     |
@@ -173,7 +173,7 @@ Goal: two strangers on different machines can play.
 
 ## Phase 5 — Accounts, ranked, history
 
-- [ ] **P5.1 (M)** Supabase project, migrations in `supabase/`: `profiles`, `matches`, `match_players`, `ratings`. RLS on every table.
+- [x] **P5.1 (M)** Supabase project, migrations in `supabase/`: `profiles`, `matches`, `match_players`, `ratings`. RLS on every table. _Done: one migration adds those plus `match_replays` (compressed input log, P5.4). Everything is publicly readable; clients can only rename their own profile (3–16 of `[A-Za-z0-9_]`, unique ignoring case), the rest is written by the server's service role. A sign-up trigger creates the profile as `Guest-XXXX`. pgTAP tests in `supabase/tests/database/` (CI job `database`). Server config takes `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` (optional), the client `VITE_SUPABASE_URL` + `VITE_SUPABASE_ANON_KEY`. Hosted project: created by hand, see README._
 - [ ] **P5.2 (M)** Auth in client: guest (anonymous sign-in), then Google/Discord. Guest can upgrade without losing data.
 - [ ] **P5.3 (S)** Server verifies Supabase JWT on room join; never trusts a client-sent user id.
 - [ ] **P5.4 (M)** Persist results from the server only (service role key server-side). Store input log (compressed) for replays and dispute checks.
