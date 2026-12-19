@@ -16,6 +16,7 @@
   },
   "dependencies": {
     "@colyseus/sdk": "^0.18.10",
+    "@supabase/supabase-js": "^2.120.1",
     "@zodiac/netcode": "workspace:*",
     "@zodiac/protocol": "workspace:*",
     "@zodiac/sim": "workspace:*",

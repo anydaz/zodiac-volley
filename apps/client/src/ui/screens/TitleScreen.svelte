@@ -4,8 +4,13 @@
   import MenuList from '../components/MenuList.svelte';
   import { STRINGS } from '../strings';
 
-  type Props = { onplay: () => void; onsettings: () => void };
-  let { onplay, onsettings }: Props = $props();
+  type Props = {
+    onplay: () => void;
+    onsettings: () => void;
+    /** Null when accounts aren't configured (offline-only build). */
+    onaccount: (() => void) | null;
+  };
+  let { onplay, onsettings, onaccount }: Props = $props();
   const t = STRINGS.title;
 </script>
 
@@ -15,6 +20,7 @@
   <div class="menu">
     <MenuList label={t.logo}>
       <MenuButton label={t.play} onclick={onplay} isDefault />
+      {#if onaccount}<MenuButton label={t.account} onclick={onaccount} />{/if}
       <MenuButton label={t.settings} onclick={onsettings} />
     </MenuList>
   </div>

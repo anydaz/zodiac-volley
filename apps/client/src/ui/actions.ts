@@ -1,10 +1,17 @@
 import type { Action, PlayerSlot } from '../input/bindings';
+import type { OAuthProvider } from '../net/auth';
 import type { GameMode } from '../state/screen';
 
 /** What the screens can ask for. Implemented in `main.ts`; components stay side-effect free. */
 export type UiActions = {
   readonly play: () => void;
   readonly openSettings: () => void;
+  // Account (P5.2)
+  readonly openAccount: () => void;
+  readonly retryAccount: () => void;
+  readonly signIn: (provider: OAuthProvider) => void;
+  readonly signOut: () => void;
+  readonly rename: (name: string) => void;
   /** Escape / B / Back: one step up from wherever we are. */
   readonly back: () => void;
   readonly chooseMode: (mode: GameMode) => void;

@@ -58,7 +58,7 @@
 
 <div class="stage">
   {#if screen === 'title'}
-    <TitleScreen onplay={noop} onsettings={noop} />
+    <TitleScreen onplay={noop} onsettings={noop} onaccount={null} />
   {:else if screen === 'modeSelect'}
     <ModeSelectScreen onchoose={noop} onback={noop} />
   {:else if screen === 'select' && select}

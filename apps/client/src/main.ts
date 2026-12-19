@@ -27,6 +27,7 @@ import {
   type OnlineView,
 } from './net/online-connection';
 import { netStatsLines } from './net/net-stats-text';
+import { createSupabaseAuth } from './net/auth';
 import { createGameSession } from './loop/game-session';
 import { startGameLoop } from './loop/game-loop';
 import { createRenderer } from './render/create-renderer';
@@ -37,6 +38,7 @@ import type { Portrait } from './lib/portrait';
 import { renderPortraits } from './render/portraits';
 import { createScene } from './render/scene';
 import { createTitleView, type TitleView } from './render/title-view';
+import { createAccountStore } from './state/account';
 import { createAudioSettingsStore } from './state/audio-settings';
 import { createBindingsStore } from './state/bindings';
 import {
@@ -76,6 +78,15 @@ const bindings = createBindingsStore(localStorage);
 const keyboard = createKeyboard();
 const input = createLocalInput(keyboard, connectedGamepads, bindings.get);
 const gamepadNav = createGamepadNav();
+
+// Accounts (P5.2): a guest session starts without asking. Without Supabase config, or while
+// it can't be reached, everything but the account screen works the same.
+const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+const account = createAccountStore(
+  supabaseUrl && supabaseAnonKey ? createSupabaseAuth(supabaseUrl, supabaseAnonKey) : null,
+);
+void account.start();
 
 const screen = createScreenStore();
 let selectState: SelectState = createSelect('cpu', [0, 1]);
@@ -303,10 +314,19 @@ const actions: UiActions = {
     go({ name: 'modeSelect' });
   },
   openSettings: () => go({ name: 'settings', returnTo: screen.get() }),
+  openAccount: () => {
+    audio.play('select');
+    go({ name: 'account' });
+  },
+  retryAccount: () => void account.start(),
+  signIn: (provider) => void account.signIn(provider),
+  signOut: () => void account.signOut(),
+  rename: (name) => void account.rename(name),
   back: () => {
     const s = screen.get();
     switch (s.name) {
       case 'modeSelect':
+      case 'account':
         go({ name: 'title' });
         break;
       case 'select':
@@ -413,6 +433,7 @@ mount(App, {
     portraits,
     online: onlineView,
     onlineCursor,
+    account,
     actions,
   },
 });
