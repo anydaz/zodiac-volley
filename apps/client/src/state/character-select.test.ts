@@ -92,7 +92,7 @@ describe('character select', () => {
     let s = createSelect('versus', [2, 3]);
     s = confirm(confirm(s, 0), 1);
     expect(ticks(s, START_DELAY_TICKS).picked).toBeNull();
-    expect(ticks(s, START_DELAY_TICKS + 1).picked).toEqual(['rabbit', 'dragon']);
+    expect(ticks(s, START_DELAY_TICKS + 1).picked).toEqual(['tiger', 'rabbit']);
   });
 
   it('restarts the pause when a player unlocks', () => {
@@ -109,7 +109,7 @@ describe('character select', () => {
     s = rolled.state;
     expect(rolled.rolls).toBe(CPU_ROLL_TICKS / CPU_ROLL_STEP_TICKS);
     expect(s.cursors[1]).toEqual({ index: LAST, isLocked: true });
-    expect(ticks(s, START_DELAY_TICKS + 1).picked).toEqual(['ox', CHARACTER_IDS[LAST]]);
+    expect(ticks(s, START_DELAY_TICKS + 1).picked).toEqual([CHARACTER_IDS[0], CHARACTER_IDS[LAST]]);
   });
 
   it('lets the player back out while the CPU is still rolling, not after', () => {

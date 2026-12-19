@@ -39,6 +39,8 @@ const envSchema = z.object({
   LOG_LEVEL: z.enum(LOG_LEVELS).optional(),
   ALLOWED_ORIGINS: originList.default(['http://localhost:5173', 'http://127.0.0.1:5173']),
   SHUTDOWN_DRAIN_MS: z.coerce.number().int().min(0).max(3_600_000).default(240_000),
+  SUPABASE_URL: z.url({ protocol: /^https?$/ }).optional(),
+  SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
 });
 
 /** Everything the server reads from the environment. Nothing else touches `process.env`. */
@@ -51,6 +53,8 @@ export type Config = {
   readonly allowedOrigins: readonly string[];
   /** On SIGTERM, how long running matches get to finish before the server closes them. */
   readonly shutdownDrainMs: number;
+  /** Database access with the service-role key; null runs without accounts or saved results. */
+  readonly supabase: { readonly url: string; readonly serviceRoleKey: string } | null;
 };
 
 /** Thrown at startup when the environment is invalid; lists every bad variable. */
@@ -68,6 +72,11 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): C
   if (vars.NODE_ENV === 'production' && vars.ALLOWED_ORIGINS.includes('*')) {
     throw new ConfigError('Invalid server environment: ALLOWED_ORIGINS may not be * in production');
   }
+  if ((vars.SUPABASE_URL === undefined) !== (vars.SUPABASE_SERVICE_ROLE_KEY === undefined)) {
+    throw new ConfigError(
+      'Invalid server environment: set both SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, or neither',
+    );
+  }
   return {
     env: vars.NODE_ENV,
     host: vars.HOST,
@@ -75,5 +84,9 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): C
     logLevel: vars.LOG_LEVEL ?? (vars.NODE_ENV === 'development' ? 'debug' : 'info'),
     allowedOrigins: vars.ALLOWED_ORIGINS,
     shutdownDrainMs: vars.SHUTDOWN_DRAIN_MS,
+    supabase:
+      vars.SUPABASE_URL === undefined || vars.SUPABASE_SERVICE_ROLE_KEY === undefined
+        ? null
+        : { url: vars.SUPABASE_URL, serviceRoleKey: vars.SUPABASE_SERVICE_ROLE_KEY },
   };
 }

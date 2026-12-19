@@ -12,6 +12,8 @@ Environment=HOST=127.0.0.1
 Environment=PORT=2567
 Environment=ALLOWED_ORIGINS=https://zodiac-volley.pages.dev
 Environment=SHUTDOWN_DRAIN_MS=240000
+# Secrets (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY) live outside git, root-only (chmod 600).
+EnvironmentFile=-/etc/zodiac-volley/env
 # Node runs the TypeScript sources directly. deploy.sh installs this Node next to the app, so
 # the VPS's system Node (used by other apps) stays as it is.
 ExecStart=/opt/zodiac-volley/.node/bin/node apps/server/src/main.ts

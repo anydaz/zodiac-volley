@@ -13,6 +13,7 @@ import {
 import { createBallView } from './ball-view';
 import { createFenceView } from './fence-view';
 import { createMudView } from './mud-view';
+import { createNestView } from './nest-view';
 import { createTowerView } from './tower-view';
 import { showEventVisuals, showGoodBoy } from './event-visuals';
 import { createHudView } from './hud-view';
@@ -63,6 +64,8 @@ export function createMatchView(
   const fence = createFenceView(layers.players);
   // A Pig's mud on the sand, behind everything on the players' layer.
   const mud = createMudView(layers.players);
+  // A perched Rooster's nest on the net top, behind the players.
+  const nest = createNestView(layers.players);
   const lastX = initial.players.map((p) => p.x);
   const ball = createBallView(layers.ball, scene.ballFrames, scene.shadowFrames);
   // A Rat's fake ball, one per Rat (by owner), drawn exactly like the real one.
@@ -127,6 +130,7 @@ export function createMatchView(
       const riseOf = (side: Side): number => constants.GROUND_Y - floorYOf(state, side);
       scene.court.drawNet(state.net.x, [riseOf(0), riseOf(1)]);
       mud.draw(state);
+      nest.draw(state);
       fence.draw(state);
       for (const tower of towers) tower.draw(state, scene.tick);
       for (const player of players) player.draw(state, scene.tick);
@@ -144,6 +148,7 @@ export function createMatchView(
       for (const tower of towers) tower.destroy();
       fence.destroy();
       mud.destroy();
+      nest.destroy();
       ball.destroy();
       for (const view of decoys) view.destroy();
       vfx.destroy();

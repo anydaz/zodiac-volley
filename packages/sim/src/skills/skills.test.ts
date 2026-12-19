@@ -78,14 +78,14 @@ describe('Plow the Field (Ox)', () => {
 });
 
 describe('Stone Gaze (Snake)', () => {
-  it('petrifies the opponent for 0.6 s and cancels their spike, dive and wind-up', () => {
+  it('petrifies the opponent for 1 s and cancels their spike, dive and wind-up', () => {
     const state = liveMatch('snake', 'ox');
     const ox = state.players[1];
     ox.spikeFrames = 9;
     ox.dive = { framesLeft: 10, dir: 1 };
     ox.castFrames = 7;
     fireSkill(state, 0);
-    expect(ox).toMatchObject({ stoneFrames: 36, spikeFrames: 0, dive: null, castFrames: 0 });
+    expect(ox).toMatchObject({ stoneFrames: 60, spikeFrames: 0, dive: null, castFrames: 0 });
   });
 });
 
@@ -159,17 +159,17 @@ describe('Moon Leap (Rabbit)', () => {
 });
 
 describe('Storm Wind (Dragon)', () => {
-  it('blows toward the opponent for 3 s of live play', () => {
+  it('blows toward the opponent for 4 s of live play', () => {
     const left = liveMatch('dragon', 'ox');
     fireSkill(left, 0);
-    expect(ballAccelXOf(left)).toBe(0.13);
+    expect(ballAccelXOf(left)).toBe(0.16);
     const right = liveMatch('ox', 'dragon');
     fireSkill(right, 1);
-    expect(ballAccelXOf(right)).toBe(-0.13);
+    expect(ballAccelXOf(right)).toBe(-0.16);
 
     countDownEffects(left, 'everyFrame');
-    expect(left.effects[0]).toMatchObject({ framesLeft: 180 });
-    for (let i = 0; i < 180; i++) countDownEffects(left, 'livePlay');
+    expect(left.effects[0]).toMatchObject({ framesLeft: 240 });
+    for (let i = 0; i < 240; i++) countDownEffects(left, 'livePlay');
     expect(ballAccelXOf(left)).toBeNull();
   });
 });

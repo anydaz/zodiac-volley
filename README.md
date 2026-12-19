@@ -88,6 +88,44 @@ Optional repo variables: `STAGING_SERVER_URL` and `PRODUCTION_SERVER_URL` if the
 Visual baselines are per platform: `darwin` locally, `linux` in CI. To regenerate the Linux ones,
 run the CI workflow manually with **update visual baselines** ticked.
 
+### Database (Supabase)
+
+Accounts, results and ratings live in Supabase. The schema is in `supabase/migrations/`, its
+tests (pgTAP: sign-up trigger, name rules, RLS) in `supabase/tests/database/`. The game runs
+without it: leave the `SUPABASE_*` variables unset and nothing is saved.
+
+Locally, with Docker running and the [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)
+(`brew install supabase/tap/supabase`):
+
+```sh
+supabase start                       # whole stack; `supabase db start` for Postgres only
+supabase status                      # URLs and keys for the .env files below
+supabase test db                     # run the database tests
+supabase db reset                    # re-apply every migration from scratch
+supabase migration new <name>        # new file in supabase/migrations/
+supabase stop
+```
+
+Put the API URL and anon key in `apps/client/.env.local` (`VITE_SUPABASE_URL`,
+`VITE_SUPABASE_ANON_KEY`) and the URL and service-role key in `apps/server/.env`
+(`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`). Studio runs at `http://127.0.0.1:54323`.
+
+**Hosted project.** One supabase.com project (Singapore, free tier), created by hand. In the
+dashboard, enable anonymous sign-ins (Authentication → Sign In / Providers), set the Site URL to
+`https://zodiac-volley.pages.dev` and add the preview and localhost URLs to the redirect list.
+Apply migrations from a machine with the CLI, after they are merged to `main`:
+
+```sh
+supabase login
+supabase link --project-ref <project-ref>   # asks for the database password
+supabase db push --dry-run                  # lists what will run
+supabase db push
+```
+
+Keys: the anon key goes to the client build (it is public; RLS protects the data), the
+service-role key only into `/etc/zodiac-volley/env` on the VPS (root-owned, `chmod 600`; the systemd unit reads it, and `deploy.sh` doesn't touch it). Never commit either
+or paste them in issues or logs.
+
 ## Layout
 
 ```

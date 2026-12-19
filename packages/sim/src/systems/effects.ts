@@ -68,6 +68,16 @@ export function floorRiseOf(state: SimState, side: Side): number {
   return rise;
 }
 
+/** How far effects raise the net top above the post (a Rooster's nest), px; the highest wins. */
+export function netRiseOf(state: SimState): number {
+  let rise = 0;
+  for (const effect of state.effects) {
+    const owner = state.players[effect.owner];
+    rise = Math.max(rise, effectModuleOf(effect).netRise?.(effect, owner) ?? 0);
+  }
+  return rise;
+}
+
 /** True if an effect `side` owns makes the ball pass through them this frame. */
 export function touchesIgnoredOf(state: SimState, side: Side): boolean {
   return state.effects.some(

@@ -94,6 +94,8 @@ export type SkillSpec =
       readonly hopDistancePx: number;
       /** Height of the hop's arc, px. */
       readonly hopArcPx: number;
+      /** Height of the nest on the net top: the net is this much taller while perched, px. */
+      readonly nestHeightPx: number;
     }
   | {
       readonly id: 'terrifyingRoar';

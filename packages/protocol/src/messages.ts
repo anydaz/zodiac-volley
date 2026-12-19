@@ -36,18 +36,18 @@ export type MsgName = (typeof Msg)[keyof typeof Msg];
  * a server test checks it matches `@zodiac/sim`'s `CHARACTER_IDS`.
  */
 export const PROTOCOL_CHARACTER_IDS = [
+  'rat',
   'ox',
-  'snake',
+  'tiger',
   'rabbit',
   'dragon',
+  'snake',
   'horse',
-  'rat',
   'goat',
-  'rooster',
-  'tiger',
   'monkey',
-  'pig',
+  'rooster',
   'dog',
+  'pig',
 ] as const;
 
 const uint32 = z.int().min(0).max(0xffff_ffff);
