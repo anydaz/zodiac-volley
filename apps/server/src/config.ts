@@ -55,13 +55,13 @@ export type Config = {
   /** On SIGTERM, how long running matches get to finish before the server closes them. */
   readonly shutdownDrainMs: number;
   /**
-   * Database access with the service-role key; null runs without accounts or saved results.
-   * `jwtSecret` checks access tokens with the legacy shared secret instead of the project's
-   * published signing keys.
+   * The Supabase project; null runs without accounts or saved results. The URL alone is enough
+   * to check access tokens; saving results needs the service-role key. `jwtSecret` checks tokens
+   * with the legacy shared secret instead of the project's published signing keys.
    */
   readonly supabase: {
     readonly url: string;
-    readonly serviceRoleKey: string;
+    readonly serviceRoleKey: string | null;
     readonly jwtSecret: string | null;
   } | null;
 };
@@ -81,9 +81,9 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): C
   if (vars.NODE_ENV === 'production' && vars.ALLOWED_ORIGINS.includes('*')) {
     throw new ConfigError('Invalid server environment: ALLOWED_ORIGINS may not be * in production');
   }
-  if ((vars.SUPABASE_URL === undefined) !== (vars.SUPABASE_SERVICE_ROLE_KEY === undefined)) {
+  if (vars.SUPABASE_URL === undefined && vars.SUPABASE_SERVICE_ROLE_KEY !== undefined) {
     throw new ConfigError(
-      'Invalid server environment: set both SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, or neither',
+      'Invalid server environment: SUPABASE_SERVICE_ROLE_KEY needs SUPABASE_URL',
     );
   }
   return {
@@ -94,11 +94,11 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): C
     allowedOrigins: vars.ALLOWED_ORIGINS,
     shutdownDrainMs: vars.SHUTDOWN_DRAIN_MS,
     supabase:
-      vars.SUPABASE_URL === undefined || vars.SUPABASE_SERVICE_ROLE_KEY === undefined
+      vars.SUPABASE_URL === undefined
         ? null
         : {
             url: vars.SUPABASE_URL,
-            serviceRoleKey: vars.SUPABASE_SERVICE_ROLE_KEY,
+            serviceRoleKey: vars.SUPABASE_SERVICE_ROLE_KEY ?? null,
             jwtSecret: vars.SUPABASE_JWT_SECRET ?? null,
           },
   };

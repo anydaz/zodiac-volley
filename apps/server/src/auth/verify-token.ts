@@ -51,22 +51,20 @@ export function createSupabaseTokenVerifier(
 }
 
 /**
- * Decides who is joining. Without accounts configured (`verify` null) everyone joins anonymously;
- * otherwise a valid token is required and the user id comes from it only.
+ * Decides who is joining; the user id comes from a verified token only. A join without a token
+ * is an anonymous player with no account (offline/dev servers, and clients released before
+ * P5.3), so it's refused only where an account is required. A token that fails the check is
+ * always refused.
  */
 export async function authorizeJoin(
   token: string | undefined,
   verify: VerifyToken | null,
   options: { readonly requiresAccount: boolean },
 ): Promise<{ ok: true; identity: Identity | null } | { ok: false; refusal: JoinRefusal }> {
-  if (!verify) {
-    return options.requiresAccount
-      ? { ok: false, refusal: 'account-required' }
-      : { ok: true, identity: null };
-  }
-  const identity = token ? await verify(token) : null;
-  if (!identity) return { ok: false, refusal: 'auth-failed' };
-  if (options.requiresAccount && identity.isGuest) {
+  // Without accounts configured a token can't be checked, so it proves nothing.
+  const identity = token && verify ? await verify(token) : null;
+  if (token && verify && !identity) return { ok: false, refusal: 'auth-failed' };
+  if (options.requiresAccount && (identity === null || identity.isGuest)) {
     return { ok: false, refusal: 'account-required' };
   }
   return { ok: true, identity };

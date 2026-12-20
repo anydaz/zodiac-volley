@@ -76,8 +76,12 @@ describe('loadConfig', () => {
     expect(loadConfig({ ALLOWED_ORIGINS: '*' }).allowedOrigins).toEqual(['*']);
   });
 
-  it('needs the Supabase URL and service-role key together', () => {
-    expect(() => loadConfig({ SUPABASE_URL: 'https://abc.supabase.co' })).toThrow(ConfigError);
+  it('takes the Supabase URL alone, but not the service-role key without it', () => {
+    expect(loadConfig({ SUPABASE_URL: 'https://abc.supabase.co' }).supabase).toEqual({
+      url: 'https://abc.supabase.co',
+      serviceRoleKey: null,
+      jwtSecret: null,
+    });
     expect(() => loadConfig({ SUPABASE_SERVICE_ROLE_KEY: 'service-key' })).toThrow(ConfigError);
   });
 });

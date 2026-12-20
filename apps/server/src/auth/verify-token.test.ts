@@ -93,21 +93,30 @@ describe('authorizeJoin', () => {
 
   it('lets anyone in without accounts configured, except where an account is required', async () => {
     expect(await authorizeJoin(undefined, null, quick)).toEqual({ ok: true, identity: null });
+    expect(await authorizeJoin('anything', null, quick)).toEqual({ ok: true, identity: null });
     expect(await authorizeJoin(undefined, null, ranked)).toEqual({
       ok: false,
       refusal: 'account-required',
     });
   });
 
-  it('needs a valid token when accounts are configured', async () => {
-    expect(await authorizeJoin(undefined, verify, quick)).toEqual({
+  it('lets clients without a token play as anonymous, but not where an account is required', async () => {
+    expect(await authorizeJoin(undefined, verify, quick)).toEqual({ ok: true, identity: null });
+    expect(await authorizeJoin(undefined, verify, ranked)).toEqual({
       ok: false,
-      refusal: 'auth-failed',
+      refusal: 'account-required',
     });
-    expect(await authorizeJoin('a.b.c', verify, quick)).toEqual({
-      ok: false,
-      refusal: 'auth-failed',
-    });
+  });
+
+  it('refuses a token that fails the check, wherever the join goes', async () => {
+    const past = Math.floor(Date.now() / 1000) - 7200;
+    const expired = await sign({ iat: past, exp: past + 3600 });
+    for (const token of ['a.b.c', expired]) {
+      expect(await authorizeJoin(token, verify, quick)).toEqual({
+        ok: false,
+        refusal: 'auth-failed',
+      });
+    }
   });
 
   it('lets guests into quick match but not where an account is required', async () => {

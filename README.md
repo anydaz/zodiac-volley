@@ -109,7 +109,8 @@ supabase stop
 Put the API URL and anon key in `apps/client/.env.local` (`VITE_SUPABASE_URL`,
 `VITE_SUPABASE_ANON_KEY`) and the URL and service-role key in `apps/server/.env`
 (`SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`). Studio runs at `http://127.0.0.1:54323`.
-With these set, the server only lets players join with a valid access token. It checks tokens
+With `SUPABASE_URL` set, the server checks the access token each client sends on join and
+refuses a bad one (clients without a token play anonymously). It checks tokens
 against the project's published signing keys; if `supabase status` shows the local stack still
 signs with the shared JWT secret, put it in `SUPABASE_JWT_SECRET` too.
 

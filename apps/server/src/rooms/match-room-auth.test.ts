@@ -41,8 +41,10 @@ describe('joining with accounts configured', () => {
     await room.leave();
   });
 
-  it('refuses a join without a token', async () => {
-    await expect(join()).rejects.toThrow('auth-failed');
+  it('still lets in clients that send no token (released before P5.3)', async () => {
+    const room = await join();
+    expect(room.roomId).toBeTruthy();
+    await room.leave();
   });
 
   it('refuses an invalid token', async () => {
