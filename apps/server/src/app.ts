@@ -11,6 +11,7 @@ import {
 } from '@colyseus/core';
 import { WebSocketTransport } from '@colyseus/ws-transport';
 
+import { createSupabaseTokenVerifier, type VerifyToken } from './auth/verify-token.ts';
 import type { Config } from './config.ts';
 import { healthResponse } from './http/health.ts';
 import { waitForRoomsToDrain, type DrainOutcome } from './lib/drain.ts';
@@ -43,6 +44,8 @@ export type GameServerDeps = {
   readonly rooms?: Readonly<Record<string, RegisteredHandler>>;
   /** Match room timings; tests shorten them. */
   readonly flowSettings?: FlowSettings;
+  /** Access-token check; defaults to the configured Supabase project (none without one). */
+  readonly verifyToken?: VerifyToken | null;
 };
 
 /**
@@ -54,6 +57,8 @@ export function createGameServer({
   logger,
   rooms,
   flowSettings = DEFAULT_FLOW_SETTINGS,
+  verifyToken = config.supabase &&
+    createSupabaseTokenVerifier(config.supabase.url, config.supabase.jwtSecret),
 }: GameServerDeps): GameServer {
   let isDraining = false;
   let shutdownPromise: Promise<DrainOutcome> | null = null;
@@ -61,7 +66,9 @@ export function createGameServer({
   configureMatchmaking(config, logger, () => isDraining);
 
   // Quick match is first come, first served: the oldest waiting room fills first (P4.5).
-  const matchRoom = defineRoom(createMatchRoomClass({ logger, settings: flowSettings }))
+  const matchRoom = defineRoom(
+    createMatchRoomClass({ logger, settings: flowSettings, verifyToken }),
+  )
     .filterBy(['mode'])
     .sortBy({ createdAt: 1 });
 

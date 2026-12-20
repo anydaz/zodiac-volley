@@ -41,6 +41,7 @@ const envSchema = z.object({
   SHUTDOWN_DRAIN_MS: z.coerce.number().int().min(0).max(3_600_000).default(240_000),
   SUPABASE_URL: z.url({ protocol: /^https?$/ }).optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
+  SUPABASE_JWT_SECRET: z.string().min(1).optional(),
 });
 
 /** Everything the server reads from the environment. Nothing else touches `process.env`. */
@@ -53,8 +54,16 @@ export type Config = {
   readonly allowedOrigins: readonly string[];
   /** On SIGTERM, how long running matches get to finish before the server closes them. */
   readonly shutdownDrainMs: number;
-  /** Database access with the service-role key; null runs without accounts or saved results. */
-  readonly supabase: { readonly url: string; readonly serviceRoleKey: string } | null;
+  /**
+   * The Supabase project; null runs without accounts or saved results. The URL alone is enough
+   * to check access tokens; saving results needs the service-role key. `jwtSecret` checks tokens
+   * with the legacy shared secret instead of the project's published signing keys.
+   */
+  readonly supabase: {
+    readonly url: string;
+    readonly serviceRoleKey: string | null;
+    readonly jwtSecret: string | null;
+  } | null;
 };
 
 /** Thrown at startup when the environment is invalid; lists every bad variable. */
@@ -72,9 +81,9 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): C
   if (vars.NODE_ENV === 'production' && vars.ALLOWED_ORIGINS.includes('*')) {
     throw new ConfigError('Invalid server environment: ALLOWED_ORIGINS may not be * in production');
   }
-  if ((vars.SUPABASE_URL === undefined) !== (vars.SUPABASE_SERVICE_ROLE_KEY === undefined)) {
+  if (vars.SUPABASE_URL === undefined && vars.SUPABASE_SERVICE_ROLE_KEY !== undefined) {
     throw new ConfigError(
-      'Invalid server environment: set both SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY, or neither',
+      'Invalid server environment: SUPABASE_SERVICE_ROLE_KEY needs SUPABASE_URL',
     );
   }
   return {
@@ -85,8 +94,12 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): C
     allowedOrigins: vars.ALLOWED_ORIGINS,
     shutdownDrainMs: vars.SHUTDOWN_DRAIN_MS,
     supabase:
-      vars.SUPABASE_URL === undefined || vars.SUPABASE_SERVICE_ROLE_KEY === undefined
+      vars.SUPABASE_URL === undefined
         ? null
-        : { url: vars.SUPABASE_URL, serviceRoleKey: vars.SUPABASE_SERVICE_ROLE_KEY },
+        : {
+            url: vars.SUPABASE_URL,
+            serviceRoleKey: vars.SUPABASE_SERVICE_ROLE_KEY ?? null,
+            jwtSecret: vars.SUPABASE_JWT_SECRET ?? null,
+          },
   };
 }

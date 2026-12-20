@@ -159,7 +159,8 @@ function setOnlineCursor(index: number): void {
   onlineCursor.set(index);
 }
 
-const connection = createOnlineConnection(serverUrl, {
+const server = { url: serverUrl, accessToken: account.accessToken };
+const connection = createOnlineConnection(server, {
   onView: (view) => {
     onlineView.set(view);
     const phase = view.room?.phase ?? null;

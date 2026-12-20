@@ -74,6 +74,10 @@ export const ERROR_CODES = [
   'wrong-phase',
   'rate-limited',
   'server-restarting',
+  /** The join's access token is missing, invalid or expired. */
+  'auth-failed',
+  /** Guests can't join this mode: sign in with an account. */
+  'account-required',
 ] as const;
 export const errorCodeSchema = z.enum(ERROR_CODES);
 export type ErrorCode = z.infer<typeof errorCodeSchema>;

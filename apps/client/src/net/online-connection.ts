@@ -91,7 +91,14 @@ export type OnlineConnection = {
  * schemas; bad ones are dropped and logged. The Colyseus SDK loads on first use, so offline
  * players never download it.
  */
-export function createOnlineConnection(serverUrl: string, events: OnlineEvents): OnlineConnection {
+export function createOnlineConnection(
+  server: {
+    readonly url: string;
+    /** Sent on every join; the server takes our user id from it (P5.3). */
+    readonly accessToken: () => Promise<string | null>;
+  },
+  events: OnlineEvents,
+): OnlineConnection {
   let view: OnlineView = IDLE_VIEW;
   let room: Room | null = null;
   let transport: ColyseusTransport | null = null;
@@ -200,9 +207,14 @@ export function createOnlineConnection(serverUrl: string, events: OnlineEvents):
     isLeaving = false;
     update({ ...IDLE_VIEW, status: 'connecting' });
     try {
-      const { Client } = await import('@colyseus/sdk');
+      const [{ Client }, token] = await Promise.all([
+        import('@colyseus/sdk'),
+        server.accessToken(),
+      ]);
       if (attempt !== joinAttempt) return;
-      const joined = await how(new Client(serverUrl));
+      // A header on the matchmaking request, so the token never lands in a socket URL.
+      const auth = token ? { headers: { authorization: `Bearer ${token}` } } : {};
+      const joined = await how(new Client(server.url, auth));
       // Replaced by a newer join or a leave while connecting: give the seat back at once,
       // or the server keeps a player nobody controls (and may pair someone with them).
       if (attempt !== joinAttempt) {

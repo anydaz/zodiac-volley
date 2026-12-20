@@ -23,6 +23,8 @@ export interface AuthProvider {
   signOut(): Promise<void>;
   displayName(userId: string): Promise<Result<string, 'network'>>;
   rename(userId: string, name: string): Promise<Result<void, RenameError>>;
+  /** The session's current access token (refreshed when it's about to expire), if any. */
+  accessToken(): Promise<string | null>;
 }
 
 const toUser = (user: User): AuthUser => ({ id: user.id, isGuest: user.is_anonymous ?? false });
@@ -104,6 +106,10 @@ export function createSupabaseAuth(url: string, anonKey: string): AuthProvider {
       return data.length === 0
         ? { ok: false, error: 'not-allowed' }
         : { ok: true, value: undefined };
+    },
+    accessToken: async () => {
+      const { data } = await client.auth.getSession();
+      return data.session?.access_token ?? null;
     },
   };
 }
