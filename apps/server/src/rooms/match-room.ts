@@ -1,6 +1,13 @@
 import { randomInt } from 'node:crypto';
 
-import { CloseCode, matchMaker, Room, ServerError, type Client } from '@colyseus/core';
+import {
+  CloseCode,
+  matchMaker,
+  Room,
+  ServerError,
+  type AuthContext,
+  type Client,
+} from '@colyseus/core';
 import {
   isCompatibleProtocol,
   Msg,
@@ -12,6 +19,7 @@ import {
   type Seat,
 } from '@zodiac/protocol';
 
+import { authorizeJoin, type Identity, type VerifyToken } from '../auth/verify-token.ts';
 import type { Logger } from '../lib/logger.ts';
 import { randomRoomCode } from '../lib/room-code.ts';
 import { createMatchFlow, type FlowSettings, type MatchFlow } from '../services/match-flow.ts';
@@ -28,6 +36,8 @@ const CODE_ATTEMPTS = 10;
 export type MatchRoomDeps = {
   readonly logger: Logger;
   readonly settings: FlowSettings;
+  /** Checks players' access tokens; null when accounts aren't configured (anyone may join). */
+  readonly verifyToken: VerifyToken | null;
 };
 
 /** Client-facing join errors carry the protocol's error code as their message. */
@@ -102,13 +112,24 @@ export function createMatchRoomClass(deps: MatchRoomDeps) {
       });
     }
 
-    override onAuth(_client: Client, options: unknown): true {
+    /**
+     * Runs on the matchmaking request, before a seat is reserved. The token arrives in its
+     * `Authorization` header (never the socket URL); the identity comes from it only.
+     */
+    static override async onAuth(
+      token: string | undefined,
+      options: unknown,
+      _context: AuthContext,
+    ): Promise<Identity | true> {
       const parsed = parseJoinOptions(options);
       if (!parsed.ok) throw joinError(400, 'invalid-message');
       if (!isCompatibleProtocol(parsed.value.protocolVersion)) {
         throw joinError(426, 'protocol-mismatch');
       }
-      return true;
+      // Quick match and private rooms take guests; the ranked queue (P5.5) will require accounts.
+      const auth = await authorizeJoin(token, deps.verifyToken, { requiresAccount: false });
+      if (!auth.ok) throw joinError(auth.refusal === 'auth-failed' ? 401 : 403, auth.refusal);
+      return auth.identity ?? true;
     }
 
     override onJoin(client: Client): void {
@@ -116,7 +137,8 @@ export function createMatchRoomClass(deps: MatchRoomDeps) {
       if (seat === null) throw joinError(409, 'room-full');
       client.userData = { seat } satisfies SeatData;
       this.seats.set(seat, client);
-      this.log.info({ seat, sessionId: client.sessionId }, 'player joined');
+      const userId = (client.auth as Identity | undefined)?.userId ?? null;
+      this.log.info({ seat, sessionId: client.sessionId, userId }, 'player joined');
     }
 
     override onDrop(client: Client): void {

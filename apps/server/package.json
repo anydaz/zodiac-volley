@@ -15,6 +15,7 @@
     "@colyseus/ws-transport": "^0.18.5",
     "@zodiac/protocol": "workspace:*",
     "@zodiac/sim": "workspace:*",
+    "jose": "^6.3.1",
     "pino": "^10.4.0",
     "zod": "^4.6.7"
   },

@@ -34,7 +34,7 @@ describe('loadConfig', () => {
       logLevel: 'warn',
       allowedOrigins: ['https://zodiac.example', 'https://pr-3.zodiac.pages.dev'],
       shutdownDrainMs: 5000,
-      supabase: { url: 'https://abc.supabase.co', serviceRoleKey: 'service-key' },
+      supabase: { url: 'https://abc.supabase.co', serviceRoleKey: 'service-key', jwtSecret: null },
     });
   });
 

@@ -159,59 +159,64 @@ function setOnlineCursor(index: number): void {
   onlineCursor.set(index);
 }
 
-const connection = createOnlineConnection(serverUrl, {
-  onView: (view) => {
-    onlineView.set(view);
-    const phase = view.room?.phase ?? null;
-    if (phase === 'select' && lastRoomPhase !== 'select') {
-      // Start on the animal we had (a rematch keeps it), and show the rival where we are.
-      const mine = view.room?.players.find((p) => p.seat === view.seat)?.character;
-      const index = mine ? CHARACTER_IDS.indexOf(mine) : lastPicks[0];
-      setOnlineCursor(index);
-      connection.selectCharacter(characterAt(index));
-    }
-    lastRoomPhase = phase;
-    const s = screen.get();
-    const isBackBeforeMatch = phase === 'lobby' || phase === 'select' || phase === 'countdown';
-    if (
-      isOnlineMatch(s) &&
-      (isBackBeforeMatch || (s.name === 'match' && view.status === 'error'))
-    ) {
-      go({ name: 'onlineRoom' });
-    } else {
-      updateKeyCapture();
-    }
-  },
-  onMatchBegin: ({ start, seat, history }: MatchBegin) => {
-    const transport = connection.transport;
-    if (!transport) return;
-    const config = { seed: start.seed, characters: start.characters, winScore: start.winScore };
-    session.start({
-      config,
-      isVsCpu: false,
-      text: onlineMatchText(seat),
-      network: null,
-      online: {
-        localSide: seat,
-        transport,
-        history,
-        // Chosen per match from our recent pings: more delay, fewer and smaller corrections.
-        net: {
-          ...DEFAULT_NET_CONFIG,
-          inputDelayFrames: inputDelayForPing(connection.pingSamplesMs),
+const connection = createOnlineConnection(
+  serverUrl,
+  {
+    onView: (view) => {
+      onlineView.set(view);
+      const phase = view.room?.phase ?? null;
+      if (phase === 'select' && lastRoomPhase !== 'select') {
+        // Start on the animal we had (a rematch keeps it), and show the rival where we are.
+        const mine = view.room?.players.find((p) => p.seat === view.seat)?.character;
+        const index = mine ? CHARACTER_IDS.indexOf(mine) : lastPicks[0];
+        setOnlineCursor(index);
+        connection.selectCharacter(characterAt(index));
+      }
+      lastRoomPhase = phase;
+      const s = screen.get();
+      const isBackBeforeMatch = phase === 'lobby' || phase === 'select' || phase === 'countdown';
+      if (
+        isOnlineMatch(s) &&
+        (isBackBeforeMatch || (s.name === 'match' && view.status === 'error'))
+      ) {
+        go({ name: 'onlineRoom' });
+      } else {
+        updateKeyCapture();
+      }
+    },
+    onMatchBegin: ({ start, seat, history }: MatchBegin) => {
+      const transport = connection.transport;
+      if (!transport) return;
+      const config = { seed: start.seed, characters: start.characters, winScore: start.winScore };
+      session.start({
+        config,
+        isVsCpu: false,
+        text: onlineMatchText(seat),
+        network: null,
+        online: {
+          localSide: seat,
+          transport,
+          history,
+          // Chosen per match from our recent pings: more delay, fewer and smaller corrections.
+          net: {
+            ...DEFAULT_NET_CONFIG,
+            inputDelayFrames: inputDelayForPing(connection.pingSamplesMs),
+          },
+          onOver: connection.reportResult,
+          onDesync: (report) =>
+            console.error('Desync with the rival at frame', report.frame, report),
         },
-        onOver: connection.reportResult,
-        onDesync: (report) => console.error('Desync with the rival at frame', report.frame, report),
-      },
-    });
-    go({ name: 'match', mode: 'online', config });
+      });
+      go({ name: 'match', mode: 'online', config });
+    },
+    onOpponentBack: () => session.online?.opponentRestarted(),
+    onMatchEnd: () => {
+      const s = screen.get();
+      if (s.name === 'match' && s.mode === 'online') go({ ...s, name: 'onlineResults' });
+    },
   },
-  onOpponentBack: () => session.online?.opponentRestarted(),
-  onMatchEnd: () => {
-    const s = screen.get();
-    if (s.name === 'match' && s.mode === 'online') go({ ...s, name: 'onlineResults' });
-  },
-});
+  account.accessToken,
+);
 
 // The title animals use the match sprites: show them once the sheets are in, so the vector
 // placeholders never flash up first.

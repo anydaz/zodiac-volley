@@ -38,6 +38,8 @@ export type AccountStore = Readable<AccountView> & {
   signIn: (provider: OAuthProvider) => Promise<void>;
   signOut: () => Promise<void>;
   rename: (name: string) => Promise<void>;
+  /** Proves who we are to the game server on join; null without a session. */
+  accessToken: () => Promise<string | null>;
 };
 
 /** The player's account. `provider` is null when accounts aren't configured. */
@@ -101,5 +103,6 @@ export function createAccountStore(provider: AuthProvider | null): AccountStore 
       if (result.ok) update({ isBusy: false, displayName: name, notice: 'renamed' });
       else update({ isBusy: false, notice: result.error });
     },
+    accessToken: () => provider?.accessToken() ?? Promise.resolve(null),
   };
 }

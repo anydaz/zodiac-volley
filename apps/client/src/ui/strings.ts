@@ -186,6 +186,8 @@ export const STRINGS = {
       'wrong-phase': 'Something went wrong in the match.',
       'rate-limited': 'Too many tries. Wait a minute and try again.',
       'server-restarting': 'The server is restarting. Try again in a moment.',
+      'auth-failed': 'Couldn’t check your account. Reload the page and try again.',
+      'account-required': 'Sign in with Google or Discord to play this mode.',
       unreachable: 'Can’t reach the game server.',
       'connection-lost': 'Lost the connection to the server.',
     },

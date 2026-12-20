@@ -41,6 +41,7 @@ const envSchema = z.object({
   SHUTDOWN_DRAIN_MS: z.coerce.number().int().min(0).max(3_600_000).default(240_000),
   SUPABASE_URL: z.url({ protocol: /^https?$/ }).optional(),
   SUPABASE_SERVICE_ROLE_KEY: z.string().min(1).optional(),
+  SUPABASE_JWT_SECRET: z.string().min(1).optional(),
 });
 
 /** Everything the server reads from the environment. Nothing else touches `process.env`. */
@@ -53,8 +54,16 @@ export type Config = {
   readonly allowedOrigins: readonly string[];
   /** On SIGTERM, how long running matches get to finish before the server closes them. */
   readonly shutdownDrainMs: number;
-  /** Database access with the service-role key; null runs without accounts or saved results. */
-  readonly supabase: { readonly url: string; readonly serviceRoleKey: string } | null;
+  /**
+   * Database access with the service-role key; null runs without accounts or saved results.
+   * `jwtSecret` checks access tokens with the legacy shared secret instead of the project's
+   * published signing keys.
+   */
+  readonly supabase: {
+    readonly url: string;
+    readonly serviceRoleKey: string;
+    readonly jwtSecret: string | null;
+  } | null;
 };
 
 /** Thrown at startup when the environment is invalid; lists every bad variable. */
@@ -87,6 +96,10 @@ export function loadConfig(env: Readonly<Record<string, string | undefined>>): C
     supabase:
       vars.SUPABASE_URL === undefined || vars.SUPABASE_SERVICE_ROLE_KEY === undefined
         ? null
-        : { url: vars.SUPABASE_URL, serviceRoleKey: vars.SUPABASE_SERVICE_ROLE_KEY },
+        : {
+            url: vars.SUPABASE_URL,
+            serviceRoleKey: vars.SUPABASE_SERVICE_ROLE_KEY,
+            jwtSecret: vars.SUPABASE_JWT_SECRET ?? null,
+          },
   };
 }

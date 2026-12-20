@@ -41,6 +41,7 @@ function fakeProvider(
       return Promise.resolve();
     },
     displayName: () => Promise.resolve({ ok: true, value: 'Guest-AB12' }),
+    accessToken: () => Promise.resolve(null),
     rename: (_id, name) => {
       calls.push(`rename:${name}`);
       return Promise.resolve(
