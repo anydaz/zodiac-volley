@@ -6,12 +6,14 @@
   import type { Bindings } from '../input/bindings';
   import type { OnlineView } from '../net/online-connection';
   import { fitLetterbox, LOGICAL_HEIGHT_PX, LOGICAL_WIDTH_PX } from '../lib/letterbox';
+  import type { AccountView } from '../state/account';
   import type { AudioSettings } from '../state/audio-settings';
   import type { SelectState } from '../state/character-select';
   import type { Screen } from '../state/screen';
   import type { UiActions } from './actions';
   import MuteBadge from './components/MuteBadge.svelte';
   import OnlineBanner from './components/OnlineBanner.svelte';
+  import AccountScreen from './screens/AccountScreen.svelte';
   import ModeSelectScreen from './screens/ModeSelectScreen.svelte';
   import OnlineJoinScreen from './screens/OnlineJoinScreen.svelte';
   import OnlineMenuScreen from './screens/OnlineMenuScreen.svelte';
@@ -33,10 +35,20 @@
     portraits: Readable<Partial<Record<CharacterId, Portrait>>>;
     online: Readable<OnlineView>;
     onlineCursor: Readable<number>;
+    account: Readable<AccountView>;
     actions: UiActions;
   };
-  let { screen, select, audio, bindings, portraits, online, onlineCursor, actions }: Props =
-    $props();
+  let {
+    screen,
+    select,
+    audio,
+    bindings,
+    portraits,
+    online,
+    onlineCursor,
+    account,
+    actions,
+  }: Props = $props();
 
   // Online match trouble, shown over the court.
   const banner = $derived.by(() => {
@@ -62,7 +74,20 @@
   style:scale={box.scale}
 >
   {#if $screen.name === 'title'}
-    <TitleScreen onplay={actions.play} onsettings={actions.openSettings} />
+    <TitleScreen
+      onplay={actions.play}
+      onsettings={actions.openSettings}
+      onaccount={$account.status === 'off' ? null : actions.openAccount}
+    />
+  {:else if $screen.name === 'account'}
+    <AccountScreen
+      view={$account}
+      onretry={actions.retryAccount}
+      onsignin={actions.signIn}
+      onsignout={actions.signOut}
+      onrename={actions.rename}
+      onback={actions.back}
+    />
   {:else if $screen.name === 'modeSelect'}
     <ModeSelectScreen onchoose={actions.chooseMode} onback={actions.back} />
   {:else if $screen.name === 'select'}

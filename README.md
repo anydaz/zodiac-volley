@@ -113,6 +113,10 @@ Put the API URL and anon key in `apps/client/.env.local` (`VITE_SUPABASE_URL`,
 **Hosted project.** One supabase.com project (Singapore, free tier), created by hand. In the
 dashboard, enable anonymous sign-ins (Authentication → Sign In / Providers), set the Site URL to
 `https://zodiac-volley.pages.dev` and add the preview and localhost URLs to the redirect list.
+Sign-in also needs **manual linking** on (Authentication → Sign In / Providers; it lets a guest
+add Google or Discord and keep their user id) and the Google and Discord providers enabled with
+their client id and secret. Each provider's OAuth app takes the Supabase callback
+`https://<project-ref>.supabase.co/auth/v1/callback` as its redirect URI.
 Apply migrations from a machine with the CLI, after they are merged to `main`:
 
 ```sh

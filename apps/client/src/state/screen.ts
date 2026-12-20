@@ -23,6 +23,8 @@ export type Screen =
       readonly score: readonly [number, number];
     } & MatchInfo)
   | { readonly name: 'settings'; readonly returnTo: Screen }
+  /** Guest name, sign-in with Google / Discord, choosing a display name (P5.2). */
+  | { readonly name: 'account' }
   /** Online: quick match, private room or join by code. */
   | { readonly name: 'online' }
   | { readonly name: 'onlineJoin' }
