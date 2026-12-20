@@ -7,7 +7,8 @@ name: Deploy production
 #
 # Secrets: CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID (the deploy step is skipped without them).
 # Variables (optional): PRODUCTION_SERVER_URL, CLOUDFLARE_PAGES_PROJECT,
-# CLOUDFLARE_PRODUCTION_BRANCH (default main).
+# CLOUDFLARE_PRODUCTION_BRANCH (default main), SUPABASE_URL and SUPABASE_ANON_KEY (both public;
+# without them the client hides sign-in).
 
 on:
   push:
@@ -51,6 +52,8 @@ jobs:
       - run: pnpm --filter @zodiac/client build
         env:
           VITE_SERVER_URL: ${{ vars.PRODUCTION_SERVER_URL || 'https://game.andydarmawan.com' }}
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
       # wrangler-action would otherwise `pnpm add wrangler` to the workspace root, which pnpm
       # refuses; it uses a wrangler already on PATH instead.
       - name: Install Wrangler
