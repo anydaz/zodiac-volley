@@ -39,6 +39,8 @@ jobs:
         env:
           # Previews play online against the staging server (P4.10).
           VITE_SERVER_URL: ${{ vars.STAGING_SERVER_URL || 'https://zodiac-volley-staging.fly.dev' }}
+          VITE_SUPABASE_URL: ${{ vars.SUPABASE_URL }}
+          VITE_SUPABASE_ANON_KEY: ${{ vars.SUPABASE_ANON_KEY }}
 
       # wrangler-action would otherwise `pnpm add wrangler` to the workspace root, which pnpm
       # refuses; it uses a wrangler already on PATH instead.
