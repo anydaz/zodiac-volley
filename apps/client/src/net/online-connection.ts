@@ -92,10 +92,12 @@ export type OnlineConnection = {
  * players never download it.
  */
 export function createOnlineConnection(
-  serverUrl: string,
+  server: {
+    readonly url: string;
+    /** Sent on every join; the server takes our user id from it (P5.3). */
+    readonly accessToken: () => Promise<string | null>;
+  },
   events: OnlineEvents,
-  /** Sent on every join; the server takes our user id from it (P5.3). */
-  accessToken: () => Promise<string | null> = () => Promise.resolve(null),
 ): OnlineConnection {
   let view: OnlineView = IDLE_VIEW;
   let room: Room | null = null;
@@ -205,11 +207,14 @@ export function createOnlineConnection(
     isLeaving = false;
     update({ ...IDLE_VIEW, status: 'connecting' });
     try {
-      const [{ Client }, token] = await Promise.all([import('@colyseus/sdk'), accessToken()]);
+      const [{ Client }, token] = await Promise.all([
+        import('@colyseus/sdk'),
+        server.accessToken(),
+      ]);
       if (attempt !== joinAttempt) return;
       // A header on the matchmaking request, so the token never lands in a socket URL.
       const auth = token ? { headers: { authorization: `Bearer ${token}` } } : {};
-      const joined = await how(new Client(serverUrl, auth));
+      const joined = await how(new Client(server.url, auth));
       // Replaced by a newer join or a leave while connecting: give the seat back at once,
       // or the server keeps a player nobody controls (and may pair someone with them).
       if (attempt !== joinAttempt) {

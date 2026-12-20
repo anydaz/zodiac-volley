@@ -35,7 +35,8 @@ vi.mock('@colyseus/sdk', () => ({
 
 function setup() {
   const views: OnlineView[] = [];
-  const connection = createOnlineConnection('http://test', {
+  const server = { url: 'http://test', accessToken: () => Promise.resolve('token') };
+  const connection = createOnlineConnection(server, {
     onView: (view) => views.push(view),
     onMatchBegin: () => undefined,
     onMatchEnd: () => undefined,
